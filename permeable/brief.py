@@ -123,9 +123,9 @@ def brief(m: Model, name: str) -> str:
     out.append("- A change to a system or to how a team works waits for that team to say yes.")
     out.append("- Anything built reads and never writes until the team itself puts it to work.")
     out.append("- The map describes teams, never a person. It is no input to a decision about anyone's job.")
-    out += ["", "No map shows these, so ask.", "", *[f"- {line[0].upper()}{line[1:]}." for line in findings.NOT_CHECKED]]
     teams_say = [n for n in around if m.kind(n) not in ("link", "objective")]      # the notes a team can confirm
     loose = [n for n in teams_say if not m.confirmed(n)]
     out.append(f"- {len(loose)} of the {len(teams_say)} notes this brief draws on are not confirmed by the team."
                if loose else f"- All {len(teams_say)} notes this brief draws on are confirmed by the team.")
+    out += ["", "No map shows these, so ask.", "", *[f"- {line[0].upper()}{line[1:]}." for line in findings.NOT_CHECKED]]
     return "\n".join(out) + "\n"
