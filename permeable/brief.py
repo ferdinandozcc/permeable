@@ -80,6 +80,8 @@ def brief(m: Model, name: str) -> str:
             joins.append(f"- It {schema.READS[key]} {findings._and([_sentence(m, t) for t in targets])}.")
     for key, parent in m.up[name]:
         joins.append(f"- {parent} {schema.READS[key]} it.")
+    if kind == "calculation" and m.pairs(name):
+        joins.append(f"- In `{m.get(name, 'expression')}`, {findings._and([f'{n} is {figure}' for n, figure in m.pairs(name)])}.")
     if joins:
         out += ["", "## How it connects", "", *joins]
 
@@ -111,16 +113,19 @@ def brief(m: Model, name: str) -> str:
 
     if kind == "work":
         check = findings.start(m, name)
-        out += ["", "## Could someone start building here", ""]
-        out += ["Nothing in the map stands in the way."] if check.clear else [
-            "The map shows these things in the way.", "", *[f"- {b[0].upper()}{b[1:]}." for b in check.blockers]]
+        out += ["", "## Is the map ready for a first conversation here", ""]
+        out += ["The map holds what a first conversation with the team needs. That is all it says."] if check.clear else [
+            "Not yet. The map shows these things in the way.", "", *[f"- {b[0].upper()}{b[1:]}." for b in check.blockers]]
 
     person = walk.whom(m, name)
     out += ["", "## Before anything is built", ""]
     out.append(f"- {person.text} first. This brief gives no access to anything.")
     out.append("- A change to a system or to how a team works waits for that team to say yes.")
+    out.append("- Anything built reads and never writes until the team itself puts it to work.")
+    out.append("- The map describes teams, never a person. It is no input to a decision about anyone's job.")
     teams_say = [n for n in around if m.kind(n) not in ("link", "objective")]      # the notes a team can confirm
     loose = [n for n in teams_say if not m.confirmed(n)]
     out.append(f"- {len(loose)} of the {len(teams_say)} notes this brief draws on are not confirmed by the team."
                if loose else f"- All {len(teams_say)} notes this brief draws on are confirmed by the team.")
+    out += ["", "No map shows these, so ask.", "", *[f"- {line[0].upper()}{line[1:]}." for line in findings.NOT_CHECKED]]
     return "\n".join(out) + "\n"

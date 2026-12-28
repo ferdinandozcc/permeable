@@ -72,6 +72,16 @@ class Model:
     def confirmed(self, name: str) -> bool:
         return bool(self.get(name, "confirmed_by"))
 
+    def pairs(self, calculation: str) -> list[tuple[str, str]]:
+        """Which figure each name in a calculation stands for. They pair by the order they are written in."""
+        return list(zip(self.get(calculation, "names", []), self.links(calculation, "inputs"), strict=False))
+
+    def set_aside(self) -> list[tuple[str, str]]:
+        """Every (note, question) someone marked as not applying. A way to close a question without answering it."""
+        asks = {(kind, key): ask.question for kind, found in schema.ASKS.items() for ask in found for key in ask.keys}
+        return [(name, asks.get((self.kind(name), key), key))
+                for name in sorted(self.notes) for key in self.get(name, "does_not_apply", [])]
+
     def is_input(self, name: str) -> bool:
         return any(key == "inputs" for key, _ in self.up[name])
 
@@ -162,6 +172,9 @@ def _check(model: Model, note: Note) -> list[str]:
             said.append(f"a {kind} needs {key}")
     if ("confirmed_by" in props) != ("confirmed_on" in props):
         said.append("confirmed_by and confirmed_on go together")
+    as_of, on = model.about.get("as_of"), props.get("confirmed_on")
+    if all(isinstance(d, str) and DATE.match(d) for d in (as_of, on)) and on > as_of:
+        said.append(f"confirmed_on is {on}, after the day the map describes ({as_of})")
     asked = {key for ask in schema.ASKS[kind] for key in ask.keys}
     for key in props.get("does_not_apply", []) if isinstance(props.get("does_not_apply"), list) else []:
         if key not in asked:
@@ -196,7 +209,7 @@ def load(root: Path = MAP) -> Model:
     abouts = []
     for path in sorted(model.root.rglob("*.md")):
         relative = path.relative_to(model.root)
-        if relative.parts[0] in SKIP:
+        if set(relative.parts[:-1]) & set(SKIP):
             continue
         note = read(path, model.root)
         if note.props.get("type") == "map":

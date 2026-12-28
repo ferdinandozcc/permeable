@@ -64,15 +64,23 @@ def found(args: argparse.Namespace) -> int:
         for finding in mine:
             print(f"    {finding.node}. {finding.text}" if kind == "open" else f"    {finding.text}")
         print()
+    aside = m.set_aside()
+    if aside:
+        print(f"Closed as not applying  ({len(aside)})\n  Someone said the question does not apply. Nothing checks that.")
+        for name, key in aside:
+            print(f"    {name}. {key}" + ("" if m.confirmed(name) else "  (note not confirmed)"))
     return 0
 
 
 def start(args: argparse.Namespace) -> int:
     m = _load(args.map)
     for item in findings.starts(m):
-        print(f"{'clear  ' if item.clear else 'blocked'}  {item.work}  ({len(item.kpis)} of {len(m.kpis)} numbers rest on it)")
+        print(f"{'map ready    ' if item.clear else 'map not ready'}  {item.work}  ({len(item.kpis)} of {len(m.kpis)} numbers rest on it)")
         for blocker in item.blockers:
-            print(f"           {blocker}")
+            print(f"                 {blocker}")
+    print("\nThis checks the map. It permits nothing. No map shows")
+    for line in findings.NOT_CHECKED:
+        print(f"    {line}")
     return 0
 
 
@@ -92,11 +100,18 @@ def summary(m: model.Model) -> str:
     lines += [f"| {findings.KINDS[kind][0]} | {count[kind]} |" for kind in findings.KINDS]
     every = findings.every(m)
     firsts = [next((f.text for f in every if f.kind == kind), None) for kind in ("two_ways", "no_match", "bottleneck")]
-    if any(firsts):
-        lines += ["", "Three of them, in the words the code gives them.", "", *[f"- {text}" for text in firsts if text]]
+    firsts = [text for text in firsts if text]
+    if firsts:
+        many = {1: "One", 2: "Two", 3: "Three"}[len(firsts)]
+        lines += ["", f"{many} of them, in the words the code gives them.", "", *[f"- {text}" for text in firsts]]
+    aside = m.set_aside()
+    if aside:
+        loose = len([name for name, _ in aside if not m.confirmed(name)])
+        lines += ["", (f"{len(aside)} more question{'s were' if len(aside) != 1 else ' was'} closed as not applying, "
+                       f"{loose} of them on a note no team has confirmed.")]
     clear, work = len([s for s in findings.starts(m) if s.clear]), len(m.of("work"))
-    said = (f"The map shows nothing in the way of building on {clear} of the {work} pieces of work. "
-            f"The other {work - clear} are blocked, each with its reasons.")
+    said = (f"For {clear} of the {work} pieces of work the map holds what a first conversation with the team needs. "
+            f"For the other {work - clear} it does not, each with its reasons. This checks the map and permits nothing.")
     return "\n".join([*lines, "", said])
 
 
@@ -106,10 +121,14 @@ def built(m: model.Model) -> dict[Path, str]:
     for kpi in m.kpis:
         files[m.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(m, kpi)
     readme = README.read_text(encoding="utf-8") if README.exists() else ""
-    shortest = min((walk.text(m, kpi) for kpi in m.kpis), key=lambda text: len(text.splitlines()))
+    walks = [walk.text(m, kpi) for kpi in m.kpis] or ["This map has no number to walk back from yet."]
+    shortest = min(walks, key=lambda text: len(text.splitlines()))
     blocks = {"found": summary(m), "walk": "```\n" + shortest + "\n```"}
     for name, text in blocks.items():
         pattern = re.compile(rf"(<!-- {name}:start -->\n)(?:.*?\n)?(<!-- {name}:end -->)", re.DOTALL)
+        if readme and not pattern.search(readme):
+            raise SystemExit(f"README.md has lost its <!-- {name}:start --> and <!-- {name}:end --> lines, "
+                             "so the table built from the map has nowhere to go.")
         readme = pattern.sub(lambda found, text=text: found.group(1) + text + "\n" + found.group(2), readme)
     if readme:
         files[README] = readme
@@ -134,7 +153,11 @@ def build(args: argparse.Namespace) -> int:
     if args.check and stale:
         print("Not what the code builds today: " + ", ".join(stale) + ". Run `python -m permeable build`.")
         return 1
-    print("Up to date." if not stale else "Built " + ", ".join(stale) + ".")
+    gone = [p.relative_to(model.ROOT).as_posix() for p in extra]
+    made = [s for s in stale if s not in gone]
+    print("Up to date." if not stale else " ".join(
+        ([f"Built {', '.join(made)}."] if made else []) +
+        ([f"Removed {', '.join(gone)}, no number in the map has that name. The Canvases folder belongs to the build."] if gone else [])))
     return 0
 
 

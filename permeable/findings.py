@@ -12,11 +12,12 @@ from .model import Model, day
 KINDS = {
     "open": ("Nobody has answered", "A question on the walk that no note answers."),
     "unconfirmed": ("Not confirmed by the team", "Someone wrote it down. Nobody on the team has said it is right."),
-    "two_ways": ("Counted more than one way", "Two teams work the same number out differently."),
+    "two_ways": ("Counted more than one way", "The map holds two or more calculations for the same number."),
     "no_match": ("Published value does not follow", "No calculation in the map gives the value that was published."),
-    "bottleneck": ("Bottlenecks", "Two or more numbers rest on it, and it is red, unowned or in an unknown state."),
-    "by_hand": ("Kept by hand", "A person copies or types the data on its way to a number."),
-    "stale": ("Out of date", "The state was written down a long time before the map."),
+    "bottleneck": ("Possible bottlenecks", ("Two or more numbers rest on it, and it is red, unowned or in an unknown state. "
+                                            "Counted from the links, not from how much passes through.")),
+    "by_hand": ("Kept by hand or in a sheet", "A person types the data, or the calculation lives in a sheet, on the way to a number."),
+    "stale": ("Out of date", "The state or the value was written down a long time before the map."),
 }
 
 
@@ -29,6 +30,8 @@ class Finding:
 
 def _and(items: list[str]) -> str:
     items = list(items)
+    if not items:
+        return ""
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
@@ -52,13 +55,18 @@ def two_ways(m: Model) -> list[Finding]:
         said = _and([f"{w} gives {calc.show(v, unit)}" if v is not None else f"{w} cannot be worked out" for w, v in gives])
         text = f"{kpi} is counted {len(ways)} ways. {said}."
         if len(ways) == 2:
-            a, b = (dict(zip(m.get(w, "names", []), m.links(w, "inputs"), strict=False)) for w in ways)
+            a, b = (dict(m.pairs(w)) for w in ways)
             apart = [(a[n], b[n]) for n in a if n in b and a[n] != b[n]]
             if apart:
                 text += f" They part in {len(apart)} place{'s' if len(apart) != 1 else ''}."
                 text += "".join(f" One reads {x} where the other reads {y}." for x, y in apart)
             elif not set(a.values()) & set(b.values()):
                 text += " They read different figures altogether."
+        values = [v for _, v in gives]
+        if None not in values and all(calc.agrees(v, values[0]) for v in values):
+            same = len({tuple(sorted(m.links(w, "inputs"))) for w in ways}) == 1
+            text += (" They give the same value on this date and read the same figures." if same else
+                     " They give the same value on this date. They do not read the same figures, so they can part later.")
         published = m.get(kpi, "reported")
         match = [w for w, v in gives if v is not None and published is not None and calc.agrees(v, published)]
         if len(match) == 1:
@@ -105,8 +113,8 @@ def by_hand(m: Model) -> list[Finding]:
             found.append(Finding("by_hand", name, f"{name} is updated by hand. {len(on[name])} of {total} numbers pass through it."))
     for name in m.of("calculation"):
         sheet = m.one(name, "done_in")
-        if sheet and m.get(sheet, "kind") == "sheet":
-            found.append(Finding("by_hand", name, f"{name} is worked out by hand in a sheet, {sheet}."))
+        if sheet and m.get(sheet, "kind") == "sheet" and on[name]:
+            found.append(Finding("by_hand", name, f"{name} is worked out in a sheet, {sheet}."))
     return found
 
 
@@ -116,6 +124,11 @@ def stale(m: Model) -> list[Finding]:
         written = m.get(name, "as_of")
         if written and (m.today - day(written)).days > limit:
             found.append(Finding("stale", name, f"The state of {name} was last written on {written}, "
+                                                f"{(m.today - day(written)).days} days before this map."))
+    for name in m.of("figure"):
+        written = m.get(name, "as_of")
+        if written and m.get(name, "value") is not None and (m.today - day(written)).days > limit:
+            found.append(Finding("stale", name, f"The value of {name} was recorded on {written}, "
                                                 f"{(m.today - day(written)).days} days before this map."))
     return found
 
@@ -163,11 +176,19 @@ class Start:
 
     @property
     def clear(self) -> bool:
+        """The map holds what a first conversation with the team needs. Nothing more than that."""
         return not self.blockers
 
 
+# What no map can show. Every brief and every list of starts says so, in these words.
+NOT_CHECKED = ("whether the data may be used for this, and how sensitive it is",
+               "whether anyone has access, or a security review",
+               "whether the team has the time, and whether it is the team's own priority",
+               "whether employees or their representatives have to be told or asked first")
+
+
 def start(m: Model, name: str) -> Start:
-    """Whether the map shows anything in the way of someone building on this piece of work. A check, not a permission."""
+    """Whether the map holds what a first conversation with the team needs. It checks the map. It permits nothing."""
     said = []
     teams = m.links(name, "done_by")
     if not teams:
@@ -189,6 +210,8 @@ def start(m: Model, name: str) -> Start:
             said.append(f"nobody has said where {measure} is kept")
         elif source and (m.get(source, "updated") == "by hand" or m.get(source, "reach") in ("export", "file")):
             said.append(f"its measure is kept by hand in {source}")
+        elif source and not m.get(source, "reach"):
+            said.append(f"nobody has said how a program could read {source}")
     if not m.one(name, "written_in"):
         said.append("the work is not written down")
     if not m.confirmed(name):

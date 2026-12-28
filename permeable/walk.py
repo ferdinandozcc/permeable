@@ -95,8 +95,10 @@ def reach(m: Model, start: str) -> list[str]:
 
 
 def rests(m: Model) -> dict[str, list[str]]:
-    """For each note, the numbers that rest on it."""
-    found: dict[str, list[str]] = {name: [] for name in m.notes}
+    """For each note, the numbers that rest on it. Worked out once for a map, every rule and brief asks for it."""
+    if "rests" in m.__dict__:
+        return m.__dict__["rests"]
+    found: dict[str, list[str]] = m.__dict__.setdefault("rests", {name: [] for name in m.notes})
     for kpi in m.kpis:
         for name in reach(m, kpi):
             found[name].append(kpi)
@@ -350,6 +352,10 @@ def text(m: Model, kpi: str) -> str:
         many = f"{len(asked)} questions on this walk have no answer" if len(asked) > 1 else "1 question on this walk has no answer"
         out.append(f"  {many}. The nearest one is about {nearest.node}.")
         out.append(f"  {whom(m, nearest.node).text}. {nearest.question}")
+        drawn = len(walk.stubs)
+        if drawn < len(asked):
+            out.append(f"  {drawn} of them {'is' if drawn == 1 else 'are'} drawn above with a question mark. The other "
+                       f"{len(asked) - drawn} are about a note already drawn, and `next` lists them all.")
     else:
         out.append("  Every question on this walk has an answer.")
     return "\n".join(out)
