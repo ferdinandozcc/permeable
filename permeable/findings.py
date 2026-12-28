@@ -1,0 +1,204 @@
+"""What the walk finds: the gaps, the conflicts and the weak points, each from a rule a person can read.
+
+Every sentence here is built from the notes and from arithmetic on them. No model writes or ranks anything.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from . import calc, walk
+from .model import Model, day
+
+KINDS = {
+    "open": ("Nobody has answered", "A question on the walk that no note answers."),
+    "unconfirmed": ("Not confirmed by the team", "Someone wrote it down. Nobody on the team has said it is right."),
+    "two_ways": ("Counted more than one way", "Two teams work the same number out differently."),
+    "no_match": ("Published value does not follow", "No calculation in the map gives the value that was published."),
+    "bottleneck": ("Bottlenecks", "Two or more numbers rest on it, and it is red, unowned or in an unknown state."),
+    "by_hand": ("Kept by hand", "A person copies or types the data on its way to a number."),
+    "stale": ("Out of date", "The state was written down a long time before the map."),
+}
+
+
+@dataclass(frozen=True)
+class Finding:
+    kind: str
+    node: str
+    text: str
+
+
+def _and(items: list[str]) -> str:
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def open_questions(m: Model) -> list[Finding]:
+    return [Finding("open", q.node, f"{q.question} {walk.whom(m, q.node).text}.") for q in walk.opens(m)]
+
+
+def unconfirmed(m: Model) -> list[Finding]:
+    return [Finding("unconfirmed", name, f"Nobody on the team has confirmed {name}.")
+            for name in sorted(m.notes) if m.kind(name) not in ("link", "objective") and not m.confirmed(name)]
+
+
+def two_ways(m: Model) -> list[Finding]:
+    found = []
+    for kpi in m.kpis:
+        ways = m.links(kpi, "counted_by")
+        if len(ways) < 2:
+            continue
+        unit = m.unit(kpi)
+        gives = [(w, m.gives(w)) for w in ways]
+        said = _and([f"{w} gives {calc.show(v, unit)}" if v is not None else f"{w} cannot be worked out" for w, v in gives])
+        text = f"{kpi} is counted {len(ways)} ways. {said}."
+        if len(ways) == 2:
+            a, b = (dict(zip(m.get(w, "names", []), m.links(w, "inputs"), strict=False)) for w in ways)
+            apart = [(a[n], b[n]) for n in a if n in b and a[n] != b[n]]
+            if apart:
+                text += f" They part in {len(apart)} place{'s' if len(apart) != 1 else ''}."
+                text += "".join(f" One reads {x} where the other reads {y}." for x, y in apart)
+            elif not set(a.values()) & set(b.values()):
+                text += " They read different figures altogether."
+        published = m.get(kpi, "reported")
+        match = [w for w, v in gives if v is not None and published is not None and calc.agrees(v, published)]
+        if len(match) == 1:
+            text += f" The published value, {calc.show(published, unit)}, is the one {match[0]} gives."
+        found.append(Finding("two_ways", kpi, text))
+    return found
+
+
+def no_match(m: Model) -> list[Finding]:
+    found = []
+    for kpi in m.kpis:
+        published, unit = m.get(kpi, "reported"), m.unit(kpi)
+        gives = [(w, m.gives(w)) for w in m.links(kpi, "counted_by")]
+        gives = [(w, v) for w, v in gives if v is not None]
+        if published is None or not gives or any(calc.agrees(v, published) for _, v in gives):
+            continue
+        said = _and([f"{w} gives {calc.show(v, unit)}" for w, v in gives])
+        found.append(Finding("no_match", kpi, f"{kpi} is published as {calc.show(published, unit)}. "
+                                              f"No calculation in the map gives that. {said}."))
+    return found
+
+
+def bottlenecks(m: Model) -> list[Finding]:
+    on, total, found = walk.rests(m), len(m.kpis), []
+    for name in m.of("data") + m.of("work"):
+        if len(on[name]) < 2:
+            continue
+        why = []
+        if m.get(name, "rag") == "red":
+            why.append("it is red")
+        if not m.one(name, "owned_by" if m.kind(name) == "data" else "done_by"):
+            why.append("nobody owns it")
+        if m.kind(name) == "work" and not m.get(name, "rag"):
+            why.append("nobody has said what state it is in")
+        if why:
+            found.append(Finding("bottleneck", name, f"{len(on[name])} of {total} numbers rest on {name}, and {_and(why)}."))
+    return sorted(found, key=lambda f: (-len(on[f.node]), f.node))
+
+
+def by_hand(m: Model) -> list[Finding]:
+    on, total, found = walk.rests(m), len(m.kpis), []
+    for name in m.of("data"):
+        if m.get(name, "updated") == "by hand" and on[name]:
+            found.append(Finding("by_hand", name, f"{name} is updated by hand. {len(on[name])} of {total} numbers pass through it."))
+    for name in m.of("calculation"):
+        sheet = m.one(name, "done_in")
+        if sheet and m.get(sheet, "kind") == "sheet":
+            found.append(Finding("by_hand", name, f"{name} is worked out by hand in a sheet, {sheet}."))
+    return found
+
+
+def stale(m: Model) -> list[Finding]:
+    limit, found = m.about["stale_after_days"], []
+    for name in m.of("team") + m.of("work"):
+        written = m.get(name, "as_of")
+        if written and (m.today - day(written)).days > limit:
+            found.append(Finding("stale", name, f"The state of {name} was last written on {written}, "
+                                                f"{(m.today - day(written)).days} days before this map."))
+    return found
+
+
+RULES = (open_questions, unconfirmed, two_ways, no_match, bottlenecks, by_hand, stale)
+
+
+def every(m: Model) -> list[Finding]:
+    return [finding for rule in RULES for finding in rule(m)]
+
+
+def counts(m: Model) -> dict[str, int]:
+    found = every(m)
+    return {kind: sum(1 for f in found if f.kind == kind) for kind in KINDS}
+
+
+# ---- who each number depends on --------------------------------------------------------------------------------------
+
+def depends(m: Model) -> list[tuple[str, str | None, list[str]]]:
+    """For each number: the team that answers for it, and every other team the walk passes."""
+    found = []
+    for kpi in m.kpis:
+        owner = m.one(kpi, "owned_by")
+        teams = sorted({n for n in walk.reach(m, kpi) if m.kind(n) == "team"} - {owner})
+        found.append((kpi, owner, teams))
+    return found
+
+
+def moved(m: Model, figure: str) -> str | None:
+    """How many pieces of work and how many teams move one figure."""
+    works = m.links(figure, "moved_by")
+    teams = {t for w in works for t in m.links(w, "done_by")}
+    if len(works) < 2:
+        return None
+    return f"{len(works)} pieces of work across {len(teams)} teams move this figure."
+
+
+# ---- where someone could start building ------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Start:
+    work: str
+    blockers: tuple[str, ...]
+    kpis: tuple[str, ...]
+
+    @property
+    def clear(self) -> bool:
+        return not self.blockers
+
+
+def start(m: Model, name: str) -> Start:
+    """Whether the map shows anything in the way of someone building on this piece of work. A check, not a permission."""
+    said = []
+    teams = m.links(name, "done_by")
+    if not teams:
+        said.append("nobody is named as doing this work")
+    for team in teams:
+        if not m.get(team, "contact"):
+            said.append(f"{team} has no contact in the map")
+        tools = m.get(team, "ai_tools")
+        if tools is None:
+            said.append(f"nobody has said which AI tools {team} may use")
+        elif not tools:
+            said.append(f"{team} has no approved AI tool")
+    measures = m.links(name, "measured_by")
+    if not measures:
+        said.append("the work has no measure, so a change could not be seen")
+    for measure in measures:
+        source = m.one(measure, "kept_in") if m.kind(measure) == "figure" else None
+        if m.kind(measure) == "figure" and not source:
+            said.append(f"nobody has said where {measure} is kept")
+        elif source and (m.get(source, "updated") == "by hand" or m.get(source, "reach") in ("export", "file")):
+            said.append(f"its measure is kept by hand in {source}")
+    if not m.one(name, "written_in"):
+        said.append("the work is not written down")
+    if not m.confirmed(name):
+        said.append("the team has not confirmed this description")
+    for needed in m.links(name, "depends_on"):
+        if m.get(needed, "rag") == "red":
+            said.append(f"it depends on {needed}, which is red")
+    return Start(name, tuple(said), tuple(walk.rests(m)[name]))
+
+
+def starts(m: Model) -> list[Start]:
+    found = [start(m, name) for name in m.of("work")]
+    return sorted(found, key=lambda s: (not s.clear, -len(s.kpis), len(s.blockers), s.work))

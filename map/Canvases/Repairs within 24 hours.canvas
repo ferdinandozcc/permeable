@@ -1,0 +1,331 @@
+{
+ "nodes": [
+  {
+   "id": "15c346e001868337",
+   "type": "text",
+   "text": "## The number",
+   "x": -920,
+   "y": 40,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "1a88512bd89ef26e",
+   "x": -160,
+   "y": 0,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/Repairs within 24 hours.md"
+  },
+  {
+   "id": "58a4d1f381c42d62",
+   "type": "text",
+   "text": "## How it is counted",
+   "x": -920,
+   "y": 340,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "57614ee76a9339c3",
+   "x": -160,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/Repairs within 24 hours calculation.md"
+  },
+  {
+   "id": "09667a27cf092e6f",
+   "type": "text",
+   "text": "## What goes in",
+   "x": -920,
+   "y": 640,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "d0feacbb2c10e461",
+   "x": -340,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Jobs closed within 24 hours.md"
+  },
+  {
+   "id": "d27a6442b220923b",
+   "x": 20,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Jobs closed.md"
+  },
+  {
+   "id": "fae9bf28b51dd46c",
+   "type": "text",
+   "text": "## What moves it",
+   "x": -920,
+   "y": 940,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "0f03d2669bcf6411",
+   "x": -340,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Dispatch scheduling.md"
+  },
+  {
+   "id": "b47ddca530b1f05f",
+   "x": 20,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Van stock replenishment.md"
+  },
+  {
+   "id": "acf2912d6ac9010c",
+   "type": "text",
+   "text": "## How that is measured",
+   "x": -920,
+   "y": 1240,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "a3ae4e7e21379292",
+   "x": -340,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Jobs assigned within 2 hours.md"
+  },
+  {
+   "id": "a5ebd8cc39ba201e",
+   "x": 20,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Parts available on first visit.md"
+  },
+  {
+   "id": "6173c9abbae7de45",
+   "type": "text",
+   "text": "## Where the data lives",
+   "x": -920,
+   "y": 1540,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "788bb5bc59c5a7ec",
+   "x": -520,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Technician rota sheet.md"
+  },
+  {
+   "id": "73250d188415fb5c",
+   "x": -160,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Job records.md"
+  },
+  {
+   "id": "ce55715c55615b1c",
+   "x": 200,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Van stock sheet.md"
+  },
+  {
+   "id": "c4c95f0bc61fce35",
+   "type": "text",
+   "text": "## Who does the work",
+   "x": -920,
+   "y": 1840,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "00f494ee3f4f0736",
+   "x": -520,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Field Service.md"
+  },
+  {
+   "id": "33d0a9c0cd3a9648",
+   "x": -160,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Parts and Logistics.md"
+  },
+  {
+   "id": "eb79afaa577a6ea9",
+   "x": 200,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** Who owns this data?\n\nAsk the Chief Operating Officer.",
+   "color": "3"
+  }
+ ],
+ "edges": [
+  {
+   "id": "3c58d34b6a6940cd",
+   "fromNode": "1a88512bd89ef26e",
+   "toNode": "57614ee76a9339c3",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "71a4ba947b15f629",
+   "fromNode": "57614ee76a9339c3",
+   "toNode": "d0feacbb2c10e461",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "2d72d6626f86c577",
+   "fromNode": "d0feacbb2c10e461",
+   "toNode": "73250d188415fb5c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9a6a0c13fcdfd014",
+   "fromNode": "73250d188415fb5c",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "ba51694b0ae6bffe",
+   "fromNode": "d0feacbb2c10e461",
+   "toNode": "0f03d2669bcf6411",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "334b252e791f71dc",
+   "fromNode": "0f03d2669bcf6411",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "af39c8087f99a070",
+   "fromNode": "0f03d2669bcf6411",
+   "toNode": "a3ae4e7e21379292",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f6bc45dd9a427804",
+   "fromNode": "a3ae4e7e21379292",
+   "toNode": "73250d188415fb5c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "bb2166f3cf4e9fdd",
+   "fromNode": "0f03d2669bcf6411",
+   "toNode": "788bb5bc59c5a7ec",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "4ce31b64d2252abc",
+   "fromNode": "788bb5bc59c5a7ec",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "3e8c20d493a31985",
+   "fromNode": "d0feacbb2c10e461",
+   "toNode": "b47ddca530b1f05f",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "d3d37885b9cf77af",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "33d0a9c0cd3a9648",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9fa3476b621c443b",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "a5ebd8cc39ba201e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "11cf323b1c526f4d",
+   "fromNode": "a5ebd8cc39ba201e",
+   "toNode": "ce55715c55615b1c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "826a3886ea30da92",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "ce55715c55615b1c",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "e62478324e6fa1cf",
+   "fromNode": "57614ee76a9339c3",
+   "toNode": "d27a6442b220923b",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "897293db50844a0c",
+   "fromNode": "d27a6442b220923b",
+   "toNode": "73250d188415fb5c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "edb9a3853919ca55",
+   "fromNode": "ce55715c55615b1c",
+   "toNode": "eb79afaa577a6ea9",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ]
+}

@@ -1,0 +1,163 @@
+"""The commands. Run `python -m permeable` to see them."""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+from . import brief, canvas, findings, model, page, walk
+
+DOCS = model.ROOT / "docs"
+README = model.ROOT / "README.md"
+
+
+def _load(path: str | None) -> model.Model:
+    m = model.load(Path(path) if path else model.MAP)
+    if m.problems:
+        print(f"{len(m.problems)} problems in the map. Run `python -m permeable check` to read them.", file=sys.stderr)
+        raise SystemExit(1)
+    return m
+
+
+def _note(m: model.Model, name: str) -> str:
+    """The note a person meant, whatever case they typed it in."""
+    by_lower = {n.lower(): n for n in m.notes}
+    if name.lower() not in by_lower:
+        close = sorted(n for n in m.notes if name.lower() in n.lower())
+        hint = f" Did you mean {', '.join(close[:4])}?" if close else ""
+        raise SystemExit(f"No note is called {name}.{hint}")
+    return by_lower[name.lower()]
+
+
+def check(args: argparse.Namespace) -> int:
+    m = model.load(Path(args.map) if args.map else model.MAP)
+    for problem in m.problems:
+        print(problem)
+    kinds = ", ".join(f"{len(m.of(k))} {k}" for k in ("objective", "kpi", "calculation", "figure", "work", "data", "team", "link"))
+    print(f"{len(m.notes)} notes ({kinds}). {len(m.problems)} problems.")
+    return 1 if m.problems else 0
+
+
+def walk_(args: argparse.Namespace) -> int:
+    m = _load(args.map)
+    names = [_note(m, args.number)] if args.number else m.kpis
+    print("\n\n".join(walk.text(m, name) for name in names))
+    return 0
+
+
+def next_(args: argparse.Namespace) -> int:
+    m = _load(args.map)
+    for person, questions in walk.next_steps(m):
+        print(f"{person.text}  ({len(questions)})")
+        for question in questions:
+            print(f"    {question.node}. {question.question}")
+    return 0
+
+
+def found(args: argparse.Namespace) -> int:
+    m = _load(args.map)
+    every = findings.every(m)
+    for kind, (title, what) in findings.KINDS.items():
+        mine = [f for f in every if f.kind == kind]
+        print(f"{title}  ({len(mine)})\n  {what}")
+        for finding in mine:
+            print(f"    {finding.node}. {finding.text}" if kind == "open" else f"    {finding.text}")
+        print()
+    return 0
+
+
+def start(args: argparse.Namespace) -> int:
+    m = _load(args.map)
+    for item in findings.starts(m):
+        print(f"{'clear  ' if item.clear else 'blocked'}  {item.work}  ({len(item.kpis)} of {len(m.kpis)} numbers rest on it)")
+        for blocker in item.blockers:
+            print(f"           {blocker}")
+    return 0
+
+
+def brief_(args: argparse.Namespace) -> int:
+    m = _load(args.map)
+    print(brief.brief(m, _note(m, args.note)), end="")
+    return 0
+
+
+# ---- what the code builds and keeps in the repository ---------------------------------------------------------------
+
+def summary(m: model.Model) -> str:
+    """The table in the README. Every figure in it is counted here."""
+    count = findings.counts(m)
+    lines = [f"A map of {len(m.notes)} notes about {m.about['company']}, a fictional company, as of {m.about['as_of']}.", "",
+             "| What the walk found | How many |", "|---|---|"]
+    lines += [f"| {findings.KINDS[kind][0]} | {count[kind]} |" for kind in findings.KINDS]
+    every = findings.every(m)
+    firsts = [next((f.text for f in every if f.kind == kind), None) for kind in ("two_ways", "no_match", "bottleneck")]
+    if any(firsts):
+        lines += ["", "Three of them, in the words the code gives them.", "", *[f"- {text}" for text in firsts if text]]
+    clear, work = len([s for s in findings.starts(m) if s.clear]), len(m.of("work"))
+    said = (f"The map shows nothing in the way of building on {clear} of the {work} pieces of work. "
+            f"The other {work - clear} are blocked, each with its reasons.")
+    return "\n".join([*lines, "", said])
+
+
+def built(m: model.Model) -> dict[Path, str]:
+    """Every file the code writes, with what it should hold."""
+    files = {DOCS / "index.html": page.render(m), DOCS / ".nojekyll": ""}
+    for kpi in m.kpis:
+        files[m.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(m, kpi)
+    readme = README.read_text(encoding="utf-8") if README.exists() else ""
+    blocks = {"found": summary(m), "walk": "```\n" + walk.text(m, m.kpis[-1]) + "\n```"}
+    for name, text in blocks.items():
+        pattern = re.compile(rf"(<!-- {name}:start -->\n)(?:.*?\n)?(<!-- {name}:end -->)", re.DOTALL)
+        readme = pattern.sub(lambda found, text=text: found.group(1) + text + "\n" + found.group(2), readme)
+    if readme:
+        files[README] = readme
+    return files
+
+
+def build(args: argparse.Namespace) -> int:
+    m = _load(None)
+    stale = []
+    for path, text in built(m).items():
+        have = path.read_text(encoding="utf-8") if path.exists() else None
+        if have != text:
+            stale.append(path.relative_to(model.ROOT).as_posix())
+            if not args.check:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+    extra = [p for p in (m.root / "Canvases").glob("*.canvas") if p.stem not in m.kpis]
+    for path in extra:
+        stale.append(path.relative_to(model.ROOT).as_posix())
+        if not args.check:
+            path.unlink()
+    if args.check and stale:
+        print("Not what the code builds today: " + ", ".join(stale) + ". Run `python -m permeable build`.")
+        return 1
+    print("Up to date." if not stale else "Built " + ", ".join(stale) + ".")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="permeable", description="Start at a number and walk back to the data, the work "
+                                     "and the team behind it.")
+    parser.add_argument("--map", help="the folder of notes to read (the map in this repository if not given)")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("check", help="read every note and say what is wrong with it").set_defaults(run=check)
+    one = sub.add_parser("walk", help="walk back from one number, or from every number")
+    one.add_argument("number", nargs="?")
+    one.set_defaults(run=walk_)
+    sub.add_parser("next", help="the questions nobody has answered, under the person who can answer them").set_defaults(run=next_)
+    sub.add_parser("found", help="everything the walk found, by kind").set_defaults(run=found)
+    sub.add_parser("start", help="where the map shows nothing in the way of building, and where it does").set_defaults(run=start)
+    two = sub.add_parser("brief", help="what to read before talking to the team behind one note")
+    two.add_argument("note")
+    two.set_defaults(run=brief_)
+    three = sub.add_parser("build", help="write the page, the canvases and the tables in the README")
+    three.add_argument("--check", action="store_true", help="change nothing, and fail if a built file is out of date")
+    three.set_defaults(run=build)
+    args = parser.parse_args(argv)
+    return args.run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

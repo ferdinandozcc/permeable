@@ -1,0 +1,533 @@
+{
+ "nodes": [
+  {
+   "id": "15c346e001868337",
+   "type": "text",
+   "text": "## The number",
+   "x": -1460,
+   "y": 40,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "64d93123a8645732",
+   "x": -160,
+   "y": 0,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/Monthly logo churn.md"
+  },
+  {
+   "id": "58a4d1f381c42d62",
+   "type": "text",
+   "text": "## How it is counted",
+   "x": -1460,
+   "y": 340,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "1d189116504de3e9",
+   "x": -160,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/Logo churn calculation.md"
+  },
+  {
+   "id": "09667a27cf092e6f",
+   "type": "text",
+   "text": "## What goes in",
+   "x": -1460,
+   "y": 640,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "a34cd03ae0f796ca",
+   "x": -340,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Churned accounts in the month.md"
+  },
+  {
+   "id": "f5311c2b81a6245b",
+   "x": 20,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Accounts at month start.md"
+  },
+  {
+   "id": "fae9bf28b51dd46c",
+   "type": "text",
+   "text": "## What moves it",
+   "x": -1460,
+   "y": 940,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "8b52646385ae1deb",
+   "x": -880,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/SMB renewals.md"
+  },
+  {
+   "id": "9fd0ff33345b9db1",
+   "x": -520,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Enterprise renewals.md"
+  },
+  {
+   "id": "e736a0a04856f948",
+   "x": -160,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/On-site repairs.md"
+  },
+  {
+   "id": "b47ddca530b1f05f",
+   "x": 200,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Van stock replenishment.md"
+  },
+  {
+   "id": "0f03d2669bcf6411",
+   "x": 560,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Dispatch scheduling.md"
+  },
+  {
+   "id": "acf2912d6ac9010c",
+   "type": "text",
+   "text": "## How that is measured",
+   "x": -1460,
+   "y": 1240,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "1200f478b88f6644",
+   "x": -1060,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/SMB renewal rate.md"
+  },
+  {
+   "id": "00ab8ffb16a700ec",
+   "x": -700,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** How is this work measured?\n\nAsk the Head of Sales in #sales.",
+   "color": "3"
+  },
+  {
+   "id": "23de20bad33ee33e",
+   "x": -340,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/First-time fix rate.md"
+  },
+  {
+   "id": "0ca56ebf8bad40a7",
+   "x": 20,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/Repairs within 24 hours.md"
+  },
+  {
+   "id": "a5ebd8cc39ba201e",
+   "x": 380,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Parts available on first visit.md"
+  },
+  {
+   "id": "a3ae4e7e21379292",
+   "x": 740,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Jobs assigned within 2 hours.md"
+  },
+  {
+   "id": "6173c9abbae7de45",
+   "type": "text",
+   "text": "## Where the data lives",
+   "x": -1460,
+   "y": 1540,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "790c9264c10ab8ff",
+   "x": -880,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/CRM contracts.md"
+  },
+  {
+   "id": "fdaf6bd62704ab61",
+   "x": -520,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Billing ledger.md"
+  },
+  {
+   "id": "ce55715c55615b1c",
+   "x": -160,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Van stock sheet.md"
+  },
+  {
+   "id": "788bb5bc59c5a7ec",
+   "x": 200,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Technician rota sheet.md"
+  },
+  {
+   "id": "73250d188415fb5c",
+   "x": 560,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Job records.md"
+  },
+  {
+   "id": "c4c95f0bc61fce35",
+   "type": "text",
+   "text": "## Who does the work",
+   "x": -1460,
+   "y": 1840,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "fe62dee029474d52",
+   "x": -1060,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Customer Success.md"
+  },
+  {
+   "id": "d0edfb6e8c55c874",
+   "x": -700,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Sales.md"
+  },
+  {
+   "id": "2ce8345cd9753d95",
+   "x": -340,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Finance Ops.md"
+  },
+  {
+   "id": "eb79afaa577a6ea9",
+   "x": 20,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** Who owns this data?\n\nAsk the Chief Operating Officer.",
+   "color": "3"
+  },
+  {
+   "id": "33d0a9c0cd3a9648",
+   "x": 380,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Parts and Logistics.md"
+  },
+  {
+   "id": "00f494ee3f4f0736",
+   "x": 740,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Field Service.md"
+  }
+ ],
+ "edges": [
+  {
+   "id": "c6941114ed2dcf8b",
+   "fromNode": "64d93123a8645732",
+   "toNode": "1d189116504de3e9",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "fbfe2530b4e15760",
+   "fromNode": "1d189116504de3e9",
+   "toNode": "a34cd03ae0f796ca",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "ccfefa87af823266",
+   "fromNode": "a34cd03ae0f796ca",
+   "toNode": "fdaf6bd62704ab61",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "4e88ee7a5684ba60",
+   "fromNode": "fdaf6bd62704ab61",
+   "toNode": "2ce8345cd9753d95",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "15c8e5d8376cba7a",
+   "fromNode": "a34cd03ae0f796ca",
+   "toNode": "8b52646385ae1deb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "62a981f35a2ede3f",
+   "fromNode": "8b52646385ae1deb",
+   "toNode": "fe62dee029474d52",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "d5e68adb3adfd97f",
+   "fromNode": "8b52646385ae1deb",
+   "toNode": "1200f478b88f6644",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "4994a0d3819836bc",
+   "fromNode": "1200f478b88f6644",
+   "toNode": "790c9264c10ab8ff",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5bdcfe4f9f1d738f",
+   "fromNode": "790c9264c10ab8ff",
+   "toNode": "d0edfb6e8c55c874",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "cbbac4e269b1a007",
+   "fromNode": "a34cd03ae0f796ca",
+   "toNode": "9fd0ff33345b9db1",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "3cd107f31acb4546",
+   "fromNode": "9fd0ff33345b9db1",
+   "toNode": "d0edfb6e8c55c874",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "c419785b8c9e7e6d",
+   "fromNode": "a34cd03ae0f796ca",
+   "toNode": "e736a0a04856f948",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "752f0abe4c1a5cfa",
+   "fromNode": "e736a0a04856f948",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "a51049674db3ca11",
+   "fromNode": "e736a0a04856f948",
+   "toNode": "23de20bad33ee33e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "2b675759ccb1ae35",
+   "fromNode": "e736a0a04856f948",
+   "toNode": "0ca56ebf8bad40a7",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "a0d552eeabac7657",
+   "fromNode": "e736a0a04856f948",
+   "toNode": "b47ddca530b1f05f",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "d3d37885b9cf77af",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "33d0a9c0cd3a9648",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9fa3476b621c443b",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "a5ebd8cc39ba201e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "11cf323b1c526f4d",
+   "fromNode": "a5ebd8cc39ba201e",
+   "toNode": "ce55715c55615b1c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "826a3886ea30da92",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "ce55715c55615b1c",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "12e19aa204a9e6bb",
+   "fromNode": "e736a0a04856f948",
+   "toNode": "0f03d2669bcf6411",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "334b252e791f71dc",
+   "fromNode": "0f03d2669bcf6411",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "af39c8087f99a070",
+   "fromNode": "0f03d2669bcf6411",
+   "toNode": "a3ae4e7e21379292",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f6bc45dd9a427804",
+   "fromNode": "a3ae4e7e21379292",
+   "toNode": "73250d188415fb5c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9a6a0c13fcdfd014",
+   "fromNode": "73250d188415fb5c",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "bb2166f3cf4e9fdd",
+   "fromNode": "0f03d2669bcf6411",
+   "toNode": "788bb5bc59c5a7ec",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "4ce31b64d2252abc",
+   "fromNode": "788bb5bc59c5a7ec",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b22730cfe4fa1e4a",
+   "fromNode": "1d189116504de3e9",
+   "toNode": "f5311c2b81a6245b",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "7a8f588e28654543",
+   "fromNode": "f5311c2b81a6245b",
+   "toNode": "fdaf6bd62704ab61",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "37f9a49fcbd51685",
+   "fromNode": "9fd0ff33345b9db1",
+   "toNode": "00ab8ffb16a700ec",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "edb9a3853919ca55",
+   "fromNode": "ce55715c55615b1c",
+   "toNode": "eb79afaa577a6ea9",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ]
+}

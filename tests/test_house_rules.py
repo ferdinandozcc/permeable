@@ -1,0 +1,67 @@
+"""Every rule in CLAUDE.md names the code or test that enforces it. This fails if one disappears."""
+import ast
+import re
+
+from permeable import brief, findings, model
+
+M = model.load()
+DASH = re.compile(r"[—–]|\s-\s")
+
+
+def test_every_reference_in_claude_md_exists():
+    text = (model.ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    refs = re.findall(r"`([\w/.]+\.py)::(\w+)`", text)
+    assert len(refs) >= 15
+    for path, name in refs:
+        tree = ast.parse((model.ROOT / path).read_text(encoding="utf-8"))
+        names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+        names |= {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
+        assert name in names, f"{path}::{name} is named in CLAUDE.md and is gone"
+    for path in re.findall(r"`(\.[\w/.-]+\.(?:yml|json))`", text):
+        assert (model.ROOT / path).is_file(), path
+
+
+def test_the_core_imports_only_the_standard_library():
+    allowed = {"__future__", "argparse", "ast", "base64", "dataclasses", "datetime", "functools", "hashlib", "json", "operator",
+               "pathlib", "re", "sys"}
+    for path in (model.ROOT / "permeable").glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                assert all(a.name.split(".")[0] in allowed for a in node.names), path
+            if isinstance(node, ast.ImportFrom) and node.level == 0:
+                assert (node.module or "").split(".")[0] in allowed, path
+
+
+def test_done_means_what_ci_runs():
+    rules = (model.ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    ci = (model.ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    for command in ("ruff check .", "python -m pytest -q", "python -m permeable check", "python -m permeable build --check"):
+        assert f"`{command}`" in rules and f"run: {command}" in ci, command
+
+
+def _prose(text: str) -> list[str]:
+    """The lines a person reads as sentences: no code, no tables, no list markers."""
+    text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    lines = []
+    for line in text.splitlines():
+        line = re.sub(r"`[^`]*`", "", line).strip()
+        if line and not line.startswith(("|", "<!--", "---", "#", "!")):
+            lines.append(re.sub(r"^(-|\d+\.)\s+", "", line))
+    return lines
+
+
+def test_the_prose_uses_no_dashes_as_punctuation():
+    texts = {"README.md": (model.ROOT / "README.md").read_text(encoding="utf-8")}
+    for path in model.MAP.rglob("*.md"):
+        texts[path.name] = path.read_text(encoding="utf-8").split("---", 2)[-1]
+    html = (model.ROOT / "permeable" / "page.html").read_text(encoding="utf-8")
+    script = re.search(r"<script>(.*)</script>", html, re.DOTALL).group(1)
+    shown = re.sub(r"<(script|style)\b.*?</\1>", "", html, flags=re.DOTALL)
+    texts["the page"] = "\n".join(re.findall(r">([^<>]+)<", shown))
+    texts["the page's own sentences"] = "\n".join(s for s in re.findall(r"'((?:[^'\\]|\\.)*)'", script) if s.count(" ") >= 3)
+    texts["findings"] = "\n".join(f.text for f in findings.every(M))
+    texts["kinds"] = "\n".join(f"{title}\n{what}" for title, what in findings.KINDS.values())
+    texts["briefs"] = "\n".join(brief.brief(M, name) for name in M.notes)
+    for where, text in texts.items():
+        for line in _prose(text):
+            assert not DASH.search(line), f"{where}: {line}"
