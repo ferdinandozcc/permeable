@@ -1,12 +1,20 @@
 # permeable
 
-**Start at a number. Walk back to the data, the work and the team behind it, and see every question nobody has answered.**
+**Pick a number your company reports. Walk back through it to the data, the work and the team behind it. Count every question nobody has answered, and say who can answer it.**
 
 ![A walk back from one number, a note opened, the questions nobody has answered, and the whole map](docs/tour.gif)
 
 > Ombrel is a fictional company. Every team, figure, system and link in this repository is invented.
 
-A company sets objectives and picks numbers to show whether it is meeting them. Ask where one of those numbers comes from and the answers stop early. permeable asks the same eight questions backwards from each number. It draws what the map answers as layers under the number, and it draws what nobody has answered as a gap, with the person who can answer it.
+A number is permeable when you can walk through it to what is behind it. A tree of numbers stops at the formula. A lineage tool stops at the table. Process mining sees only what a system logged. The questions that hold up a decision sit one layer further on, with the work that moves the number, the team that does it and what nobody has written down.
+
+permeable asks the same eight questions backwards from each number. What the map answers is drawn as layers under the number. What nobody has answered is drawn as a gap, counted, and put under the role that can answer it. Nothing is guessed, and what is written about a team stays unconfirmed until that team confirms it.
+
+## Who it is for
+
+It is for a chief of staff or a head of operations who has a few weeks to find out why a number is where it is. That is before a planning round, after a missed target, or when two teams disagree about whose figure is right. It is a way of asking, with code that keeps the asking honest.
+
+It is not a data catalogue or a dashboard, and it is not a way to score teams. A data team with lineage in place already has the lower layers and should not type them again.
 
 ## What it finds in the example
 
@@ -19,8 +27,8 @@ A map of 72 notes about Ombrel, a fictional company, as of 2026-10-05.
 | Not confirmed by the team | 9 |
 | Counted more than one way | 2 |
 | Published value does not follow | 1 |
-| Bottlenecks | 3 |
-| Kept by hand | 4 |
+| Possible bottlenecks | 3 |
+| Kept by hand or in a sheet | 4 |
 | Out of date | 2 |
 
 Three of them, in the words the code gives them.
@@ -29,7 +37,9 @@ Three of them, in the words the code gives them.
 - First-time fix rate is published as 78.0 %. No calculation in the map gives that. First-time fix as Field Service counts it gives 74.6 % and First-time fix as Support counts it gives 85.0 %.
 - 4 of 4 numbers rest on Van stock replenishment, and it is red.
 
-The map shows nothing in the way of building on 3 of the 12 pieces of work. The other 9 are blocked, each with its reasons.
+5 more questions were closed as not applying, 0 of them on a note no team has confirmed.
+
+For 3 of the 12 pieces of work the map holds what a first conversation with the team needs. For the other 9 it does not, each with its reasons. This checks the map and permits nothing.
 <!-- found:end -->
 
 ## Start here
@@ -88,6 +98,7 @@ Repairs within 24 hours
 
   7 questions on this walk have no answer. The nearest one is about Van stock replenishment.
   Ask the Chief Operating Officer. Where is this work written down?
+  1 of them is drawn above with a question mark. The other 6 are about a note already drawn, and `next` lists them all.
 ```
 <!-- walk:end -->
 
@@ -108,6 +119,8 @@ A missing answer is never filled in. It stays an open question until a person an
 
 ## Use it on your own company
 
+Start with three numbers and one team. That is a map. A whole company is not one, because it goes out of date faster than anyone can fill it in.
+
 1. Make a folder, copy `map/Templates/Map.md` into it and fill it in.
 2. Copy the number template once for each number you report. Write its target and where it is published, and stop there.
 3. Run `python -m permeable --map your-folder next`. It says whom to ask and what to ask them.
@@ -116,13 +129,46 @@ A missing answer is never filled in. It stays an open question until a person an
 
 `python -m permeable --map your-folder check` reads every note and says what is wrong with it.
 
+Some answers could come from a system and some only from a person. permeable reads no system today, so every answer is typed.
+
+| A system could answer | Only a person can answer |
+|---|---|
+| Where the data is and how a program reads it | What work moves a figure |
+| How often it is updated | Who does the work and who answers for the number |
+| The expression of a calculation and what it reads | The state of the work and of the team |
+| The value of a figure | Every confirmation |
+
+A map written with the team in the room would be confirmed as it is written. Nobody has tried that yet.
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.
 
-`python -m permeable brief "On-site repairs"` writes that down for one note. It gives contacts and links and never a key or a password, and it lists what the map does not know. `python -m permeable start` goes through every piece of work and says whether the map shows anything in the way of building there, with the reasons.
+`python -m permeable brief "On-site repairs"` writes that down for one note. It gives contacts and links and never a key or a password, and it lists what the map does not know. `python -m permeable start` goes through every piece of work and says whether the map holds what a first conversation with that team needs, with the reasons when it does not.
 
-Those reasons come from a few plain checks in `permeable/findings.py`. They check the map. They are not a permission, and the team's contact still says yes or no.
+That is all `start` says. A leader with a brief is not that engineer. The brief gives no access, no security review and no say over a team. No map shows whether the data may be used, whether the team has the time, or whether employees or their representatives have to be asked first, and every brief says so. Anything built reads and never writes until the team itself puts it to work.
+
+## Before a real company
+
+Nothing here has met a real company. These are the things to settle before it does.
+
+- What the map is for. It is for finding out and for choosing what to fix. It is no input to a decision about anyone's job, and a team's state or the date of a confirmation is never quoted in one.
+- Who writes a team's state. The team does. A state someone else wrote stays unconfirmed, and the page shows it that way.
+- Who can read the map and how long old states are kept.
+- Small teams. In a team of two, a role is a person. Leave out what only makes sense about one person.
+- The rules where the company is. In Germany a works council can have a say over a system that shows how teams are doing. In Spain the workers' representatives have a right to be told about changes in how work is organised. Free text can carry personal data even when no property does. This is not legal advice, so ask someone who gives it.
+
+Measure a first try from the first day. How long from sitting down to a walk the team calls true. How many open questions are answered within two weeks. How many findings the people concerned call real. Whether any decision changed.
+
+Stop when fewer than half the open questions get answered, when most findings are waved away, when nobody inside keeps the map up, or when a team's state turns up in a conversation about a person.
+
+## What a sceptic asks
+
+**Why keep notes by hand when a catalogue already knows where the data is?** Nobody should type what a system knows. The map earns its keep on what no system records, which is the work that moves a number, who does it and what is unanswered.
+
+**Everything a person typed is stale a month later. Who keeps it up?** The map does not fight that. It counts it, as unconfirmed and as out of date. It lasts only where an existing meeting opens with it.
+
+**Does it change a decision?** Not shown yet. It finds gaps and conflicts in an invented company. One real team and three numbers would show it, and the stop rules above say when to give up.
 
 ## Rules it is built by
 
@@ -130,16 +176,26 @@ Those reasons come from a few plain checks in `permeable/findings.py`. They chec
 - A missing answer stays missing. Nothing guesses an owner, a source or a state.
 - A confirmation belongs to the team. A note is drawn dashed until someone on the team has confirmed it.
 - A map holds teams and roles. A property that would name one person or score one person is refused.
+- It gives reasons and never a score. Nothing ranks teams or work, and no model is called.
 - The page, the canvases and the tables in this file are built by `python -m permeable build`. A check in CI fails when one of them is out of date.
 
 ## Limits
 
 - It finds out nothing by itself. A person wrote every answer in a map, and no model is called anywhere.
 - A map is as true as the people who filled it in. Counting what is unconfirmed is how the tool says so.
-- Trees of numbers and their drivers are an old idea, and there are products for them. This one goes on past the formula to the data, the work and the team, and it counts what is missing. It does not connect to a warehouse and it draws no chart.
+- Trees of numbers and their drivers are an old idea, and there are products for them. What is different here is small and plain. It goes on to the work and the team, it counts what is missing, and it keeps what a team has confirmed apart from what someone wrote about it. It does not connect to a warehouse and it draws no chart.
 - The example is one invented company. Nothing here has been tried on a real one.
 - The map was not opened in Obsidian from the workspace that built it. The canvases follow the JSON Canvas format, and a test checks their structure.
-- The checks behind `start` are one person's choice. Nobody has validated them.
+- The checks behind `start` and the rule for a possible bottleneck are one person's choice. Nobody has validated them. A bottleneck is counted from links, not from how much passes through.
+- A number is one value on one date. There is no segment, no period and no history of a definition that changed.
+- A calculation is plain arithmetic. A median, a percentile or a cohort cannot be worked out again here.
+- A number, a figure and a data source have one owner each. Shared ownership and suppliers have no place yet.
+- The names in a calculation pair with its figures by the order they are written in. The page and the brief show the pairing so the team can check it.
+- Two values count as the same when they are within half of the last decimal written.
+- A confirmation is not tied to what the note said on that day. Edit a confirmed note and it still reads as confirmed.
+- A question marked as not applying is closed without a check. The count is shown.
+- One page holds every walk and every brief. That works for 72 notes and will not for thousands.
+- The `Canvases` folder belongs to the build. A canvas there that no number is named after is removed.
 - There is no licence yet.
 
 Ferdinando ZCC

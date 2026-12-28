@@ -59,6 +59,8 @@ def _facts(m: Model, name: str) -> list[list[str]]:
         rows.append(["Better when it goes", get("better")])
     if kind == "calculation":
         rows.append(["Worked out as", get("expression")])
+        if m.pairs(name):
+            rows.append(["Where", findings._and([f"{n} is {figure}" for n, figure in m.pairs(name)])])
         gives = m.gives(name)
         rows.append(["Gives", calc.show(gives, walk._unit_of(m, name)) if gives is not None else "Cannot be worked out"])
     if kind == "figure":
@@ -81,11 +83,11 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
     answers = []
     done = set()
     for ask in schema.ASKS[kind]:
+        if ask.inputs_only and not m.is_input(name) and not set(ask.keys) & set(m.get(name, "does_not_apply", [])):
+            continue                       # not asked here: if the note answers it anyway, it shows with the other links
         done |= set(ask.keys)
         if set(ask.keys) & set(m.get(name, "does_not_apply", [])):
             answers.append({"q": ask.question, "items": [{"text": "Does not apply here."}]})
-            continue
-        if ask.inputs_only and not m.is_input(name):
             continue
         is_open = any(q.keys == ask.keys for q in asked)
         if ask.keys == ("rag", "status"):
@@ -170,6 +172,8 @@ def data(m: Model) -> dict:
         "steps": steps,
         "starts": [{"work": s.work, "clear": s.clear, "kpis": len(s.kpis),
                     "blockers": [b[0].upper() + b[1:] + "." for b in s.blockers]} for s in findings.starts(m)],
+        "unchecked": [line[0].upper() + line[1:] + "." for line in findings.NOT_CHECKED],
+        "aside": [{"node": name, "key": key, "ok": m.confirmed(name)} for name, key in m.set_aside()],
         "depends": [{"kpi": kpi, "owner": owner, "teams": teams} for kpi, owner, teams in findings.depends(m)],
     }
 

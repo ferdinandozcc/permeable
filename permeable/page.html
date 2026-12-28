@@ -476,10 +476,10 @@ function openDrawer(name, left) {
   });
   if (p.moved) kids.push(h('p', {text: p.moved}));
   if (p.start) {
-    kids.push(h('h3', {text: 'Could someone start building here'}));
-    kids.push(h('p', {cls: p.start.clear ? 'clear' : 'blocked', text: p.start.clear ? 'Nothing in the map stands in the way.' : 'Blocked.'}));
+    kids.push(h('h3', {text: 'Is the map ready for a first conversation here'}));
+    kids.push(h('p', {cls: p.start.clear ? 'clear' : 'blocked', text: p.start.clear ? 'The map holds what a first conversation with the team needs.' : 'Not yet.'}));
     if (p.start.blockers.length) kids.push(list(p.start.blockers.map(b => document.createTextNode(b))));
-    kids.push(h('p', {cls: 'small', text: 'This is a check of the map. It is not a permission.'}));
+    kids.push(h('p', {cls: 'small', text: 'This checks the map. It permits nothing. No map shows these, so ask. ' + D.unchecked.join(' ')}));
   }
   if (p.found.length) { kids.push(h('h3', {text: 'What the walk found here'})); kids.push(list(p.found.map(t => document.createTextNode(t)))); }
   if (p.rests.length) { kids.push(h('h3', {text: 'Numbers that rest on it'})); kids.push(list(p.rests.map(k => link(k)))); }
@@ -522,13 +522,15 @@ function fold(title, count, what, items, tone) {
 function lists() {
   const found = D.found.map(k => fold(k.title, k.items.length, k.what,
     k.items.map(it => [link(it.node), document.createTextNode('. ' + it.text)])));
+  if (D.aside.length) found.push(fold('Closed as not applying', D.aside.length, 'Someone said the question does not apply. Nothing checks that.',
+    D.aside.map(it => [link(it.node), document.createTextNode('. ' + it.key + (it.ok ? '' : ', on a note no team has confirmed'))])));
   const steps = D.steps.map(g => fold(g.who, g.items.length, '', g.items.map(it => [link(it.node), document.createTextNode('. ' + it.q)])));
-  const starts = D.starts.map(st => fold(st.work, st.clear ? 'Clear' : 'Blocked', st.kpis + ' of ' + D.meta.kpis.length + ' numbers rest on this work.',
-    st.clear ? [[document.createTextNode('Nothing in the map stands in the way.')], [link(st.work, 'Read the note')]] : st.blockers.map(b => [document.createTextNode(b)]).concat([[link(st.work, 'Read the note')]]), st.clear ? 'clear' : 'blocked'));
+  const starts = D.starts.map(st => fold(st.work, st.clear ? 'Map ready' : 'Map not ready', st.kpis + ' of ' + D.meta.kpis.length + ' numbers rest on this work.',
+    st.clear ? [[document.createTextNode('The map holds what a first conversation with the team needs.')], [link(st.work, 'Read the note')]] : st.blockers.map(b => [document.createTextNode(b)]).concat([[link(st.work, 'Read the note')]]), st.clear ? 'clear' : 'blocked'));
   document.getElementById('lists').replaceChildren(
     section('What the walk found', 'Each line comes from a rule in the code. Select a name to see it in the picture.', found),
     section('The next smallest steps', 'Every question nobody has answered, nearest a number first, under the person who can answer it.', steps),
-    section('Where someone could start building', 'A piece of work is clear when the map shows a contact, an approved AI tool, a measure a program can read, a written process and a team that confirmed it. This is a check of the map. It is not a permission.', starts));
+    section('Where a first conversation could start', 'The map is ready for a piece of work when it shows a contact, an approved AI tool, a measure a program can read, a written process and a team that confirmed it. This checks the map. It permits nothing. No map shows these, so ask. ' + D.unchecked.join(' '), starts));
   const rows = D.depends.map(d => h('tr', {}, [h('td', {}, link(d.kpi)), h('td', {}, d.owner ? link(d.owner) : document.createTextNode('Nobody named')),
     h('td', {}, d.teams.flatMap((t, i) => i ? [document.createTextNode(', '), link(t)] : [link(t)]))]));
   document.getElementById('depends').replaceChildren(h('h2', {cls: 't', text: 'Who each number depends on'}),

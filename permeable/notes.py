@@ -10,9 +10,10 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-LINK = re.compile(r"^\[\[([^\[\]|#]+)\]\]$")
+LINK = re.compile(r"^\[\[([^\[\]|#]+)(?:#[^\[\]|]*)?(?:\|[^\[\]]*)?\]\]$")     # a heading or another name for the link is let go
 NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 KEY = re.compile(r"^([A-Za-z_]\w*):\s*(.*)$")
+PART = re.compile(r"""\s*("[^"]*"|'[^']*'|[^,]+?)\s*(?:,|$)""")
 ITEM = re.compile(r"^\s*-\s+(.*)$")
 
 
@@ -57,9 +58,9 @@ def scalar(text: str):
 
 
 def inline(text: str) -> list:
-    """`[a, b, c]` as a list. Links are never written this way, so a comma always separates."""
+    """`[a, b, c]` as a list. A comma separates, except inside quotes."""
     inner = text[1:-1].strip()
-    return [scalar(part) for part in inner.split(",")] if inner else []
+    return [scalar(part) for part in PART.findall(inner)] if inner else []
 
 
 def parse(text: str, name: str = "", path: str = "") -> Note:

@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 import operator
 
+STEP = 0.1                                  # the last decimal a value is written to
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
 
@@ -17,7 +18,7 @@ def _tree(expression: str) -> ast.expr:
     except SyntaxError as problem:
         raise ValueError(f"not arithmetic: {expression}") from problem
     for node in ast.walk(tree):
-        plain = isinstance(node, (ast.BinOp, ast.UnaryOp, ast.Name, ast.Load, ast.USub, *OPS)) or (
+        plain = isinstance(node, (ast.BinOp, ast.UnaryOp, ast.Name, ast.Load, ast.USub, ast.UAdd, *OPS)) or (
             isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool))
         if not plain:
             raise ValueError(f"only + - * / and names are allowed: {expression}")
@@ -36,16 +37,21 @@ def evaluate(expression: str, values: dict[str, float]) -> float:
         if isinstance(node, ast.Name):
             return float(values[node.id])
         if isinstance(node, ast.UnaryOp):
-            return -run(node.operand)
-        assert isinstance(node, ast.BinOp)
-        return OPS[type(node.op)](run(node.left), run(node.right))
+            return run(node.operand) if isinstance(node.op, ast.UAdd) else -run(node.operand)
+        if isinstance(node, ast.BinOp):
+            return OPS[type(node.op)](run(node.left), run(node.right))
+        raise ValueError(f"only + - * / and names are allowed: {expression}")
 
     return run(_tree(expression))
 
 
 def agrees(a: float, b: float) -> bool:
-    """Two values are the same number once both are written to one decimal."""
-    return round(a, 1) == round(b, 1)
+    """Two values are the same number when they are no more than half of the last written decimal apart.
+
+    A value is written to one decimal, so the room is 0.05. Rounding each one first would call 74.64 and 74.66
+    different numbers, and would depend on how a float happens to be stored.
+    """
+    return abs(a - b) <= STEP / 2 + 1e-9
 
 
 def show(value: float, unit: str = "") -> str:
