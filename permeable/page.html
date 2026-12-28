@@ -187,9 +187,6 @@ const BAND = ['#FFFFFF', '#EDF4F2', '#D9E8E4', '#BFD8D2', '#8DB8B2', '#3F7F82', 
 const RAG = {green: '#1B7848', amber: '#D99A00', red: '#B42318'};
 const FACE = '"Schibsted Grotesk", system-ui, sans-serif';
 const F_NAME = '600 12.5px ' + FACE, F_META = '400 11.5px ' + FACE, F_HEAD = '600 11.5px ' + FACE, F_BAND = '700 15px ' + FACE;
-const QUESTIONS = ['Where does this value come from?', 'How is it calculated?', 'Where do the figures in that calculation come from?',
-  'Where does the data live?', 'What work makes the figure bigger or smaller?', 'How is that work measured?', 'Who does it?',
-  'What is the situation there today?'];
 const svg = document.getElementById('view'), drawer = document.getElementById('drawer');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = {kpi: D.meta.kpis[0], sel: null, card: null, view: 'walk', find: '', gaps: true, hover: null};
@@ -537,7 +534,7 @@ function lists() {
   document.getElementById('depends').replaceChildren(h('h2', {cls: 't', text: 'Who each number depends on'}),
     h('p', {cls: 'sub', text: 'The team that answers for a number, and every other team the walk passes on the way down.'}),
     h('table', {}, [h('thead', {}, h('tr', {}, ['The number', 'Answered for by', 'Also rests on'].map(t => h('th', {text: t})))), h('tbody', {}, rows)]));
-  document.getElementById('questions').replaceChildren(...QUESTIONS.map(q => h('li', {text: q})));
+  document.getElementById('questions').replaceChildren(...D.meta.questions.map(q => h('li', {text: q})));
   document.getElementById('fict').textContent = (D.meta.fictional ? D.meta.company + ' is a fictional company. Every team, figure and link here is invented. ' : '')
     + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.';
 }

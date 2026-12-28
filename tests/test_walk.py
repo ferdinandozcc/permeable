@@ -5,6 +5,16 @@ from permeable import schema, walk
 from tests import small
 
 
+def test_the_walk_asks_eight_questions_and_every_ask_belongs_to_one():
+    assert sorted(schema.QUESTIONS) == [1, 2, 3, 4, 5, 6, 7, 8]          # the README and the page both say eight
+    assert len(schema.BANDS) == 7
+    steps = {ask.step for asks in schema.ASKS.values() for ask in asks}
+    assert steps == set(schema.QUESTIONS)                                # no question without a note that can answer it
+    for kind, asks in schema.ASKS.items():
+        for ask in asks:
+            assert set(ask.keys) <= schema.keys(kind), (kind, ask.keys)
+
+
 def test_a_whole_map_leaves_no_question_open(tmp_path):
     m = small.load(tmp_path)
     assert walk.opens(m) == []

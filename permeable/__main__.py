@@ -106,7 +106,8 @@ def built(m: model.Model) -> dict[Path, str]:
     for kpi in m.kpis:
         files[m.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(m, kpi)
     readme = README.read_text(encoding="utf-8") if README.exists() else ""
-    blocks = {"found": summary(m), "walk": "```\n" + walk.text(m, m.kpis[-1]) + "\n```"}
+    shortest = min((walk.text(m, kpi) for kpi in m.kpis), key=lambda text: len(text.splitlines()))
+    blocks = {"found": summary(m), "walk": "```\n" + shortest + "\n```"}
     for name, text in blocks.items():
         pattern = re.compile(rf"(<!-- {name}:start -->\n)(?:.*?\n)?(<!-- {name}:end -->)", re.DOTALL)
         readme = pattern.sub(lambda found, text=text: found.group(1) + text + "\n" + found.group(2), readme)
