@@ -1,0 +1,185 @@
+"""The page: one self-contained HTML file with every walk, every finding and every brief, built from the map.
+
+The page works nothing out. Each number and sentence on it is put there by this module from the map.
+"""
+from __future__ import annotations
+
+import base64
+import json
+from pathlib import Path
+
+from . import brief, calc, findings, schema, walk
+from .model import ROOT, Model
+
+TEMPLATE = Path(__file__).with_name("page.html")
+FONT = ROOT / "tools" / "fonts" / "schibsted-grotesk.woff2"
+REACH = {"api": "a program can read it through an API", "sql": "a program can read it with SQL",
+         "export": "it leaves the system as an export", "file": "it is a file"}
+
+
+def _meta(m: Model, name: str) -> str:
+    """The one short line under a name on a card."""
+    kind = m.kind(name)
+    if kind == "kpi":
+        return f"{m.shown(name)} aim {calc.show(m.get(name, 'target'), m.unit(name))}" if m.shown(name) else "no value"
+    if kind == "work":
+        return ", ".join(m.links(name, "done_by")) or "nobody named"
+    if kind == "data":
+        return m.get(name, "updated", "not known")
+    if kind == "team":
+        return m.get(name, "channel") or "no contact"
+    return walk.line(m, name)[0]
+
+
+def _answer(m: Model, name: str, key: str) -> list[dict]:
+    """What a note says for one property, as things the page can show."""
+    kind, value = m.kind(name), m.get(name, key)
+    if key in schema.LINKS[kind]:
+        return [{"id": target, "text": target} for target in m.links(name, key)]
+    if isinstance(value, list):
+        return [{"text": ", ".join(str(v) for v in value) if value else "None"}]
+    return [{"text": str(value)}] if value is not None else []
+
+
+def _facts(m: Model, name: str) -> list[list[str]]:
+    kind, unit = m.kind(name), m.unit(name)
+
+    def get(key: str):
+        return m.get(name, key)
+
+    rows: list[list[str]] = []
+    if kind == "kpi":
+        rows.append(["Published", f"{m.shown(name)}, on {get('as_of')}" if m.shown(name) else "Nothing published"])
+        rows.append(["Target", calc.show(get("target"), unit)])
+        if get("baseline") is not None:
+            rows.append(["Started from", calc.show(get("baseline"), unit)])
+            done = calc.way(get("baseline"), get("target"), get("reported")) if get("reported") is not None else None
+            if done is not None:
+                rows.append(["Of the way there", f"{done} %"])
+        rows.append(["Better when it goes", get("better")])
+    if kind == "calculation":
+        rows.append(["Worked out as", get("expression")])
+        gives = m.gives(name)
+        rows.append(["Gives", calc.show(gives, walk._unit_of(m, name)) if gives is not None else "Cannot be worked out"])
+    if kind == "figure":
+        rows.append(["Recorded", f"{m.shown(name)}, on {get('as_of')}" if m.shown(name) else "No value recorded"])
+    if kind == "data":
+        for label, key in (("System", "system"), ("Where", "location")):
+            if get(key):
+                rows.append([label, get(key)])
+        if get("reach"):
+            rows.append(["How a program reads it", REACH[get("reach")]])
+    if kind == "team" and get("reports_to"):
+        rows.append(["Reports to", get("reports_to")])
+    if kind == "link":
+        rows.append(["Kind", get("kind")])
+    return rows
+
+
+def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.Open], on: list[str]) -> dict:
+    kind, note = m.kind(name), m.notes[name]
+    answers = []
+    done = set()
+    for ask in schema.ASKS[kind]:
+        done |= set(ask.keys)
+        if set(ask.keys) & set(m.get(name, "does_not_apply", [])):
+            answers.append({"q": ask.question, "items": [{"text": "Does not apply here."}]})
+            continue
+        if ask.inputs_only and not m.is_input(name):
+            continue
+        is_open = any(q.keys == ask.keys for q in asked)
+        if ask.keys == ("rag", "status"):
+            rag, status = m.get(name, "rag"), m.get(name, "status")
+            items = [{"text": " ".join(part for part in (f"{rag.capitalize()}." if rag else "", status or "") if part)}]
+        elif ask.keys == ("contact", "channel"):
+            items = [{"text": ", ".join(str(m.get(name, k)) for k in ask.keys if m.get(name, k))}]
+        else:
+            items = _answer(m, name, ask.keys[0])
+        answers.append({"q": ask.question, "items": [] if is_open else items, "open": is_open,
+                        "ask": walk.whom(m, name).text if is_open else ""})
+    for key in schema.LINKS[kind]:
+        if key not in done and m.links(name, key):
+            answers.append({"q": f"What it {schema.READS[key]}", "items": _answer(m, name, key)})
+    state = None
+    if kind in ("work", "team", "data") and (m.get(name, "rag") or m.get(name, "status")):
+        when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
+        state = f"{m.get(name, 'status', '')}{when}".strip()
+    if kind in ("link", "objective"):
+        confirmed = ""
+    elif m.confirmed(name):
+        confirmed = f"Confirmed by the {m.get(name, 'confirmed_by')} on {m.get(name, 'confirmed_on')}."
+    else:
+        confirmed = "Nobody on the team has confirmed this note."
+    panel = {
+        "text": note.first, "state": state, "confirmed": confirmed, "facts": _facts(m, name), "answers": answers,
+        "above": [{"id": parent, "text": f"{parent} {schema.READS[key]} it"} for key, parent in m.up[name]],
+        "found": [f.text for f in found if f.kind != "open"], "rests": on,
+        "moved": findings.moved(m, name) if kind == "figure" else None,
+        "url": m.get(name, "url") if kind == "link" else None,
+        "path": note.path, "brief": brief.brief(m, name),
+    }
+    if kind == "work":
+        check = findings.start(m, name)
+        panel["start"] = {"clear": check.clear, "blockers": [b[0].upper() + b[1:] + "." for b in check.blockers]}
+    return panel
+
+
+def data(m: Model) -> dict:
+    found, asked, on = findings.every(m), walk.opens(m), walk.rests(m)
+    nodes = {}
+    for name in sorted(m.notes):
+        kind = m.kind(name)
+        mine = [q for q in asked if q.node == name]
+        nodes[name] = {
+            "name": name, "kind": kind, "word": schema.WORDS[kind], "band": schema.HOME_BAND[kind],
+            "meta": _meta(m, name), "rag": m.get(name, "rag"), "ok": m.confirmed(name) or kind in ("link", "objective"),
+            "open": len(mine), "panel": _panel(m, name, [f for f in found if f.node == name], mine, on[name]),
+        }
+    walks = {}
+    for kpi in m.kpis:
+        ladder = walk.ladder(m, kpi)
+        bands, y = [], 0
+        for index, title in enumerate(schema.BANDS):
+            tall = walk.TOP_H if index == 0 else walk.BAND_H
+            bands.append({"t": title, "y": y, "h": tall})
+            y += tall
+        cells = [{"id": card, "n": ladder.refs.get(card, card), "x": ladder.xy[card][0], "y": ladder.xy[card][1],
+                  "band": band, "ref": card in ladder.refs}
+                 for card, band in ladder.place.items() if card not in ladder.stubs]
+        stubs = [{"id": card, "x": ladder.xy[card][0], "y": ladder.xy[card][1], "band": ladder.place[card],
+                  "q": question.question, "of": question.node, "ask": walk.whom(m, question.node).text}
+                 for card, question in ladder.stubs.items()]
+        heads = []
+        for objective in m.of("objective"):
+            mine = [ladder.xy[k][0] for k in m.links(objective, "key_results") if k in ladder.xy]
+            if mine:
+                heads.append({"t": objective, "x": min(mine), "w": max(mine) - min(mine) + walk.CARD_W})
+        walks[kpi] = {"w": ladder.width, "h": ladder.height, "bands": bands, "cells": cells, "stubs": stubs,
+                      "heads": sorted(heads, key=lambda h: h["x"]), "edges": [list(e) for e in ladder.edges]}
+    steps = [{"who": person.text, "items": [{"node": q.node, "q": q.question} for q in questions]}
+             for person, questions in walk.next_steps(m)]
+    return {
+        "meta": {"company": m.about["company"], "as_of": m.about["as_of"], "fictional": bool(m.about.get("fictional")),
+                 "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis,
+                 "card": [walk.CARD_W, walk.CARD_H], "questions": [schema.QUESTIONS[step] for step in sorted(schema.QUESTIONS)]},
+        "nodes": nodes, "walks": walks,
+        "graph": {"nodes": sorted(m.notes), "edges": [[a, b, key] for a in sorted(m.notes) for key, b in m.down(a)]},
+        "found": [{"kind": kind, "title": title, "what": what,
+                   "items": [{"node": f.node, "text": f.text} for f in found if f.kind == kind]}
+                  for kind, (title, what) in findings.KINDS.items()],
+        "steps": steps,
+        "starts": [{"work": s.work, "clear": s.clear, "kpis": len(s.kpis),
+                    "blockers": [b[0].upper() + b[1:] + "." for b in s.blockers]} for s in findings.starts(m)],
+        "depends": [{"kpi": kpi, "owner": owner, "teams": teams} for kpi, owner, teams in findings.depends(m)],
+    }
+
+
+def render(m: Model) -> str:
+    """The whole page as text. The same map always gives the same page."""
+    payload = json.dumps(data(m), ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
+    font = base64.b64encode(FONT.read_bytes()).decode("ascii")
+    page = TEMPLATE.read_text(encoding="utf-8")
+    for token, value in (("/*FONT*/", font), ("/*DATA*/", payload), ("{{company}}", m.about["company"])):
+        assert token in page, token
+        page = page.replace(token, value)
+    return page

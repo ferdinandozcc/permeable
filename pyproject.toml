@@ -1,0 +1,13 @@
+[project]
+name = "permeable"
+version = "0.1.0"
+description = "Start at a company number and walk back to the data, the work and the team behind it."
+requires-python = ">=3.10"
+authors = [{ name = "Ferdinando Zanardi" }]
+
+[tool.ruff]
+line-length = 130
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

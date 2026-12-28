@@ -1,0 +1,117 @@
+"""What a map may hold: the kinds of note, what each may point at, and the questions each has to answer.
+
+Nothing here is about one company. Change this file to change what the walk asks.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+# The walk, in the order a person would ask it. `step` on a question below points at one of these.
+QUESTIONS = {
+    1: "Where does this value come from?",
+    2: "How is it calculated?",
+    3: "Where do the figures in that calculation come from?",
+    4: "Where does the data live?",
+    5: "What work makes the figure bigger or smaller?",
+    6: "How is that work measured?",
+    7: "Who does it?",
+    8: "What is the situation there today?",
+}
+
+# The layers of the picture, from the number at the surface down to the people.
+BANDS = ["The number", "How it is counted", "What goes in", "What moves it", "How that is measured",
+         "Where the data lives", "Who does the work"]
+
+WORDS = {"objective": "Objective", "kpi": "Number", "calculation": "Calculation", "figure": "Figure", "work": "Work",
+         "data": "Data", "team": "Team", "link": "Link"}
+FOLDERS = {"objective": "Objectives", "kpi": "KPIs", "calculation": "Calculations", "figure": "Figures", "work": "Work",
+           "data": "Data", "team": "Teams", "link": "Links"}
+HOME_BAND = {"objective": 0, "kpi": 0, "calculation": 1, "figure": 2, "work": 3, "data": 5, "team": 6, "link": 6}
+
+RAG = ("green", "amber", "red")
+REACH = ("api", "sql", "export", "file")            # how a program could read the data
+UPDATED = ("live", "nightly", "weekly", "by hand")
+LINK_KINDS = ("dashboard", "document", "sheet", "code")
+
+# key -> (kinds of note it may point at, may it point at several)
+LINKS: dict[str, dict[str, tuple[tuple[str, ...], bool]]] = {
+    "objective": {"owned_by": (("team",), False), "key_results": (("kpi",), True)},
+    "kpi": {"owned_by": (("team",), False), "published_in": (("link",), False), "counted_by": (("calculation",), True)},
+    "calculation": {"inputs": (("figure", "kpi"), True), "used_by": (("team",), False), "done_in": (("link",), False)},
+    "figure": {"kept_in": (("data",), False), "owned_by": (("team",), False), "moved_by": (("work",), True)},
+    "work": {"done_by": (("team",), True), "measured_by": (("figure", "kpi"), True),
+             "depends_on": (("work", "data"), True), "written_in": (("link",), False)},
+    "data": {"owned_by": (("team",), False)},
+    "team": {},
+    "link": {"owned_by": (("team",), False)},
+}
+
+# key -> what it holds: "text", "number", "date", "list", or the words it may be
+FIELDS: dict[str, dict[str, object]] = {
+    "objective": {},
+    "kpi": {"unit": "text", "baseline": "number", "target": "number", "reported": "number", "as_of": "date",
+            "better": ("up", "down")},
+    "calculation": {"expression": "text", "names": "list"},
+    "figure": {"value": "number", "unit": "text", "as_of": "date"},
+    "work": {"rag": RAG, "status": "text", "as_of": "date"},
+    "data": {"system": "text", "location": "text", "access": "text", "reach": REACH, "updated": UPDATED, "rag": RAG,
+             "status": "text"},
+    "team": {"contact": "text", "channel": "text", "reports_to": "text", "skills": "list", "ai_tools": "list",
+             "stack": "list", "rag": RAG, "status": "text", "as_of": "date"},
+    "link": {"kind": LINK_KINDS, "url": "text"},
+}
+COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list"}
+REQUIRED = {"link": ("kind", "url"), "calculation": ("expression", "names"), "kpi": ("unit", "target", "better")}
+ABOUT = {"type": "text", "company": "text", "fictional": "flag", "as_of": "date", "stale_after_days": "number"}
+ABOUT_OPTIONAL = {"objectives": "links"}     # the objectives in the order to show them, when the alphabet is not it
+
+# A map describes teams and roles. A key that would hold one person's name or a figure about one person is refused.
+FORBIDDEN = ("person", "people", "employee", "assignee", "individual", "email", "phone", "manager_name", "name",
+             "headcount_by_person", "performance", "rating", "score")
+
+
+@dataclass(frozen=True)
+class Ask:
+    """A question a kind of note has to answer. With no answer it is an open question on the walk."""
+    keys: tuple[str, ...]
+    step: int
+    question: str
+    band: int | None = None      # where the missing answer would sit in the picture, if it would be a note
+    inputs_only: bool = False    # asked only of a figure that goes into a calculation
+
+
+ASKS: dict[str, tuple[Ask, ...]] = {
+    "objective": (Ask(("key_results",), 1, "Which numbers show this objective is met?"),
+                  Ask(("owned_by",), 7, "Who answers for this objective?")),
+    "kpi": (Ask(("published_in",), 1, "Where is this value published?"),
+            Ask(("counted_by",), 2, "How is it counted?", band=1),
+            Ask(("owned_by",), 7, "Who answers for this number?")),
+    "calculation": (Ask(("inputs",), 3, "Which figures go into this calculation?", band=2),
+                    Ask(("done_in",), 2, "Where is this calculation actually done?"),
+                    Ask(("used_by",), 7, "Which team counts it this way?")),
+    "figure": (Ask(("kept_in",), 4, "Where does this data live?", band=5),
+               Ask(("owned_by",), 7, "Who owns this figure?"),
+               Ask(("moved_by",), 5, "What work makes this figure bigger or smaller?", band=3, inputs_only=True)),
+    "work": (Ask(("done_by",), 7, "Who does this work?", band=6),
+             Ask(("measured_by",), 6, "How is this work measured?", band=4),
+             Ask(("written_in",), 5, "Where is this work written down?"),
+             Ask(("rag", "status"), 8, "What is the situation there today?")),
+    "data": (Ask(("owned_by",), 7, "Who owns this data?", band=6),
+             Ask(("access",), 4, "How does someone get access to it?"),
+             Ask(("updated",), 4, "How often is it updated?")),
+    "team": (Ask(("contact", "channel"), 7, "Who is the contact and where do you reach them?"),
+             Ask(("ai_tools",), 8, "Which AI tools may this team use?"),
+             Ask(("skills",), 8, "What skills does this team have?"),
+             Ask(("stack",), 8, "What does this team work with?")),
+    "link": (),
+}
+
+# How each link reads in a sentence, going down the walk.
+READS = {"key_results": "is shown by", "owned_by": "is owned by", "published_in": "is published in",
+         "counted_by": "is counted by", "inputs": "reads", "used_by": "is used by", "done_in": "is done in",
+         "kept_in": "is kept in", "moved_by": "is moved by", "done_by": "is done by", "measured_by": "is measured by",
+         "depends_on": "depends on", "written_in": "is written in"}
+
+
+def keys(kind: str) -> set[str]:
+    return set(LINKS[kind]) | set(FIELDS[kind]) | set(COMMON)

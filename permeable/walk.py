@@ -1,0 +1,355 @@
+"""The walk: start at a number and go back, one question at a time, to the data, the work and the team behind it.
+
+Where the map has no answer the walk does not stop quietly. The missing answer becomes an open question, with the
+person who can answer it, and it is drawn in the picture as a gap.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from . import calc, schema
+from .model import Model
+
+CARD_W, CARD_H, GAP = 132, 62, 12
+BAND_H, GUTTER, PAD = 104, 168, 24
+TOP_H = 126                                 # the surface band is taller: it names the objectives above the numbers
+
+
+@dataclass(frozen=True)
+class Open:
+    """A question the walk asks that the map does not answer."""
+    node: str
+    keys: tuple[str, ...]
+    step: int
+    question: str
+    band: int | None
+
+
+@dataclass(frozen=True)
+class Whom:
+    """Who can answer a question about a note."""
+    team: str | None
+    who: str | None
+    channel: str | None
+
+    @property
+    def text(self) -> str:
+        if not self.who:
+            return "Nobody to ask yet"
+        return f"Ask the {self.who}" + (f" in {self.channel}" if self.channel else "")
+
+
+def opens(m: Model) -> list[Open]:
+    """Every question no note answers, in the order of the notes."""
+    found = []
+    for name in sorted(m.notes):
+        kind, props = m.kind(name), m.notes[name].props
+        skipped = set(props.get("does_not_apply", []))
+        for ask in schema.ASKS.get(kind, ()):
+            if ask.inputs_only and not m.is_input(name):
+                continue
+            if set(ask.keys) & skipped:
+                continue
+            answered = all(key in props and (props[key] != [] or key not in schema.LINKS[kind]) for key in ask.keys)
+            if not answered:
+                found.append(Open(name, ask.keys, ask.step, ask.question, ask.band))
+    return found
+
+
+def own_team(m: Model, name: str) -> str | None:
+    if m.kind(name) == "team":
+        return name
+    for key in ("done_by", "owned_by", "used_by"):
+        team = m.one(name, key)
+        if team:
+            return team
+    return None
+
+
+def whom(m: Model, name: str) -> Whom:
+    """The contact of the team this note belongs to, or of the nearest note above it that has a team."""
+    team, seen, queue = own_team(m, name), {name}, [name]
+    while team is None and queue:
+        current = queue.pop(0)
+        for _, parent in m.up[current]:
+            if parent not in seen:
+                seen.add(parent)
+                queue.append(parent)
+                team = team or own_team(m, parent)
+    if team is None:
+        return Whom(None, None, None)
+    if m.get(team, "contact"):
+        return Whom(team, m.get(team, "contact"), m.get(team, "channel"))
+    return Whom(team, m.get(team, "reports_to"), None)        # no contact yet: the role the team reports to
+
+
+def reach(m: Model, start: str) -> list[str]:
+    """Every note the walk passes on the way back from this one, the start included."""
+    seen, queue = [start], [start]
+    while queue:
+        for _, target in m.down(queue.pop(0)):
+            if target not in seen:
+                seen.append(target)
+                queue.append(target)
+    return seen
+
+
+def rests(m: Model) -> dict[str, list[str]]:
+    """For each note, the numbers that rest on it."""
+    found: dict[str, list[str]] = {name: [] for name in m.notes}
+    for kpi in m.kpis:
+        for name in reach(m, kpi):
+            found[name].append(kpi)
+    return found
+
+
+def depth(m: Model) -> dict[str, int]:
+    """How many links each note is from the nearest number."""
+    found = {kpi: 0 for kpi in m.kpis}
+    queue = list(m.kpis)
+    while queue:
+        current = queue.pop(0)
+        for _, target in m.down(current):
+            if target not in found:
+                found[target] = found[current] + 1
+                queue.append(target)
+    return found
+
+
+def next_steps(m: Model) -> list[tuple[Whom, list[Open]]]:
+    """The open questions, nearest a number first, grouped by the person who can answer them."""
+    far, on = depth(m), rests(m)
+    ordered = sorted(opens(m), key=lambda o: (far.get(o.node, 99), -len(on[o.node]), o.node, o.step))
+    groups: dict[tuple, list[Open]] = {}
+    people: dict[tuple, Whom] = {}
+    for question in ordered:
+        person = whom(m, question.node)
+        key = (person.who, person.channel)
+        groups.setdefault(key, []).append(question)
+        people.setdefault(key, person)
+    return [(people[key], groups[key]) for key in groups]
+
+
+# ---- the picture of one walk -----------------------------------------------------------------------------------------
+
+@dataclass
+class Ladder:
+    kpi: str
+    bands: list[list[str]] = field(default_factory=lambda: [[] for _ in schema.BANDS])
+    edges: list[tuple[str, str, str]] = field(default_factory=list)       # (from, to, "down" or "dep")
+    stubs: dict[str, Open] = field(default_factory=dict)                  # stub id -> the question it stands for
+    refs: dict[str, str] = field(default_factory=dict)                    # card id -> another number it stands for
+    place: dict[str, int] = field(default_factory=dict)                   # note or stub id -> band
+    xy: dict[str, tuple[int, int]] = field(default_factory=dict)          # note or stub id -> top left corner
+    width: int = 0
+    height: int = 0
+
+    def has(self, name: str) -> bool:
+        return name in self.place
+
+
+def ladder(m: Model, kpi: str, columns: int = 0) -> Ladder:
+    """One number's walk laid out in bands: which note sits in which layer, what joins them, and where the gaps are.
+
+    `columns` makes the picture at least that many cards wide, so every walk of one map can share a width.
+    """
+    walk = Ladder(kpi)
+    done: set[str] = set()
+
+    def put(name: str, band: int) -> None:
+        if name not in walk.place:
+            walk.place[name] = band
+            walk.bands[band].append(name)
+
+    def join(a: str, b: str, how: str = "down") -> None:
+        if (a, b, how) not in walk.edges:
+            walk.edges.append((a, b, how))
+
+    def other(number: str) -> str:
+        """A number met on the way down is a card of its own, so the surface stays clean."""
+        walk.refs["^" + number] = number
+        return "^" + number
+
+    def data(name: str) -> None:
+        for team in m.links(name, "owned_by"):
+            put(team, 6)
+            join(name, team)
+
+    def figure(name: str) -> None:
+        for source in m.links(name, "kept_in"):
+            put(source, 5)
+            join(name, source)
+            data(source)
+
+    def work(name: str) -> None:
+        if name in done:
+            return
+        done.add(name)
+        for team in m.links(name, "done_by"):
+            put(team, 6)
+            join(name, team)
+        for measure in m.links(name, "measured_by"):
+            card = measure if m.kind(measure) == "figure" else other(measure)
+            put(card, 4)
+            join(name, card)
+            if m.kind(measure) == "figure":
+                figure(measure)
+        for needed in m.links(name, "depends_on"):
+            if m.kind(needed) == "work":
+                put(needed, 3)
+                join(name, needed, "dep")
+                work(needed)
+            else:
+                put(needed, 5)
+                join(name, needed, "dep")
+                data(needed)
+
+    for number in m.kpis:                     # every number sits at the surface, the walked one among them
+        put(number, 0)
+    for calculation in m.links(kpi, "counted_by"):
+        put(calculation, 1)
+        join(kpi, calculation)
+        for item in m.links(calculation, "inputs"):
+            card = item if m.kind(item) == "figure" else other(item)
+            put(card, 2)
+            join(calculation, card)
+            if m.kind(item) == "figure":
+                figure(item)
+                for moved in m.links(item, "moved_by"):
+                    put(moved, 3)
+                    join(item, moved)
+                    work(moved)
+
+    walked = {kpi} | {b for _, b, _ in walk.edges}
+    for question in opens(m):
+        if question.node in walked and question.band is not None:
+            stub = f"?{question.node}?{question.keys[0]}"
+            walk.stubs[stub] = question
+            put(stub, question.band)
+            join(question.node, stub)
+    _arrange(walk, columns)
+    return walk
+
+
+def _arrange(walk: Ladder, columns: int = 0) -> None:
+    """Order each band so a note sits under the notes that lead to it, then give every note its place."""
+    most = max(columns, *(len(band) for band in walk.bands))
+    pitch = CARD_W + GAP
+    area = most * pitch - GAP
+    centre = GUTTER + area / 2
+
+    def spread(band: list[str]) -> dict[str, float]:
+        return {name: (i - (len(band) - 1) / 2) * pitch for i, name in enumerate(band)}
+
+    at: dict[str, float] = {}
+    first: dict[str, int] = {}
+    for band in walk.bands:
+        at.update(spread(band))
+        first.update({name: i for i, name in enumerate(band)})     # as written in the notes, to settle a tie
+    for _ in range(6):
+        for index in range(1, len(walk.bands)):
+            band = walk.bands[index]
+
+            def pull(name: str, index: int = index) -> float:
+                above = [at[a] for a, b, how in walk.edges if b == name and walk.place[a] < index]
+                beside = [at[a] + pitch * 0.45 for a, b, how in walk.edges if b == name and how == "dep"
+                          and walk.place[a] == index]
+                pulls = above + beside
+                return sum(pulls) / len(pulls) if pulls else at[name]
+
+            band.sort(key=lambda name: (round(pull(name), 3), first[name]))
+            at.update(spread(band))
+    y = 0
+    for index, band in enumerate(walk.bands):
+        tall = TOP_H if index == 0 else BAND_H
+        for name in band:
+            walk.xy[name] = (round(centre + at[name] - CARD_W / 2), y + tall - CARD_H - 20)
+        y += tall
+    walk.width, walk.height = round(GUTTER + area + PAD), y
+
+
+def chain(walk: Ladder, name: str) -> set[str]:
+    """A note, everything above it and everything below it on this walk."""
+    found = {name}
+    for forward in (True, False):
+        queue = [name]
+        while queue:
+            current = queue.pop()
+            for a, b, _ in walk.edges:
+                step = b if forward and a == current else a if not forward and b == current else None
+                if step and step not in found:
+                    found.add(step)
+                    queue.append(step)
+    return found
+
+
+# ---- the walk as text ------------------------------------------------------------------------------------------------
+
+def line(m: Model, name: str) -> tuple[str, str]:
+    """The short note under a name: a value for a figure, a state for work, a contact for a team."""
+    kind = m.kind(name)
+    if kind == "kpi":
+        return m.shown(name) or "no value", f"target {calc.show(m.get(name, 'target'), m.unit(name))}"
+    if kind == "calculation":
+        gives = m.gives(name)
+        return ("gives " + calc.show(gives, _unit_of(m, name))) if gives is not None else "cannot be worked out", (
+            m.one(name, "used_by") or "nobody named")
+    if kind == "figure":
+        return m.shown(name) or "no value recorded", ""
+    if kind == "work":
+        return m.get(name, "rag", "state unknown"), ", ".join(m.links(name, "done_by")) or "nobody named"
+    if kind == "data":
+        return m.get(name, "updated", "unknown"), m.one(name, "owned_by") or "nobody owns it"
+    if kind == "team":
+        contact = m.get(name, "contact")
+        return m.get(name, "rag", "state unknown"), f"{contact}, {m.get(name, 'channel')}" if contact else "no contact"
+    return "", ""
+
+
+def _unit_of(m: Model, calculation: str) -> str:
+    """A calculation gives its value in the unit of the number it counts."""
+    for key, parent in m.up[calculation]:
+        if key == "counted_by":
+            return m.unit(parent)
+    return ""
+
+
+def text(m: Model, kpi: str) -> str:
+    """One number's walk for a terminal."""
+    walk = ladder(m, kpi)
+    target, baseline, now = m.get(kpi, "target"), m.get(kpi, "baseline"), m.get(kpi, "reported")
+    out = [kpi]
+    place = m.one(kpi, "published_in")
+    said = f"  published as {m.shown(kpi)}" + (f" in {place}" if place else "") if now is not None else "  no value published"
+    out.append(f"{said}, target {calc.show(target, m.unit(kpi))}")
+    if None not in (baseline, now) and calc.way(baseline, target, now) is not None:
+        out.append(f"  {calc.way(baseline, target, now)} % of the way from {calc.show(baseline, m.unit(kpi))}")
+    out.append(f"  answered for by {m.one(kpi, 'owned_by') or 'nobody named'}")
+    wide = max([len(n) for n in walk.place if n not in walk.stubs and walk.place[n] > 0] + [20]) + 2
+    real = {n for n in walk.place if n in m.notes and (walk.place[n] > 0 or n == kpi)}
+    for index in range(1, len(schema.BANDS)):
+        names = [n for n in walk.bands[index] if n in walk.place]
+        if not names:
+            continue
+        out += ["", f"  {schema.BANDS[index]}"]
+        for name in names:
+            if name in walk.stubs:
+                question = walk.stubs[name]
+                out.append(f"    ?  {question.question}  ({question.node})")
+            elif name in walk.refs:
+                number = walk.refs[name]
+                out.append(f"    {number:<{wide}}{m.shown(number) or 'no value':<18}another number".rstrip())
+            else:
+                first, second = line(m, name)
+                out.append(f"    {name:<{wide}}{first:<18}{second}".rstrip())
+    asked = [q for q in opens(m) if q.node in real]
+    out.append("")
+    if asked:
+        far = depth(m)
+        nearest = min(asked, key=lambda q: (far.get(q.node, 99), q.node, q.step))
+        many = f"{len(asked)} questions on this walk have no answer" if len(asked) > 1 else "1 question on this walk has no answer"
+        out.append(f"  {many}. The nearest one is about {nearest.node}.")
+        out.append(f"  {whom(m, nearest.node).text}. {nearest.question}")
+    else:
+        out.append("  Every question on this walk has an answer.")
+    return "\n".join(out)

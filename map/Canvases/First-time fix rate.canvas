@@ -1,0 +1,487 @@
+{
+ "nodes": [
+  {
+   "id": "15c346e001868337",
+   "type": "text",
+   "text": "## The number",
+   "x": -1100,
+   "y": 40,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "cc3e49829b462a51",
+   "x": -160,
+   "y": 0,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/First-time fix rate.md"
+  },
+  {
+   "id": "58a4d1f381c42d62",
+   "type": "text",
+   "text": "## How it is counted",
+   "x": -1100,
+   "y": 340,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "578334de9937a19a",
+   "x": -340,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/First-time fix as Field Service counts it.md"
+  },
+  {
+   "id": "ddd610f9164552dd",
+   "x": 20,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/First-time fix as Support counts it.md"
+  },
+  {
+   "id": "09667a27cf092e6f",
+   "type": "text",
+   "text": "## What goes in",
+   "x": -1100,
+   "y": 640,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "57ffe6cc645c2441",
+   "x": -700,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Jobs closed with no repeat visit.md"
+  },
+  {
+   "id": "d27a6442b220923b",
+   "x": -340,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Jobs closed.md"
+  },
+  {
+   "id": "35fd25a6ba83b711",
+   "x": 20,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Tickets not reopened.md"
+  },
+  {
+   "id": "8dd9b472cee556f1",
+   "x": 380,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Tickets closed.md"
+  },
+  {
+   "id": "fae9bf28b51dd46c",
+   "type": "text",
+   "text": "## What moves it",
+   "x": -1100,
+   "y": 940,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "b47ddca530b1f05f",
+   "x": -700,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Van stock replenishment.md"
+  },
+  {
+   "id": "3f537c52b93778bd",
+   "x": -340,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Technician training.md"
+  },
+  {
+   "id": "3bbb0540ec9eadfc",
+   "x": 20,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Preventive maintenance visits.md"
+  },
+  {
+   "id": "4090ccae08aa25cb",
+   "x": 380,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Remote triage before dispatch.md"
+  },
+  {
+   "id": "acf2912d6ac9010c",
+   "type": "text",
+   "text": "## How that is measured",
+   "x": -1100,
+   "y": 1240,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "a5ebd8cc39ba201e",
+   "x": -700,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Parts available on first visit.md"
+  },
+  {
+   "id": "62947db2c96e5dfa",
+   "x": -340,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** How is this work measured?\n\nAsk the Field Service lead in #field-service.",
+   "color": "3"
+  },
+  {
+   "id": "e4ff37b20332fa0b",
+   "x": 20,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Preventive visits done on schedule.md"
+  },
+  {
+   "id": "877ab37af0cd2271",
+   "x": 380,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Tickets triaged with a fault code.md"
+  },
+  {
+   "id": "6173c9abbae7de45",
+   "type": "text",
+   "text": "## Where the data lives",
+   "x": -1100,
+   "y": 1540,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "ce55715c55615b1c",
+   "x": -520,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Van stock sheet.md"
+  },
+  {
+   "id": "73250d188415fb5c",
+   "x": -160,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Job records.md"
+  },
+  {
+   "id": "8114418ec34ae5b4",
+   "x": 200,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Ticket export.md"
+  },
+  {
+   "id": "c4c95f0bc61fce35",
+   "type": "text",
+   "text": "## Who does the work",
+   "x": -1100,
+   "y": 1840,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "33d0a9c0cd3a9648",
+   "x": -700,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Parts and Logistics.md"
+  },
+  {
+   "id": "eb79afaa577a6ea9",
+   "x": -340,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** Who owns this data?\n\nAsk the Chief Operating Officer.",
+   "color": "3"
+  },
+  {
+   "id": "00f494ee3f4f0736",
+   "x": 20,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Field Service.md"
+  },
+  {
+   "id": "f32d5a3b17e61429",
+   "x": 380,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Support.md"
+  }
+ ],
+ "edges": [
+  {
+   "id": "f59fdca4b45f5aad",
+   "fromNode": "cc3e49829b462a51",
+   "toNode": "578334de9937a19a",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "091649fe8f8a0c32",
+   "fromNode": "578334de9937a19a",
+   "toNode": "57ffe6cc645c2441",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "3b08516bdae5dea8",
+   "fromNode": "57ffe6cc645c2441",
+   "toNode": "73250d188415fb5c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9a6a0c13fcdfd014",
+   "fromNode": "73250d188415fb5c",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "67e43a98adff8b6c",
+   "fromNode": "57ffe6cc645c2441",
+   "toNode": "4090ccae08aa25cb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "7ad09d43d65d4949",
+   "fromNode": "4090ccae08aa25cb",
+   "toNode": "f32d5a3b17e61429",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "cafb66ee93b7786e",
+   "fromNode": "4090ccae08aa25cb",
+   "toNode": "877ab37af0cd2271",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "1e92abc3b19e86a7",
+   "fromNode": "877ab37af0cd2271",
+   "toNode": "8114418ec34ae5b4",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5475f70a766d6e20",
+   "fromNode": "8114418ec34ae5b4",
+   "toNode": "f32d5a3b17e61429",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "592226bf73ef91b2",
+   "fromNode": "57ffe6cc645c2441",
+   "toNode": "b47ddca530b1f05f",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "d3d37885b9cf77af",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "33d0a9c0cd3a9648",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9fa3476b621c443b",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "a5ebd8cc39ba201e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "11cf323b1c526f4d",
+   "fromNode": "a5ebd8cc39ba201e",
+   "toNode": "ce55715c55615b1c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "826a3886ea30da92",
+   "fromNode": "b47ddca530b1f05f",
+   "toNode": "ce55715c55615b1c",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "f2ce464e7d6a9175",
+   "fromNode": "57ffe6cc645c2441",
+   "toNode": "3f537c52b93778bd",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "814f1fa816180dff",
+   "fromNode": "3f537c52b93778bd",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f407862b58e17ac7",
+   "fromNode": "57ffe6cc645c2441",
+   "toNode": "3bbb0540ec9eadfc",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "86984712fed27c0f",
+   "fromNode": "3bbb0540ec9eadfc",
+   "toNode": "00f494ee3f4f0736",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b3ecd3980d1e32ee",
+   "fromNode": "3bbb0540ec9eadfc",
+   "toNode": "e4ff37b20332fa0b",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "baa604c5501ea889",
+   "fromNode": "e4ff37b20332fa0b",
+   "toNode": "73250d188415fb5c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "67a3952723d64a1a",
+   "fromNode": "578334de9937a19a",
+   "toNode": "d27a6442b220923b",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "897293db50844a0c",
+   "fromNode": "d27a6442b220923b",
+   "toNode": "73250d188415fb5c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "c4c2da0d39c1fea8",
+   "fromNode": "cc3e49829b462a51",
+   "toNode": "ddd610f9164552dd",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "7fd6a582fd3dc1cf",
+   "fromNode": "ddd610f9164552dd",
+   "toNode": "35fd25a6ba83b711",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "48757837f188fad4",
+   "fromNode": "35fd25a6ba83b711",
+   "toNode": "8114418ec34ae5b4",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "8e1b3338cbfc6f37",
+   "fromNode": "35fd25a6ba83b711",
+   "toNode": "4090ccae08aa25cb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "50a51a30b55530e0",
+   "fromNode": "ddd610f9164552dd",
+   "toNode": "8dd9b472cee556f1",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b2d04cac3f4619cd",
+   "fromNode": "8dd9b472cee556f1",
+   "toNode": "8114418ec34ae5b4",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "941ee539e145cd75",
+   "fromNode": "3f537c52b93778bd",
+   "toNode": "62947db2c96e5dfa",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "edb9a3853919ca55",
+   "fromNode": "ce55715c55615b1c",
+   "toNode": "eb79afaa577a6ea9",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ]
+}
