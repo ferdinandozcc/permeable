@@ -365,7 +365,7 @@ def text(m: Model, kpi: str) -> str:
                 out.append(f"    {number:<{wide}}{m.shown(number) or 'no value':<18}another number".rstrip())
             else:
                 first, second = line(m, name)
-                out.append(f"    {name:<{wide}}{first:<18}{second}".rstrip())
+                out.append(f"    {name:<{wide}}{first + ' ':<18}{second}".rstrip())
     asked = [q for q in opens(m) if q.node in real]
     out.append("")
     if asked:

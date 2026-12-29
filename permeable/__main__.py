@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import brief, canvas, findings, model, page, walk
+from . import brief, canvas, findings, model, page, schema, session, walk, write
 
 DOCS = model.ROOT / "docs"
 README = model.ROOT / "README.md"
@@ -175,6 +175,89 @@ def build(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---- a map of your own ----------------------------------------------------------------------------------------------
+
+def new(args: argparse.Namespace) -> int:
+    """An empty map: the folders, the templates, the map note and a note for each number named."""
+    root = Path(args.folder)
+    inside = model.ROOT in root.resolve().parents or root.resolve() == model.ROOT
+    if inside and not args.fictional:
+        print("That folder is inside the permeable repository, which is public. A map of a real company is kept "
+              "somewhere else. For an invented company, say --fictional.", file=sys.stderr)
+        return 1
+    if root.exists() and any(root.iterdir()):
+        print(f"{root} is not empty, so nothing was written.", file=sys.stderr)
+        return 1
+    if not model.DATE.match(args.as_of):
+        print("--as-of is the day the map describes, written as 2026-09-30.", file=sys.stderr)
+        return 1
+    bad = next((f"{name}: {write.allowed(name)}" for name in args.number if write.allowed(name)), None)
+    if bad or len({n.lower() for n in args.number}) != len(args.number):
+        print(bad or "A number is named twice.", file=sys.stderr)
+        return 1
+    for folder in (*schema.FOLDERS.values(), "Templates"):
+        (root / folder).mkdir(parents=True, exist_ok=True)
+    for template in sorted((model.MAP / "Templates").glob("*.md")):
+        (root / "Templates" / template.name).write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
+    about = root / "About this map.md"
+    about.write_text("---\ntype: map\n---\n" + f"A map of {args.company}, started on {args.as_of}.\n", encoding="utf-8")
+    write.set_keys(about, {"company": args.company, "fictional": bool(args.fictional), "as_of": args.as_of,
+                           "stale_after_days": 45, **({"purpose": args.purpose} if args.purpose else {})})
+    for name in args.number:
+        write.stub(root, "kpi", name, args.as_of, write.STARTED)
+    print(f"A map of {args.company} in {root}, with {len(args.number)} number{'' if len(args.number) == 1 else 's'} and nothing answered yet.\n"
+          f"Next: python -m permeable --map {root} session --on {args.as_of}")
+    return 0
+
+
+def _ask(prompt: str) -> str:
+    try:
+        return input(prompt)
+    except EOFError:
+        return session.STOP
+
+
+def session_(args: argparse.Namespace) -> int:
+    if not args.map:
+        print("A session is held on a map of your own. Say which with --map.", file=sys.stderr)
+        return 1
+    if not sys.stdin.isatty():
+        print("A session is held by a person at a terminal, with the team in the room. Nothing was written.", file=sys.stderr)
+        return 1
+    try:
+        session.run(Path(args.map), args.team, args.on, _ask, print)
+    except session.Stop as why:
+        print(why, file=sys.stderr)
+        return 1
+    return 0
+
+
+def sheet(args: argparse.Namespace) -> int:
+    m = _load(args.map)
+    try:
+        print(session.sheet(m, args.team, _note(m, args.number) if args.number else None), end="")
+    except session.Stop as why:
+        print(why, file=sys.stderr)
+        return 1
+    return 0
+
+
+def page_(args: argparse.Namespace) -> int:
+    """The page and the canvases of a map of your own. The example's are built by `build`."""
+    if not args.map:
+        print("`page` is for a map of your own. Say which with --map. The example's page is built by `build`.", file=sys.stderr)
+        return 1
+    m = _load(args.map)
+    out = Path(args.out) if args.out else m.root.resolve().with_suffix(".html")
+    out.write_text(page.render(m), encoding="utf-8")
+    for kpi in m.kpis:
+        path = m.root / "Canvases" / f"{kpi}.canvas"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(canvas.text(m, kpi), encoding="utf-8")
+    print(f"Wrote {out} and {len(m.kpis)} canvases in {m.root / 'Canvases'}.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="permeable", description="Start at a number and walk back to the data, the work "
                                      "and the team behind it.")
@@ -193,6 +276,25 @@ def main(argv: list[str] | None = None) -> int:
     three = sub.add_parser("build", help="write the page, the canvases and the tables in the README")
     three.add_argument("--check", action="store_true", help="change nothing, and fail if a built file is out of date")
     three.set_defaults(run=build)
+    four = sub.add_parser("new", help="start an empty map of your own in a new folder")
+    four.add_argument("folder")
+    four.add_argument("--company", required=True)
+    four.add_argument("--as-of", required=True, help="the day the map describes, written as 2026-09-30")
+    four.add_argument("--purpose", help="one sentence on what the map is for")
+    four.add_argument("--number", action="append", default=[], help="a number you report, once for each")
+    four.add_argument("--fictional", action="store_true", help="the company is invented")
+    four.set_defaults(run=new)
+    five = sub.add_parser("session", help="ask a team its open questions, write what it says and take its confirmation")
+    five.add_argument("--team", help="the team in the room (every open question if not given, and nothing is confirmed)")
+    five.add_argument("--on", help="the day of the session, written as 2026-09-30 (the day the map describes if not given)")
+    five.set_defaults(run=session_)
+    six = sub.add_parser("sheet", help="what to ask one team and what to read back to it, to take into the room")
+    six.add_argument("--team", required=True)
+    six.add_argument("--number", help="only what is on this number's walk")
+    six.set_defaults(run=sheet)
+    seven = sub.add_parser("page", help="write the page and the canvases of a map of your own")
+    seven.add_argument("--out", help="where to write the page (next to the map folder if not given)")
+    seven.set_defaults(run=page_)
     args = parser.parse_args(argv)
     return args.run(args)
 

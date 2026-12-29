@@ -12,7 +12,7 @@ from .notes import Link, Note, read
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "map"
-SKIP = ("Templates", "Canvases", ".obsidian")
+SKIP = ("Templates", "Canvases", "Sessions", ".obsidian")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 BANNED = '/\\:*?"<>|#^[]'
 

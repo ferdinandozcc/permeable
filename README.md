@@ -132,11 +132,43 @@ Three of the answers were added after the first review, because a walk without t
 
 Start with three numbers and one team. That is a map. A whole company is not one, because it goes out of date faster than anyone can fill it in.
 
-1. Make a folder, copy `map/Templates/Map.md` into it and fill it in.
-2. Copy the number template once for each number you report. Write its target and where it is published, and stop there.
-3. Run `python -m permeable --map your-folder next`. It says whom to ask and what to ask them.
-4. Write what they tell you as notes, from the other templates. Leave `confirmed_by` empty until someone on that team has read the note.
-5. Run it again. Each round takes the map one step further back from the number.
+Keep the folder outside this repository. A real company's map does not belong in a public one, and `new` refuses to start one here.
+
+1. Start the map. This makes the folders, the templates, the map note and one empty note for each number.
+
+   ```
+   python -m permeable new ../acme --company "Acme" --as-of 2027-01-11 --number "Monthly churn" --number "Gross margin"
+   ```
+
+2. Write down what you already know. With no team named, the session asks every open question, nearest a number first, and confirms nothing.
+
+   ```
+   python -m permeable --map ../acme session
+   ```
+
+   Type the answer, nothing to leave the question open, a dash if it does not apply, or `stop`. A name the map does not have is added as a new note once you say yes, and its own questions come next. That is how one session walks back from the number to the data and the work.
+
+3. Print a sheet for one team. It lists what to ask them and what to read back to them.
+
+   ```
+   python -m permeable --map ../acme sheet --team "Customer Success"
+   ```
+
+4. Sit down with that team. The session asks only what goes to them, then reads every note about them back. For each note you type the role that confirms it, `no` and the team's own words if they say it is wrong, or nothing. A record of the session is kept in the `Sessions` folder.
+
+   ```
+   python -m permeable --map ../acme session --team "Customer Success" --on 2027-01-14
+   ```
+
+5. Look at it. `page` writes the page next to the folder and the canvases into it. `walk`, `next`, `found`, `start` and `brief` work on your map as they do on the example.
+
+   ```
+   python -m permeable --map ../acme page
+   ```
+
+The session writes what is typed and nothing else. An answer the map cannot read is taken out again and asked once more. It refuses to run with nobody at a terminal, so no script answers in a team's name. No date comes from the clock. `--on` is the day of the session, and a session later than the day the map describes moves that day forward.
+
+The folder is an Obsidian vault the whole time, so any note can also be written by hand from the templates in it. Leave `confirmed_by` empty until someone on that team has read the note.
 
 `python -m permeable --map your-folder check` reads every note and says what is wrong with it. A mistake in one note stops nothing. The answer that cannot be read is left out, its question is open again, and every other command still runs. Only the map note itself can stop a walk.
 
@@ -149,7 +181,7 @@ Some answers could come from a system and some only from a person. permeable rea
 | The expression of a calculation and what it reads | The state of the work and of the team |
 | The value of a figure | Every confirmation |
 
-A map written with the team in the room would be confirmed as it is written. Nobody has tried that yet.
+A session with the team in the room is how a map gets confirmed as it is written. Nobody has held one with a real team yet.
 
 ### What a team can say back
 
@@ -200,7 +232,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 
 - Code works out every number the page, the briefs and the tables in this file show. A value is in a note or comes from arithmetic on notes.
 - A missing answer stays missing. Nothing guesses an owner, a source or a state.
-- A confirmation belongs to the team. A note is drawn dashed until someone on the team has confirmed it.
+- A confirmation belongs to the team, and so does a dispute. A note is drawn dashed until someone on the team has confirmed it, and the session takes both from a person at a terminal.
 - A map holds teams and roles. A property that would name one person or score one person is refused.
 - It gives reasons and never a score. Nothing ranks teams or work, and no model is called.
 - The page, the canvases and the tables in this file are built by `python -m permeable build`. A check in CI fails when one of them is out of date.
@@ -218,7 +250,9 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - A number, a figure and a data source have one owner each. Shared ownership and suppliers have no place yet.
 - The names in a calculation pair with its figures by the order they are written in. The page and the brief show the pairing so the team can check it.
 - Two values count as the same when they are within half of the last decimal written.
-- A confirmation is not tied to what the note said on that day. Edit a confirmed note and it still reads as confirmed.
+- A confirmation is tied to what the note said only through `changed_on`, which the session writes. Edit a confirmed note by hand without it and the note still reads as confirmed.
+- A confirmation or a dispute is a line of text. Anyone who can edit the note can write one. The session asks a person for it and a hook stops a coding agent, and nothing else does.
+- The session was tried by a script that types, never by a team in a room.
 - A question marked as not applying is closed without a check. The count is shown.
 - One page holds every walk and every brief. That works for 72 notes and will not for thousands.
 - The `Canvases` folder belongs to the build. A canvas there that no number is named after is removed.

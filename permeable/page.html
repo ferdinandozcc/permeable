@@ -489,7 +489,8 @@ function openDrawer(name, left) {
   if (p.confirmed) kids.push(h('p', {cls: 'conf' + (n.ok ? '' : ' no'), text: p.confirmed}));
   if (n.kind === 'kpi' && (name !== S.kpi || S.view !== 'walk')) kids.push(h('p', {}, h('button', {cls: 'btn', type: 'button', text: 'Walk back from this number', onclick: () => walkFrom(name)})));
   if (p.facts.length) kids.push(h('dl', {}, p.facts.flatMap(([k, v]) => [h('dt', {text: k}), h('dd', {text: v})])));
-  if (p.url) kids.push(h('p', {cls: 'small', text: p.url + ' is an invented address and leads nowhere.'}));
+  if (p.url) kids.push(D.meta.fictional ? h('p', {cls: 'small', text: p.url + ' is an invented address and leads nowhere.'})
+    : h('p', {cls: 'small'}, [h('a', {href: p.url, text: p.url, target: '_blank', rel: 'noopener noreferrer'})]));
   if (p.answers.length) kids.push(h('h3', {text: 'What the walk asks here'}));
   p.answers.forEach(a => {
     const ans = h('p', {cls: 'ans'});
