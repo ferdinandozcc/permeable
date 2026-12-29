@@ -75,7 +75,9 @@ class Model:
     def standing(self, name: str) -> str:
         """Where a note stands with its team: confirmed, changed since, disputed, asked, or unconfirmed.
 
-        A dispute stands until a later confirmation. A change made after a confirmation undoes it.
+        A dispute stands until a later confirmation. A change made after a confirmation undoes it. On the same day the
+        doubt wins, because calling a note confirmed when it is not is the worse mistake. Whoever takes a confirmation
+        after a change that day takes `changed_on` out, and after a dispute that day takes the dispute out.
         """
         by, on = self.get(name, "confirmed_by"), self.get(name, "confirmed_on")
         disputed = self.get(name, "disputed_on") if self.get(name, "disputed_by") else None
@@ -83,7 +85,7 @@ class Model:
             return "disputed"
         if by and on:
             changed = self.get(name, "changed_on")
-            return "changed" if changed and changed > on else "confirmed"
+            return "changed" if changed and changed >= on else "confirmed"
         return "asked" if self.get(name, "asked_on") else "unconfirmed"
 
     def confirmed(self, name: str) -> bool:

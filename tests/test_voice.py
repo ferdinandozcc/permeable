@@ -21,7 +21,7 @@ def data(m) -> dict:
     (BARE, "unconfirmed"),
     (BARE + "asked_on: 2026-10-02\n", "asked"),
     (small.NOTES["Selling"] + "changed_on: 2026-10-03\n", "changed"),
-    (small.NOTES["Selling"] + "changed_on: 2026-10-01\n", "confirmed"),       # changed and confirmed on the same day
+    (small.NOTES["Selling"] + "changed_on: 2026-10-01\n", "changed"),         # the same day: the change stands
     (small.NOTES["Selling"] + "changed_on: 2026-09-20\n", "confirmed"),       # changed, then confirmed
     (BARE + DISPUTE, "disputed"),
     (small.NOTES["Selling"] + DISPUTE, "disputed"),                           # confirmed on the 1st, disputed on the 3rd
