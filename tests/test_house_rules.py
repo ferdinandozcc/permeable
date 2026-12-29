@@ -65,3 +65,12 @@ def test_the_prose_uses_no_dashes_as_punctuation():
     for where, text in texts.items():
         for line in _prose(text):
             assert not DASH.search(line), f"{where}: {line}"
+
+
+def test_no_function_is_written_twice_in_one_file():
+    """A second definition silently replaces the first. A merge left one in `findings.py` once, and no check saw it."""
+    for path in sorted((model.ROOT / "permeable").glob("*.py")):
+        names = [node.name for node in ast.parse(path.read_text(encoding="utf-8")).body
+                 if isinstance(node, (ast.FunctionDef, ast.ClassDef))]
+        twice = sorted({name for name in names if names.count(name) > 1})
+        assert not twice, f"{path.name}: {', '.join(twice)}"
