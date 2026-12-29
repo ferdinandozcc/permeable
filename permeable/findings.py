@@ -18,8 +18,12 @@ KINDS = {
     "disputed": ("Disputed by the team", "The team has read what is written about it and says it is wrong."),
     "two_ways": ("Counted more than one way", "The map holds two or more calculations for the same number."),
     "no_match": ("Published value does not follow", "No calculation in the map gives the value that was published."),
-    "bottleneck": ("Possible bottlenecks", ("Two or more numbers rest on it, and it is red, unowned or in an unknown state. "
+    "bottleneck": ("Possible bottlenecks", ("Two or more numbers rest on it. Its team says it is red or disputes that it is, "
+                                            "nobody is named for it, or it is work with no state written. "
                                             "Counted from the links, not from how much passes through.")),
+    "proposed": ("A state no team has confirmed", ("Two or more numbers rest on it, and the map gives it a state its team has not "
+                                                   "confirmed. Until the team says, it counts neither as a bottleneck nor as in "
+                                                   "good order.")),
     "by_hand": ("Kept by hand or in a sheet", "A person types the data, or the calculation lives in a sheet, on the way to a number."),
     "stale": ("Out of date", "The state or the value was written down a long time before the map."),
 }
@@ -132,22 +136,56 @@ def no_match(m: Model) -> list[Finding]:
     return found
 
 
+def _settled(m: Model, name: str) -> str | None:
+    """The state of a note, where the team's word is behind it: a state the team confirmed, or a red the team disputes.
+
+    Any other state was written by someone and confirmed by nobody. It is evidence in neither direction, so it makes no
+    bottleneck when it is red and clears nothing when it is green. `proposed_states` lists it.
+    """
+    rag = m.get(name, "rag")
+    if rag and (m.confirmed(name) or (rag == "red" and m.standing(name) == "disputed")):
+        return rag
+    return None
+
+
 def bottlenecks(m: Model) -> list[Finding]:
     on, total, found = walk.rests(m), len(m.kpis), []
     for name in m.of("data") + m.of("work"):
         if len(on[name]) < 2:
             continue
         why = []
-        red = _red(m, name)
-        if red:
-            why.append(f"it {red}")
+        if _settled(m, name) == "red":
+            why.append(f"it {_red(m, name)}")
         if not m.one(name, "owned_by" if m.kind(name) == "data" else "done_by"):
             why.append("nobody owns it" if m.kind(name) == "data" else "nobody is named as doing it")
-        if m.kind(name) == "work" and not m.get(name, "rag"):
+        if m.kind(name) == "work" and not m.get(name, "rag"):       # the walk asks work for its state, and data not
             why.append("nobody has said what state it is in")
         if why:
             found.append(Finding("bottleneck", name, f"{len(on[name])} of {total} numbers rest on {name}, and {_and(why)}."))
     return sorted(found, key=lambda f: (-len(on[f.node]), f.node))
+
+
+def proposed_states(m: Model) -> list[Finding]:
+    """A state on something two or more numbers rest on, which its team has not confirmed. Red first, never ranked as a fact."""
+    on, total, found = walk.rests(m), len(m.kpis), []
+    for name in m.of("data") + m.of("work"):
+        rag = m.get(name, "rag")
+        if len(on[name]) < 2 or not rag or _settled(m, name):
+            continue
+        get, stands = m.notes[name].props.get, m.standing(name)
+        if stands == "disputed":
+            how = "Its team disputes what is written about it."
+        elif stands == "changed":
+            how = "Its team confirmed the note, and the note was changed after that."
+        elif not m.one(name, "owned_by" if m.kind(name) == "data" else "done_by"):
+            how = "No team is named for it, so nobody could have confirmed that."
+        elif stands == "asked":
+            how = f"It was put to the team on {get('asked_on')}, and nobody has confirmed it yet."
+        else:
+            how = "Nobody on its team has confirmed that."
+        found.append(Finding("proposed", name, f"{len(on[name])} of {total} numbers rest on {name}. The map says it is {rag}. {how}"))
+    order = {"red": 0, "amber": 1, "green": 2}
+    return sorted(found, key=lambda f: (order.get(m.get(f.node, "rag"), 3), -len(on[f.node]), f.node))
 
 
 def by_hand(m: Model) -> list[Finding]:
@@ -177,7 +215,7 @@ def stale(m: Model) -> list[Finding]:
     return found
 
 
-RULES = (open_questions, unread, unconfirmed, disputed, two_ways, no_match, bottlenecks, by_hand, stale)
+RULES = (open_questions, unread, unconfirmed, disputed, two_ways, no_match, bottlenecks, proposed_states, by_hand, stale)
 
 
 def every(m: Model) -> list[Finding]:

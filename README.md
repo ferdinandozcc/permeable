@@ -34,6 +34,7 @@ A map of 72 notes about Ombrel, a fictional company, as of 2026-10-05.
 | Counted more than one way | 2 |
 | Published value does not follow | 1 |
 | Possible bottlenecks | 3 |
+| A state no team has confirmed | 2 |
 | Kept by hand or in a sheet | 4 |
 | Out of date | 2 |
 
@@ -208,7 +209,7 @@ A note is about a team, so the team has the last word on it. Each of these is a 
 | Nothing yet | `asked_on`, the day the note was put to them | The note says how long it has waited |
 | Nothing, and the note changed | `changed_on`, on the day of the confirmation or later | The note reads as not confirmed again |
 
-A green, amber or red on a note its team has not confirmed is a proposal, whoever wrote it. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
+A green, amber or red on a note its team has not confirmed is a proposal, whoever wrote it. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact. Such a state counts in neither direction. A red makes no possible bottleneck and a green does not read as in good order. Where two or more numbers rest on the note, the walk lists it as a state no team has confirmed. A red its team confirmed stays a possible bottleneck, and so does a red its team disputes, since that is where the team itself says something is wrong.
 
 An objection is never taken out of a note for a mistake in how it was written. A dispute with a line missing, a day that cannot be read or a day after the one the map describes still stands, and `check` says what is wrong with it. A change with an unreadable day still undoes the confirmation. The doubt wins every time, because calling a note confirmed when it is not is the worse mistake. Only the first 400 characters of a dispute are repeated on the page and in a brief.
 
@@ -260,7 +261,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - Trees of numbers and their drivers are an old idea, and there are products for them. What is different here is small and plain. It goes on to the work and the team, it counts what is missing, and it keeps what a team has confirmed apart from what someone wrote about it. It does not connect to a warehouse and it draws no chart.
 - The example is one invented company. Nothing here has been tried on a real one.
 - The map was not opened in Obsidian from the workspace that built it. The canvases follow the JSON Canvas format, and a test checks their structure.
-- The checks behind `start` and the rule for a possible bottleneck are one person's choice. Nobody has validated them. A bottleneck is counted from links, not from how much passes through.
+- The checks behind `start` and the rule for a possible bottleneck are one person's choice. Three outside reviewers read the bottleneck rule and it was changed after that. No team has tried it. A bottleneck is counted from links, not from how much passes through.
 - A number is one value on one date. There is no segment, no period and no history of a definition that changed.
 - A calculation is plain arithmetic. A median, a percentile or a cohort cannot be worked out again here.
 - A number, a figure and a data source have one owner each. Shared ownership and suppliers have no place yet.
