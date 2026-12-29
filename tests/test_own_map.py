@@ -36,11 +36,12 @@ def test_a_new_map_is_empty_and_can_be_walked_at_once(tmp_path, capsys):
     assert sorted(p.name for p in (root / "Templates").glob("*.md")) == sorted(p.name for p in (model.MAP / "Templates").glob("*.md"))
     assert all((root / folder).is_dir() for folder in ("KPIs", "Work", "Teams", "Data", "Figures", "Calculations", "Links"))
     assert all("a kpi needs" in p for p in m.problems) and len(m.problems) == 6      # nothing wrong but what nobody has said yet
-    assert len(walk.opens(m)) == 8 and run("--map", root, "walk") == 0 and run("--map", root, "next") == 0
+    assert len(walk.opens(m)) == 14 and run("--map", root, "walk") == 0 and run("--map", root, "next") == 0
+    assert (root / ".gitignore").read_text(encoding="utf-8") == "Sessions/\n"        # what a team says stays out of a repository
 
 
 @pytest.mark.parametrize("args", [
-    ("--as-of", "11 January"), ("--as-of", "2027-01-11", "--number", "a/b"),
+    ("--as-of", "11 January"), ("--as-of", "2027-02-30"), ("--as-of", "2027-13-40"), ("--as-of", "2027-01-11", "--number", "a/b"),
     ("--as-of", "2027-01-11", "--number", "Churn", "--number", "churn"),
 ])
 def test_a_map_is_not_started_from_something_unreadable(tmp_path, args, capsys):
@@ -72,7 +73,7 @@ def test_the_session_command_refuses_to_run_without_a_person_at_a_terminal(tmp_p
     monkeypatch.setattr("sys.stdin", Terminal())
     assert run("session", "--team", "Team A") == 1 and "Say which with --map" in capsys.readouterr().err
     typed = iter(["Team A lead"])
-    monkeypatch.setattr(builtins, "input", lambda prompt="": next(typed))          # the end of what is typed reads as stop
+    monkeypatch.setattr(builtins, "input", lambda prompt="": next(typed, "no"))
     assert run("--map", root, "session", "--team", "Team A") == 0
     assert model.load(root).standing("Selling") == "confirmed" and "1 notes confirmed" in capsys.readouterr().out
     assert run("--map", root, "session", "--team", "Team Z") == 1 and "No team in the map is called Team Z" in capsys.readouterr().err
@@ -110,36 +111,50 @@ def test_the_page_of_a_real_map_does_not_call_itself_a_demo(tmp_path, capsys):
     assert model.load(real).problems == []                                          # the canvases are not read as notes
 
 
-def test_from_an_empty_folder_to_a_confirmed_walk(tmp_path, capsys):
+def test_from_an_empty_folder_to_a_confirmed_walk_in_one_session_with_the_team(tmp_path, capsys):
     root = tmp_path / "acme"
     run("new", root, "--company", "Acme Coffee", "--as-of", "2027-01-11", "--number", "Monthly churn")
-    # The operations office alone, from what it knows. Nothing is confirmed in this one.
-    hold(root, ["Accounts lost in the month, as a share of the accounts at its start.", "%", "2", "down", "", "2.4", "2027-01-08",
-                "Board pack", "yes", "Churn calc", "yes", "Customer Success", "yes", "customer success",
-                "document", "https://acme.example/board",
-                "Lost accounts over accounts at the start.", "Lost accounts, Accounts at start", "figure", "figure",
-                "lost, start", "lost / start * 100", "Churn sheet", "yes", "Customer Success", "stop"])
-    m = model.load(root)
-    assert m.kind("Customer Success") == "team" and m.get("Monthly churn", "reported") == 2.4 and not m.fatal
-    assert [n for n in m.notes if m.confirmed(n)] == [] and m.get("Churn calc", "expression") == "lost / start * 100"
-    # Then the team, in the room. It gives the two figures and what is behind them, and confirms what is read back.
+    # Three days later, with the team in the room. The team is not in the map yet and the map describes an earlier day,
+    # so the first two lines typed are a yes to each. Then the walk goes back from the number, note by note.
     rec = hold(root, team="Customer Success", on="2027-01-14", lines=[
-        "",                                                                                                  # where the number started
-        "Looks after customers once they have signed.", "Chief Operating Officer", "CS lead", "#cs", "chat assistant", "renewals", "CRM",
-        "Accounts paying on the first day of the month.", "1250", "accounts", "2026-12-31", "CRM accounts", "yes", "Customer Success", "-",
-        "sheet", "https://acme.example/churn-sheet",                                                         # Churn sheet
-        "Accounts that cancelled in the month.", "30", "accounts", "2026-12-31", "CRM accounts", "Customer Success", "Renewal calls", "yes",
-        "The account records in the CRM.", "the CRM", "accounts table", "sql", "Customer Success", "Ask the CS lead.", "nightly",
-        "A call to each account a month before it renews.", "Customer Success", "Lost accounts", "-", "30",
-        "Most of the week for the team.", "amber", "Calls start late.",
-        "CS lead", *["same"] * 6])                                                                           # read back
+        "yes", "yes",
+        "Accounts lost in the month, as a share of the accounts at its start.", "%", "2", "down",                # the number
+        "Board pack", "yes", "Churn calc", "yes", "Customer Success", "customer success", "", "2.4", "2027-01-08",
+        "document", "https://acme.example/board",                                                                # Board pack
+        "Lost accounts over accounts at the start.", "Lost accounts, Accounts at start", "figure", "figure",    # Churn calc
+        "lost, start", "lost / start * 100", "Churn sheet", "yes", "Customer Success",
+        "Looks after customers once they have signed.", "CS lead", "#cs", "chat assistant", "renewals", "CRM",  # the team
+        "Chief Operating Officer",
+        "Accounts paying on the first day of the month.", "CRM accounts", "yes", "Customer Success", "-",        # Accounts at start
+        "1250", "accounts", "2026-12-31",
+        "sheet", "https://acme.example/churn-sheet",                                                             # Churn sheet
+        "Accounts that cancelled in the month.", "CRM accounts", "Customer Success", "Renewal calls", "yes",     # Lost accounts
+        "30", "accounts", "2026-12-31",
+        "The account records in the CRM.", "Customer Success", "Ask the CS lead.", "nightly",                    # CRM accounts
+        "the CRM", "accounts table", "sql",
+        "A call to each account a month before it renews.", "Customer Success", "Lost accounts", "-", "30",      # Renewal calls
+        "amber", "Calls start late.", "Most of the week for the team.",
+        "CS lead", *["same"] * 6])                                                                               # the read back
     m = model.load(root)
-    assert m.problems == [] and m.about["as_of"] == "2027-01-14" and walk.opens(m) == []
+    assert m.problems == [] and m.about["as_of"] == "2027-01-14" and walk.opens(m) == [] and rec.left == []
     assert m.gives("Churn calc") == pytest.approx(2.4) and findings.counts(m)["no_match"] == 0
     assert all(m.confirmed(n) for n in m.notes if m.kind(n) not in ("link", "objective")) and len(rec.confirmed) == 7
-    assert "The work behind it shows after about 4 weeks." in walk.text(m, "Monthly churn")
+    assert m.get("Monthly churn", "said_in") == "Sessions/2027-01-14 Customer Success.md" == rec.path
+    assert m.said("Monthly churn") == ("Confirmed by the CS lead on 2027-01-14. Typed in a session, and the record is kept in "
+                                       "Sessions/2027-01-14 Customer Success.md.")
+    assert "The one piece of work behind it that gave a time says it shows after about 4 weeks." in walk.text(m, "Monthly churn")
     assert m.notes["Renewal calls"].first == "A call to each account a month before it renews."
+    assert m.get("Renewal calls", "costs") == "Most of the week for the team."
     assert not any(note.first.startswith("Named ") for note in m.notes.values() if m.kind(note.name) != "link")
     assert run("--map", root, "check") == 0 and run("--map", root, "found") == 0 and run("--map", root, "page") == 0
     assert "0 problems" in capsys.readouterr().out and (tmp_path / "acme.html").is_file()
-    assert sorted(p.name for p in (root / "Sessions").iterdir()) == ["2027-01-11 No team.md", "2027-01-14 Customer Success.md"]
+    assert sorted(p.name for p in (root / "Sessions").iterdir()) == ["2027-01-14 Customer Success.md"]
+
+
+def test_alone_and_with_no_team_named_the_same_questions_are_asked_and_nothing_is_confirmed(tmp_path):
+    root = tmp_path / "acme"
+    run("new", root, "--company", "Acme Coffee", "--as-of", "2027-01-11", "--number", "Monthly churn")
+    rec = hold(root, ["A share of accounts.", "%", "2", "down", "Board pack", "yes", "stop"])
+    m = model.load(root)
+    assert m.get("Monthly churn", "target") == 2 and m.kind("Board pack") == "link" and rec.confirmed == []
+    assert not any(m.confirmed(n) for n in m.notes) and rec.path == "Sessions/2027-01-11 No team.md"

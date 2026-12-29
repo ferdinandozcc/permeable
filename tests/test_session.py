@@ -69,7 +69,7 @@ def test_nothing_typed_writes_no_answer(tmp_path):
     root, before = start(tmp_path, Selling=small.without("Selling", "written_in", "costs"))
     rec, _ = hold(root, [])
     assert texts(root) == before                                                # confirmed before, untouched, so not read back
-    assert rec.left == [("Selling", WRITTEN), ("Selling", "What does this work cost the team that does it?")]
+    assert rec.left == [("Selling", WRITTEN)]                                    # what it costs is asked once and opens nothing
     root, before = start(tmp_path / "bare", Selling=BARE)
     rec, _ = hold(root, [])
     after = texts(root)
@@ -181,7 +181,7 @@ def test_a_name_a_note_cannot_have_is_not_added_even_on_a_yes(tmp_path):
 
 def test_a_note_that_was_only_named_is_asked_what_it_is(tmp_path):
     root, _ = start(tmp_path / "a", Selling=small.without("Selling", "measured_by"))
-    rec, said = hold(root, ["Visits", "figure", "Visits made in the week.", "12", "visits", "2026-10-02", "Ledger", "Team A", "Team A lead", "same"])
+    rec, said = hold(root, ["Visits", "figure", "Visits made in the week.", "Ledger", "Team A", "12", "visits", "2026-10-02", "Team A lead", "same"])
     m = model.load(root)
     assert "In a sentence, what is Visits?" in said and m.notes["Visits"].first == "Visits made in the week."
     assert m.problems == [] and m.get("Visits", "value") == 12 and m.standing("Visits") == "confirmed"
@@ -214,7 +214,7 @@ def test_a_team_disputes_a_note_in_its_own_words(tmp_path):
     for count, lines in enumerate((["no", "Team A lead", ""], ["no", "", "It is wrong."], ["no", "lead@testco.example", "It is wrong."])):
         root, _ = start(tmp_path / str(count), Selling=BARE)
         rec, said = hold(root, lines)
-        assert "A dispute needs a role and the team's words. Nothing was written." in said
+        assert "A dispute needs a role and the team's words, and no address in either. Nothing was written." in said
         assert model.load(root).standing("Selling") == "asked" and rec.disputed == [] and rec.put == ["Selling"]
         assert "disputed" not in texts(root)["Selling.md"]
 
@@ -244,17 +244,18 @@ def test_a_role_is_not_an_address_and_same_repeats_the_last_role(tmp_path):
 def test_stop_leaves_the_rest_open_and_still_says_what_was_put_to_the_team(tmp_path):
     root, before = start(tmp_path / "a", Selling=small.without("Selling", "written_in", "costs"))
     rec, _ = hold(root, ["stop"])
-    assert texts(root) == before and [q for _, q in rec.left] == [WRITTEN, "What does this work cost the team that does it?"]
-    root, _ = start(tmp_path / "b", Selling=BARE, Calls=small.NOTES["Calls"].replace(small.OK, ""))
-    rec, _ = hold(root, ["stop"])
-    assert rec.put == ["Selling", "Calls"] and rec.confirmed == []
-    assert all(props(root, n).get("asked_on") == ON and "confirmed_by" not in props(root, n) for n in ("Selling", "Calls"))
+    assert texts(root) == before and [q for _, q in rec.left] == [WRITTEN]
+    root, before = start(tmp_path / "b", Selling=BARE, Calls=small.NOTES["Calls"].replace(small.OK, ""))
+    rec, _ = hold(root, ["Team A lead", "stop"])                                 # one note read back, then stop
+    assert rec.confirmed == [("Selling", "Team A lead")] and rec.put == [] and rec.not_reached == ["Calls"]
+    assert texts(root)["Calls.md"] == before["Calls.md"]                         # never read to the team, so nothing says it was
+    assert "## Not reached in the read back (1)\n\n- Calls" in (root / rec.path).read_text(encoding="utf-8")
 
 
 def test_a_state_typed_today_is_dated_today_and_half_an_answer_stays_a_question(tmp_path):
     stateless = small.without("Selling", "rag", "status", "as_of")
     root, _ = start(tmp_path / "a", Selling=stateless)
-    rec, said = hold(root, ["amber", "Two seats are open.", "Team A lead"], on="2026-10-07")
+    rec, said = hold(root, ["yes", "amber", "Two seats are open.", "Team A lead"], on="2026-10-07")
     got = props(root, "Selling")
     assert (got["rag"], got["status"], got["as_of"]) == ("amber", "Two seats are open.", "2026-10-07")
     assert "The state. One of green, amber, red." in said and "In one sentence, why. A sentence." in said
@@ -283,15 +284,22 @@ def test_values_the_walk_does_not_ask_for_are_asked_once_and_open_nothing(tmp_pa
 
 def test_the_day_of_a_session(tmp_path):
     root, before = start(tmp_path / "a", Selling=BARE)
-    for team, on, why in (("Team A", "2026-10-01", "before that day"), ("Team A", "soon", "written as 2026-09-30"),
-                          ("Team B", None, "No team in the map is called Team B. The teams are Team A.")):
+    for team, on, lines, why in (("Team A", "2026-10-01", [], "before that day"), ("Team A", "soon", [], "a day that exists"),
+                                 ("Team A", "2026-13-40", [], "a day that exists"), ("Team A", "2026-02-30", [], "a day that exists"),
+                                 ("Team B", None, [], "No team in the map is called Team B. The teams are Team A."),
+                                 ("Team B", None, ["no"], "No team in the map is called Team B."),
+                                 ("Team A", "2026-10-09", ["no"], "Nothing was written. A session on 2026-10-09 cannot write"),
+                                 ("Team A", "2026-10-09", [], "Nothing was written.")):
         with pytest.raises(session.Stop, match=why):
-            hold(root, [], team=team, on=on)
-    assert texts(root) == before and not (root / "Sessions").exists()
-    rec, said = hold(root, ["Team A lead"], on="2026-10-09")
+            hold(root, lines, team=team, on=on)
+    assert texts(root) == before and not (root / "Sessions").exists()             # refused, and nothing at all was written
+    asked = []
+    rec = session.run(root, "Team A", "2026-10-09", lambda prompt: asked.append(prompt) or {1: "yes", 2: "Team A lead"}.get(len(asked), ""),
+                      lambda line: None)
+    assert asked[0].startswith("The map describes 2026-10-05 and this session is on 2026-10-09.") and "Move the day" in asked[0]
     m = model.load(root)
     assert m.about["as_of"] == "2026-10-09" and rec.moved_from == ON and m.get("Selling", "confirmed_on") == "2026-10-09"
-    assert m.problems == [] and "The map described 2026-10-05. It now describes 2026-10-09" in said
+    assert m.problems == [] and "The map described 2026-10-05 before this session" in (root / rec.path).read_text(encoding="utf-8")
 
 
 def test_with_no_team_named_nothing_is_confirmed(tmp_path):
@@ -327,7 +335,7 @@ def test_the_sheet_says_what_to_ask_a_team_and_what_to_read_back(tmp_path):
                    Share_2=small.swap("Share", "[[Sold]]", "[[Calls]]").replace("sold", "calls"))
     sheet = session.sheet(m, "Team A")
     assert f"## Ask (2)\n\n1. Calls (figure). What work makes this figure bigger or smaller?\n2. Selling (work). {WRITTEN}" in sheet
-    assert "### Selling (work)\n\nA note for the tests.\n\n- Who does this work? Team A\n" in sheet
+    assert "### Selling (work)\n\nA note for the tests.\n\n- What it costs, in the team's words. A call a day.\n- Who does this work? Team A\n" in sheet
     assert "- Nobody on the team has confirmed this note." in sheet and "About every number in the map." in sheet
     one = session.sheet(m, "Team A", "Second")                                   # Selling is not on the way back from this one
     assert "About Second only." in one and "## Ask (1)\n\n1. Calls (figure)." in one and "Selling" not in one

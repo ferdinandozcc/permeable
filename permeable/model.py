@@ -103,8 +103,9 @@ class Model:
         """Where a note stands, in a sentence or two, for the page, the brief and the findings."""
         get = self.notes[name].props.get
         stands = self.standing(name)
+        kept = f" Typed in a session, and the record is kept in {get('said_in')}." if get("said_in") else ""
         if stands == "confirmed":
-            return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}."
+            return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}.{kept}"
         if stands == "changed":
             when = f"on {get('changed_on')}" if get("changed_on") else "on a day that could not be read"
             return (f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}, then changed {when}. "
@@ -123,7 +124,7 @@ class Model:
                 said.append("A confirmation carries the same day, and the dispute stands.")
             if when and get("changed_on") and get("changed_on") > when:
                 said.append(f"The note was changed on {get('changed_on')}, after the dispute.")
-            return " ".join(said)
+            return " ".join(said) + kept
         if any((name, key) in self.unread for key in ("confirmed_by", "confirmed_on")):
             return "A confirmation was written in this note and could not be read, so the note counts as not confirmed."
         if stands == "asked":

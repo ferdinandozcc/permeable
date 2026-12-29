@@ -149,7 +149,7 @@ Keep the folder outside this repository. A real company's map does not belong in
    python -m permeable --map ../acme session
    ```
 
-   Type the answer, nothing to leave the question open, a dash if it does not apply, or `stop`. A name the map does not have is added as a new note once you say yes, and its own questions come next. That is how one session walks back from the number to the data and the work.
+   Type the answer, nothing to leave the question open, a dash if it does not apply, `show` to see the note so far, or `stop`. A name the map does not have is added as a new note once you say yes, and its own questions come next. For each note the session asks what it is, then what the walk needs, then the rest. That is how one session walks back from the number to the data and the work.
 
 3. Print a sheet for one team. It lists what to ask them and what to read back to them.
 
@@ -157,7 +157,7 @@ Keep the folder outside this repository. A real company's map does not belong in
    python -m permeable --map ../acme sheet --team "Customer Success"
    ```
 
-4. Sit down with that team. The session asks only what goes to them, then reads every note about them back. For each note you type the role that confirms it, `no` and the team's own words if they say it is wrong, or nothing. A record of the session is kept in the `Sessions` folder.
+4. Sit down with that team. The session asks what goes to them and what nobody answers for yet, then reads every note of theirs back. For each note you type the role that confirms it, `no` and the team's own words if they say it is wrong, or nothing. What was written today is marked as new in the read back. `stop` there leaves the rest unread, and the record lists those notes as not reached. A team the map does not have is added once you say yes, so a first session can be held with the team from an empty map.
 
    ```
    python -m permeable --map ../acme session --team "Customer Success" --on 2027-01-14
@@ -169,7 +169,11 @@ Keep the folder outside this repository. A real company's map does not belong in
    python -m permeable --map ../acme page
    ```
 
-The session writes what is typed and nothing else. An answer the map cannot read is taken out again and asked once more. It refuses to run with nobody at a terminal, so no script answers in a team's name. No date comes from the clock. `--on` is the day of the session, and a session later than the day the map describes moves that day forward.
+The session writes what is typed and nothing else, with every character kept. A note is written whole or left as it was. An answer the map cannot read is taken out again and asked once more, and so is any note made for it. No date comes from the clock. `--on` is the day of the session and has to be a day that exists. A session later than the day the map describes asks before it moves that day forward, and without a yes it writes nothing.
+
+A confirmation is a role typed at one keyboard on one day. The note keeps which session record it was typed in, and the map claims no more than that. The session refuses to run with nobody at a terminal. That is a reminder and no control, since a program can pretend to be a terminal.
+
+The `Sessions` folder holds what a team said in its own words, so treat it as the most sensitive part of the map. `new` writes a `.gitignore` that keeps it out of a repository. Type roles there and never names. Settle who may read it and how long it is kept before the first session.
 
 The folder is an Obsidian vault the whole time, so any note can also be written by hand from the templates in it. Leave `confirmed_by` empty until someone on that team has read the note.
 
@@ -260,6 +264,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - A confirmation is tied to what the note said only through `changed_on`, which the session writes. Edit a confirmed note by hand without it and the note still reads as confirmed.
 - A confirmation or a dispute is a line of text. Anyone who can edit the note can write one. The session asks a person for it and a hook stops a coding agent, and nothing else does.
 - The session was tried by a script that types, never by a team in a room.
+- A session has no way back to an earlier answer. To change one, edit the note or answer again in a later session. A filled sheet cannot be read into the map, so whoever holds the session types as the team talks.
 - A question marked as not applying is closed without a check. The count is shown.
 - Code refuses a property about one person and any address. It cannot tell a person's name inside a sentence from any other word.
 - One page holds every walk and every brief. That works for 72 notes and will not for thousands.

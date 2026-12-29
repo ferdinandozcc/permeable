@@ -208,8 +208,8 @@ def new(args: argparse.Namespace) -> int:
     if root.exists() and any(root.iterdir()):
         print(f"{root} is not empty, so nothing was written.", file=sys.stderr)
         return 1
-    if not model.DATE.match(args.as_of):
-        print("--as-of is the day the map describes, written as 2026-09-30.", file=sys.stderr)
+    if model._check_value("date", args.as_of):
+        print("--as-of is the day the map describes, written as 2026-09-30, and it has to be a day that exists.", file=sys.stderr)
         return 1
     bad = next((f"{name}: {write.allowed(name)}" for name in args.number if write.allowed(name)), None)
     if bad or len({n.lower() for n in args.number}) != len(args.number):
@@ -225,6 +225,8 @@ def new(args: argparse.Namespace) -> int:
                            "stale_after_days": 45, **({"purpose": args.purpose} if args.purpose else {})})
     for name in args.number:
         write.stub(root, "kpi", name, args.as_of, write.STARTED)
+    # What a team said in a session is kept out of any repository the folder ends up in, unless someone decides otherwise.
+    (root / ".gitignore").write_text("Sessions/\n", encoding="utf-8")
     print(f"A map of {args.company} in {root}, with {len(args.number)} number{'' if len(args.number) == 1 else 's'} and nothing answered yet.\n"
           f"Next: python -m permeable --map {root} session --on {args.as_of}")
     return 0
@@ -241,7 +243,7 @@ def session_(args: argparse.Namespace) -> int:
     if not args.map:
         print("A session is held on a map of your own. Say which with --map.", file=sys.stderr)
         return 1
-    if not sys.stdin.isatty():
+    if sys.stdin is None or not sys.stdin.isatty():
         print("A session is held by a person at a terminal, with the team in the room. Nothing was written.", file=sys.stderr)
         return 1
     try:
@@ -268,7 +270,7 @@ def page_(args: argparse.Namespace) -> int:
         print("`page` is for a map of your own. Say which with --map. The example's page is built by `build`.", file=sys.stderr)
         return 1
     m = _load(args.map)
-    out = Path(args.out) if args.out else m.root.resolve().with_suffix(".html")
+    out = Path(args.out) if args.out else m.root.resolve().parent / (m.root.resolve().name + ".html")
     out.write_text(page.render(m), encoding="utf-8")
     for kpi in m.kpis:
         path = m.root / "Canvases" / f"{kpi}.canvas"
