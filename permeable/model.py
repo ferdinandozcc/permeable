@@ -355,9 +355,10 @@ def load(root: Path = MAP) -> Model:
                 model.fatal.append(f"{about.path}: {key} {problem}")
         model.problems += [f"{about.path}: {key} is not a property of the map note"
                            for key in about.props if key not in schema.ABOUT and key not in schema.ABOUT_OPTIONAL]
-        if "purpose" in about.props and _check_value("text", about.props["purpose"]):
-            model.problems.append(f"{about.path}: purpose must be text")
-            model.about.pop("purpose")
+        for key in ("purpose", "short"):
+            if key in about.props and _check_value("text", about.props[key]):
+                model.problems.append(f"{about.path}: {key} must be text")
+                model.about.pop(key)
         model.problems += [f"{about.path}: {error}" for error in [*about.errors, *about.bad.values()]]
         listed = about.props.get("objectives")
         if "objectives" in about.props and not (isinstance(listed, list) and all(isinstance(i, Link) for i in listed)):

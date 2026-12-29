@@ -4,6 +4,7 @@ company: Ombrel
 fictional: true
 as_of: 2026-10-05
 stale_after_days: 45
+short: coffee machines rented to offices
 purpose: Finding out why a number is where it is, and choosing what to fix. It is no input to a decision about anyone's job.
 objectives:
   - "[[Keep the customers we have]]"

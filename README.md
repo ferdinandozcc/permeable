@@ -113,6 +113,44 @@ Repairs within 24 hours
 ```
 <!-- walk:end -->
 
+## A second example, on contacts for every order
+
+**[Open the second example](https://ferdinandozcc.github.io/permeable/peldry/)**. Its notes are in [`examples/peldry`](examples/peldry).
+
+> Peldry is a fictional company. Every team, figure, system and link in its map is invented.
+
+Peldry is a marketplace where sellers ship goods to customers. The number at the top is contacts for every 100 orders. The walk goes back from it to the work that gives a customer a reason to write, and most of that work belongs to teams outside customer service. One piece of it, taking each reason to the team that could remove it, belongs to nobody the map can name.
+
+The map is written as one person would leave it after walking the numbers alone, before the first session with any team. So no team has confirmed a note, and every state in it is a proposal. That is why the table below counts every note a team could confirm as not confirmed.
+
+To read the same at a terminal, run `python -m permeable --map examples/peldry found`.
+
+<!-- found-peldry:start -->
+A map of 63 notes about Peldry, a fictional company, as of 2026-11-02.
+
+| What the walk found | How many |
+|---|---|
+| Nobody has answered | 16 |
+| Written and could not be read | 0 |
+| Not confirmed by the team | 49 |
+| Disputed by the team | 0 |
+| Counted more than one way | 1 |
+| Published value does not follow | 0 |
+| Possible bottlenecks | 1 |
+| A state no team has confirmed | 11 |
+| Kept by hand or in a sheet | 2 |
+| Out of date | 1 |
+
+Two of them, in the words the code gives them.
+
+- Bot deflection rate is counted 2 ways. Deflection as Support Tooling counts it gives 58.0 % and Deflection as Customer Service counts it gives 42.0 %. They part in 1 place. One reads Bot chats closed without an agent where the other reads Bot chats with no contact again in seven days. The published value, 58.0 %, is the one Deflection as Support Tooling counts it gives.
+- 2 of 4 numbers rest on Sending each contact reason to the team that owns it, and nobody is named as doing it and nobody has said what state it is in.
+
+2 more questions were closed as not applying, 2 of them on a note no team has confirmed.
+
+For 8 of the 10 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 8 it shows nothing to settle and nothing in the way of building. For the other 2, nobody can be reached yet. This checks the map and permits nothing.
+<!-- found-peldry:end -->
+
 ## The eight questions
 
 | | The walk asks | A note answers with |

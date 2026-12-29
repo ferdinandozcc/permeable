@@ -1,0 +1,488 @@
+{
+ "nodes": [
+  {
+   "id": "15c346e001868337",
+   "type": "text",
+   "text": "## The number",
+   "x": -1460,
+   "y": 40,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "20f6549623c14314",
+   "x": -160,
+   "y": 0,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/Bot deflection rate.md"
+  },
+  {
+   "id": "58a4d1f381c42d62",
+   "type": "text",
+   "text": "## How it is counted",
+   "x": -1460,
+   "y": 340,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "37b13574776ae002",
+   "x": -340,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/Deflection as Support Tooling counts it.md"
+  },
+  {
+   "id": "ec58edc41864b537",
+   "x": 20,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/Deflection as Customer Service counts it.md"
+  },
+  {
+   "id": "09667a27cf092e6f",
+   "type": "text",
+   "text": "## What goes in",
+   "x": -1460,
+   "y": 640,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "4d9ebd82d9c38e52",
+   "x": -520,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Bot chats closed without an agent.md"
+  },
+  {
+   "id": "e644604cde2f4509",
+   "x": -160,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Bot chats started.md"
+  },
+  {
+   "id": "b12925b2bb43dcda",
+   "x": 200,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Bot chats with no contact again in seven days.md"
+  },
+  {
+   "id": "fae9bf28b51dd46c",
+   "type": "text",
+   "text": "## What moves it",
+   "x": -1460,
+   "y": 940,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "4a3201aeb156afbd",
+   "x": -520,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Bot answers and handoff rules.md"
+  },
+  {
+   "id": "63af3c4817c674db",
+   "x": -160,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Order status page and notices.md"
+  },
+  {
+   "id": "4a2326889b7c7857",
+   "x": 200,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Seller dispatch on time.md"
+  },
+  {
+   "id": "acf2912d6ac9010c",
+   "type": "text",
+   "text": "## How that is measured",
+   "x": -1460,
+   "y": 1240,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "556637840442fa4c",
+   "x": -340,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Where is my order contacts.md"
+  },
+  {
+   "id": "c0c36f58bfa5d436",
+   "x": 20,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Orders dispatched within the promised time.md"
+  },
+  {
+   "id": "6173c9abbae7de45",
+   "type": "text",
+   "text": "## Where the data lives",
+   "x": -1460,
+   "y": 1540,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "da16e8fef2b63d27",
+   "x": -880,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Bot conversation log.md"
+  },
+  {
+   "id": "1ab105928a018bcb",
+   "x": -520,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Reason code sheet.md"
+  },
+  {
+   "id": "800175a21f9beacb",
+   "x": -160,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Courier tracking feed.md"
+  },
+  {
+   "id": "f043422ad18e64f6",
+   "x": 200,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Orders database.md"
+  },
+  {
+   "id": "52300d10c7f4865a",
+   "x": 560,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Helpdesk tickets.md"
+  },
+  {
+   "id": "c4c95f0bc61fce35",
+   "type": "text",
+   "text": "## Who does the work",
+   "x": -1460,
+   "y": 1840,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "d4a2a94f2ec492e5",
+   "x": -1060,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Support Tooling.md"
+  },
+  {
+   "id": "dd3b86d1ef21b9fb",
+   "x": -700,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Product.md"
+  },
+  {
+   "id": "7a2c34cb789c0fca",
+   "x": -340,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Logistics.md"
+  },
+  {
+   "id": "a7ae52fcf05b3c2d",
+   "x": 20,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Customer Service.md"
+  },
+  {
+   "id": "e5e429bcc9c2e4a4",
+   "x": 380,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Data.md"
+  },
+  {
+   "id": "79f0a4f95a261069",
+   "x": 740,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Seller Operations.md"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e381b4ff98657a8e",
+   "fromNode": "20f6549623c14314",
+   "toNode": "37b13574776ae002",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "c768eb22872bf8e7",
+   "fromNode": "37b13574776ae002",
+   "toNode": "4d9ebd82d9c38e52",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "d8cca11e9c9cf4a9",
+   "fromNode": "4d9ebd82d9c38e52",
+   "toNode": "da16e8fef2b63d27",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9fc7fdd25bdec93f",
+   "fromNode": "da16e8fef2b63d27",
+   "toNode": "d4a2a94f2ec492e5",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "1bb6d9f4bfdf050b",
+   "fromNode": "4d9ebd82d9c38e52",
+   "toNode": "4a3201aeb156afbd",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "6c471bbd7425fa6b",
+   "fromNode": "4a3201aeb156afbd",
+   "toNode": "d4a2a94f2ec492e5",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "a96c38bd00ec07ae",
+   "fromNode": "4a3201aeb156afbd",
+   "toNode": "4d9ebd82d9c38e52",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "0aa36c6f6c92845d",
+   "fromNode": "4a3201aeb156afbd",
+   "toNode": "da16e8fef2b63d27",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "7f9b35a67d5a58c7",
+   "fromNode": "37b13574776ae002",
+   "toNode": "e644604cde2f4509",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "7c89ad04295f43c0",
+   "fromNode": "e644604cde2f4509",
+   "toNode": "da16e8fef2b63d27",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "ee83c1dc2a027e4d",
+   "fromNode": "e644604cde2f4509",
+   "toNode": "63af3c4817c674db",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "1430bf7d864d22e7",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "dd3b86d1ef21b9fb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5b16466c721761fd",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "556637840442fa4c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9fff63364a7846c5",
+   "fromNode": "556637840442fa4c",
+   "toNode": "1ab105928a018bcb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "38e2bd390ac14c9a",
+   "fromNode": "1ab105928a018bcb",
+   "toNode": "a7ae52fcf05b3c2d",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "837abbe8252b498f",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "800175a21f9beacb",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "0899c281e8003ed7",
+   "fromNode": "800175a21f9beacb",
+   "toNode": "7a2c34cb789c0fca",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "e3f5653b2f14e173",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "f043422ad18e64f6",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "789305a95baa699b",
+   "fromNode": "f043422ad18e64f6",
+   "toNode": "e5e429bcc9c2e4a4",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "8bbf5a0ac1422667",
+   "fromNode": "20f6549623c14314",
+   "toNode": "ec58edc41864b537",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9d6f81469549fc98",
+   "fromNode": "ec58edc41864b537",
+   "toNode": "b12925b2bb43dcda",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b8262a9b4fb8a3c3",
+   "fromNode": "b12925b2bb43dcda",
+   "toNode": "52300d10c7f4865a",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "7052f3488b7489d1",
+   "fromNode": "52300d10c7f4865a",
+   "toNode": "a7ae52fcf05b3c2d",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f030a316f884b39f",
+   "fromNode": "b12925b2bb43dcda",
+   "toNode": "4a3201aeb156afbd",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f6bdf9ce8542c77e",
+   "fromNode": "b12925b2bb43dcda",
+   "toNode": "4a2326889b7c7857",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "eb4b9c3307c52aa8",
+   "fromNode": "4a2326889b7c7857",
+   "toNode": "79f0a4f95a261069",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5e37a4b603eac279",
+   "fromNode": "4a2326889b7c7857",
+   "toNode": "c0c36f58bfa5d436",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "90cb10df124b5df5",
+   "fromNode": "c0c36f58bfa5d436",
+   "toNode": "f043422ad18e64f6",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9cf1a960dd2e762c",
+   "fromNode": "4a2326889b7c7857",
+   "toNode": "f043422ad18e64f6",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "afa6a919f6ef260a",
+   "fromNode": "ec58edc41864b537",
+   "toNode": "e644604cde2f4509",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ]
+}

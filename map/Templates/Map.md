@@ -4,6 +4,7 @@ company:
 fictional: false
 as_of:
 stale_after_days: 45
+short:
 purpose:
 objectives:
 ---
