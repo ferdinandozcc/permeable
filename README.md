@@ -1,4 +1,4 @@
-# permeable
+# Permeable
 
 **Pick a number your company reports. Walk back through it to the data, the work and the team behind it. Count every question nobody has answered, and say who can answer it.**
 
