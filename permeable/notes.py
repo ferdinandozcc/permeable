@@ -30,6 +30,7 @@ class Note:
     props: dict = field(default_factory=dict)
     body: str = ""
     errors: list[str] = field(default_factory=list)
+    bad: dict[str, str] = field(default_factory=dict)       # a property that was written and cannot be read, and why
 
     @property
     def first(self) -> str:
@@ -60,12 +61,17 @@ def scalar(text: str):
 def inline(text: str) -> list:
     """`[a, b, c]` as a list. A comma separates, except inside quotes."""
     inner = text[1:-1].strip()
-    return [scalar(part) for part in PART.findall(inner)] if inner else []
+    parts = PART.findall(inner) if inner else []
+    if any(not part.strip() for part in parts):
+        raise ValueError("a list has an empty entry")
+    return [scalar(part) for part in parts]
 
 
 def parse(text: str, name: str = "", path: str = "") -> Note:
     note = Note(name=name, path=path)
-    lines = text.splitlines()
+    lines = text.lstrip("\ufeff").splitlines()            # some editors put a mark before the first character
+    while lines and not lines[0].strip():
+        lines.pop(0)
     if not lines or lines[0].strip() != "---":
         note.errors.append("the note has no properties, it must start with a line of ---")
         note.body = text.strip()
@@ -85,7 +91,7 @@ def parse(text: str, name: str = "", path: str = "") -> Note:
             if key:
                 current, rest = key.group(1), key.group(2).strip()
                 if current in note.props:
-                    note.errors.append(f"line {number}: the property {current} is written twice")
+                    note.bad.setdefault(current, f"line {number}: the property {current} is written twice")
                 if not rest:
                     note.props[current] = None
                 elif rest.startswith("[") and rest.endswith("]") and not rest.startswith("[["):
@@ -96,10 +102,15 @@ def parse(text: str, name: str = "", path: str = "") -> Note:
                 if note.props[current] is None:
                     note.props[current] = []
                 note.props[current].append(scalar(item.group(1)))
+            elif current and line[0] in " \t":                  # a line under a property that is not part of a list
+                note.bad.setdefault(current, f"line {number}: cannot read \"{line.strip()}\"")
             else:
                 note.errors.append(f"line {number}: cannot read \"{line.strip()}\"")
         except ValueError as problem:
-            note.errors.append(f"line {number}: {problem}")
+            if current:                                         # the whole property is in doubt, not only this line
+                note.bad.setdefault(current, f"line {number}: {problem}")
+            else:
+                note.errors.append(f"line {number}: {problem}")
     note.props = {k: v for k, v in note.props.items() if v is not None}   # a key with nothing after it is not an answer
     note.body = "\n".join(lines[end + 1:]).strip()
     return note

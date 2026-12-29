@@ -75,6 +75,8 @@ def _facts(m: Model, name: str) -> list[list[str]]:
         rows.append(["Reports to", get("reports_to")])
     if kind == "link":
         rows.append(["Kind", get("kind")])
+    rows += [[f"{key}, written and left out", why[0].upper() + why[1:] + "."]
+             for (note, key), why in sorted(m.unread.items()) if note == name]
     return [row for row in rows if row[1] is not None]
 
 
@@ -185,6 +187,7 @@ def data(m: Model) -> dict:
     return {
         "meta": {"company": m.about["company"], "as_of": m.about["as_of"], "fictional": bool(m.about.get("fictional")),
                  "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis, "problems": len(m.problems), "purpose": m.about.get("purpose", ""),
+                 "unread": len(m.unread), "dropped": len(m.dropped),
                  "card": [walk.CARD_W, walk.CARD_H], "questions": [schema.QUESTIONS[step] for step in sorted(schema.QUESTIONS)]},
         "nodes": nodes, "walks": walks,
         "graph": {"nodes": sorted(m.notes), "edges": [[a, b, key] for a in sorted(m.notes) for key, b in m.down(a)]},

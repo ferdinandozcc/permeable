@@ -45,7 +45,13 @@ def opens(m: Model) -> list[Open]:
     found = []
     for name in sorted(m.notes):
         kind, props = m.kind(name), m.notes[name].props
-        skipped = set(props.get("does_not_apply", []))
+        aside = props.get("does_not_apply", [])
+        # A question is closed only when the note says so and wrote no answer to it. An answer that was written and
+        # could not be read opens the question again, whatever the note says about it not applying.
+        skipped = {key for key in aside if (name, key) not in m.unread} if isinstance(aside, list) else set()
+        first = min((ask.step for ask in schema.ASKS.get(kind, ())), default=4)
+        found += [Open(name, (key,), first, schema.NEEDS[key], None, m.unread.get((name, key), ""))
+                  for key in schema.REQUIRED.get(kind, ()) if key not in props]      # what the note cannot do without
         for ask in schema.ASKS.get(kind, ()):
             if ask.inputs_only and not m.is_input(name):
                 continue
@@ -293,21 +299,40 @@ def line(m: Model, name: str) -> tuple[str, str]:
     """The short note under a name: a value for a figure, a state for work, a contact for a team."""
     kind = m.kind(name)
     if kind == "kpi":
-        return m.shown(name) or "no value", f"target {calc.show(m.get(name, 'target'), m.unit(name))}"
+        return m.shown(name) or _or(m, name, ("reported",), "no value"), _target(m, name)
     if kind == "calculation":
         gives = m.gives(name)
-        return ("gives " + calc.show(gives, _unit_of(m, name))) if gives is not None else "cannot be worked out", (
-            m.one(name, "used_by") or "nobody named")
+        lost = _or(m, name, ("expression", "names", "inputs"), "")
+        return ("gives " + calc.show(gives, _unit_of(m, name))) if gives is not None else (
+            "cannot be worked out" + (f", {lost}" if lost else "")), m.one(name, "used_by") or "nobody named"
     if kind == "figure":
-        return m.shown(name) or "no value recorded", ""
+        return m.shown(name) or _or(m, name, ("value",), "no value recorded"), ""
     if kind == "work":
-        return m.state(name) or "state unknown", ", ".join(m.links(name, "done_by")) or "nobody named"
+        return m.state(name) or _or(m, name, ("rag",), "state unknown"), (
+            ", ".join(m.links(name, "done_by")) or _or(m, name, ("done_by",), "nobody named"))
     if kind == "data":
-        return m.get(name, "updated", "unknown"), m.one(name, "owned_by") or "nobody owns it"
+        return m.get(name, "updated") or _or(m, name, ("updated",), "unknown"), (
+            m.one(name, "owned_by") or _or(m, name, ("owned_by",), "nobody owns it"))
     if kind == "team":
-        contact = m.get(name, "contact")
-        return m.state(name) or "state unknown", f"{contact}, {m.get(name, 'channel')}" if contact else "no contact"
+        reach_them = ", ".join(part for part in (m.get(name, "contact"), m.get(name, "channel")) if part)
+        return m.state(name) or _or(m, name, ("rag",), "state unknown"), (
+            reach_them or _or(m, name, ("contact", "channel"), "no contact"))
     return "", ""
+
+
+def _or(m: Model, name: str, keys: tuple[str, ...], nothing: str) -> str:
+    """What to print where a value is missing: that nobody wrote one, or that one was written and could not be read."""
+    lost = [key for key in keys if (name, key) in m.unread]
+    return f"{_and(lost)} written, could not be read" if lost else nothing
+
+
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _target(m: Model, name: str) -> str:
+    target = m.get(name, "target")
+    return f"target {calc.show(target, m.unit(name))}" if target is not None else _or(m, name, ("target",), "target not set")
 
 
 def _unit_of(m: Model, calculation: str) -> str:
@@ -324,8 +349,9 @@ def text(m: Model, kpi: str) -> str:
     target, baseline, now = m.get(kpi, "target"), m.get(kpi, "baseline"), m.get(kpi, "reported")
     out = [kpi]
     place = m.one(kpi, "published_in")
-    said = f"  published as {m.shown(kpi)}" + (f" in {place}" if place else "") if now is not None else "  no value published"
-    out.append(f"{said}, target {calc.show(target, m.unit(kpi))}")
+    said = f"  published as {m.shown(kpi)}" + (f" in {place}" if place else "") if now is not None else (
+        "  " + _or(m, kpi, ("reported",), "no value published"))
+    out.append(f"{said}, {_target(m, kpi)}")
     if None not in (baseline, now) and calc.way(baseline, target, now) is not None:
         out.append(f"  {calc.way(baseline, target, now)} % of the way from {calc.show(baseline, m.unit(kpi))}")
     out.append(f"  answered for by {m.one(kpi, 'owned_by') or 'nobody named'}")
@@ -360,4 +386,9 @@ def text(m: Model, kpi: str) -> str:
                        f"{len(asked) - drawn} are about a note already drawn, and `next` lists them all.")
     else:
         out.append("  Every question on this walk has an answer.")
+    lost = sorted((name, key) for name, key in m.unread if name in real)
+    if lost:
+        out.append(f"  {len(lost)} written answer{' on this walk was' if len(lost) == 1 else 's on this walk were'} left out "
+                   "because the map could not read "
+                   f"{'it' if len(lost) == 1 else 'them'}. `check` says why, and `found` lists {'it' if len(lost) == 1 else 'them'}.")
     return "\n".join(out)
