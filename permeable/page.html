@@ -133,6 +133,7 @@ details .what{color:var(--muted);margin:0 0 8px;font-size:14.5px}
 details ul{margin:0 0 12px;padding:0;list-style:none}
 details li{margin:0 0 9px;font-size:14.5px}
 .clear{font-weight:700;color:var(--good)}.blocked{font-weight:700;color:var(--bad)}
+p.part{font-weight:700;margin:12px 0 4px}
 .wide{margin:40px 0 0}
 table{border-collapse:collapse;width:100%;max-width:1100px}
 th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
@@ -478,6 +479,10 @@ function select(name, card, ev) {
 }
 function link(name, text) { return h('button', {cls: 'go', type: 'button', text: text || name, onclick: () => select(name, null)}); }
 function list(items) { return h('ul', {cls: 'plain'}, items.map(i => h('li', {}, i))); }
+function startLists(st) {
+  return [{title: '', lines: st.stops}, {title: 'For the agenda', lines: st.agenda},
+    {title: 'Before anyone builds', lines: st.before}].filter(part => part.lines.length);
+}
 function openDrawer(name, left) {
   const n = NODES[name], p = n.panel, kids = [];
   kids.push(h('button', {cls: 'btn quiet x', type: 'button', text: 'Close', onclick: closeDrawer}));
@@ -500,9 +505,9 @@ function openDrawer(name, left) {
   });
   if (p.moved) kids.push(h('p', {text: p.moved}));
   if (p.start) {
-    kids.push(h('h3', {text: 'Is the map ready for a first conversation here'}));
-    kids.push(h('p', {cls: p.start.clear ? 'clear' : 'blocked', text: p.start.clear ? 'The map holds what a first conversation with the team needs.' : 'Not yet.'}));
-    if (p.start.blockers.length) kids.push(list(p.start.blockers.map(b => document.createTextNode(b))));
+    kids.push(h('h3', {text: 'Can a first conversation start here'}));
+    kids.push(h('p', {cls: p.start.clear ? 'clear' : 'blocked', text: p.start.clear ? 'Yes. The map names a team and a way to reach it.' : 'Not yet. The map names nobody who can be reached.'}));
+    startLists(p.start).forEach(part => { if (part.title) kids.push(h('p', {cls: 'part', text: part.title})); kids.push(list(part.lines.map(b => document.createTextNode(b)))); });
     kids.push(h('p', {cls: 'small', text: 'This checks the map. It permits nothing. No map shows these, so ask. ' + D.unchecked.join(' ')}));
   }
   if (p.found.length) { kids.push(h('h3', {text: 'What the walk found here'})); kids.push(list(p.found.map(t => document.createTextNode(t)))); }
@@ -549,12 +554,17 @@ function lists() {
   if (D.aside.length) found.push(fold('Closed as not applying', D.aside.length, 'Someone said the question does not apply. Nothing checks that.',
     D.aside.map(it => [link(it.node), document.createTextNode('. ' + it.key + (it.ok ? '' : ', on a note no team has confirmed'))])));
   const steps = D.steps.map(g => fold(g.who, g.items.length, '', g.items.map(it => [link(it.node), document.createTextNode('. ' + it.q)])));
-  const starts = D.starts.map(st => fold(st.work, st.clear ? 'Map ready' : 'Map not ready', st.kpis + ' of ' + D.meta.kpis.length + ' numbers rest on this work.',
-    st.clear ? [[document.createTextNode('The map holds what a first conversation with the team needs.')], [link(st.work, 'Read the note')]] : st.blockers.map(b => [document.createTextNode(b)]).concat([[link(st.work, 'Read the note')]]), st.clear ? 'clear' : 'blocked'));
+  const starts = D.starts.map(st => {
+    const rows = [];
+    if (st.clear && !st.agenda.length && !st.before.length) rows.push([document.createTextNode('The map names a team and a way to reach it, and shows nothing to settle and nothing in the way of building.')]);
+    startLists(st).forEach(part => { if (part.title) rows.push([h('strong', {text: part.title})]); part.lines.forEach(b => rows.push([document.createTextNode(b)])); });
+    rows.push([link(st.work, 'Read the note')]);
+    return fold(st.work, st.clear ? 'A team to talk to' : 'Nobody to talk to yet', st.kpis + ' of ' + D.meta.kpis.length + ' numbers rest on this work.', rows, st.clear ? 'clear' : 'blocked');
+  });
   document.getElementById('lists').replaceChildren(
     section('l-found', 'What the walk found', 'Each line comes from a rule in the code. Select a name to see it in the picture.', found),
     section('l-steps', 'The next smallest steps', 'Every question nobody has answered, nearest a number first, under the person who can answer it.', steps),
-    section('l-starts', 'Where a first conversation could start', 'The map is ready for a piece of work when it shows a contact, an approved AI tool, a measure a program can read, a written process and a team that confirmed it. This checks the map. It permits nothing. No map shows these, so ask. ' + D.unchecked.join(' '), starts));
+    section('l-starts', 'Where a first conversation could start', 'A first conversation needs a team that is named and a way to reach it, and nothing more. What that conversation should settle is listed for the agenda. What the map already shows in the way of building is listed apart. This checks the map. It permits nothing. No map shows these, so ask. ' + D.unchecked.join(' '), starts));
   const rows = D.depends.map(d => h('tr', {}, [h('td', {}, link(d.kpi)), h('td', {}, d.owner ? link(d.owner) : document.createTextNode('Nobody named')),
     h('td', {}, d.teams.flatMap((t, i) => i ? [document.createTextNode(', '), link(t)] : [link(t)]))]));
   document.getElementById('depends').replaceChildren(h('h2', {cls: 't', text: 'Who each number depends on'}),

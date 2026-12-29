@@ -117,9 +117,9 @@ def test_a_source_read_as_an_export_or_a_file_is_not_called_kept_by_hand(tmp_pat
     for count, (line, said) in enumerate((("reach: export", "a program can read its measure only as an export from Ledger"),
                                           ("reach: file", "a program can read its measure only as a file from Ledger"))):
         check = findings.start(small.load(tmp_path / str(count), Ledger=small.swap("Ledger", "reach: sql", line)), "Selling")
-        assert check.blockers == (said,)
+        assert check.before == (said,)
     hand = findings.start(small.load(tmp_path / "h", Ledger=small.swap("Ledger", "updated: nightly", "updated: by hand")), "Selling")
-    assert hand.blockers == ("its measure is kept by hand in Ledger",)
+    assert hand.before == ("its measure is kept by hand in Ledger",)
 
 
 def test_one_team_is_said_as_one_team(tmp_path):

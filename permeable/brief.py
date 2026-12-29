@@ -52,6 +52,10 @@ def _data(m: Model, name: str) -> str:
     return " ".join(said)
 
 
+def _lines(said: tuple[str, ...]) -> list[str]:
+    return [f"- {line[0].upper()}{line[1:]}." for line in said]
+
+
 def brief(m: Model, name: str) -> str:
     kind, note = m.kind(name), m.notes[name]
     on = walk.rests(m)[name]
@@ -134,9 +138,13 @@ def brief(m: Model, name: str) -> str:
 
     if kind == "work":
         check = findings.start(m, name)
-        out += ["", "## Is the map ready for a first conversation here", ""]
-        out += ["The map holds what a first conversation with the team needs. That is all it says."] if check.clear else [
-            "Not yet. The map shows these things in the way.", "", *[f"- {b[0].upper()}{b[1:]}." for b in check.blockers]]
+        out += ["", "## Can a first conversation start here", ""]
+        out += ["Yes. The map names a team and a way to reach it. That is all this says."] if check.clear else [
+            "Not yet. The map names nobody who can be reached.", "", *_lines(check.stops)]
+        if check.agenda:
+            out += ["", "For the agenda, since the conversation should settle it.", "", *_lines(check.agenda)]
+        if check.before:
+            out += ["", "Before anyone builds, since the map already shows it.", "", *_lines(check.before)]
 
     person = walk.whom(m, name)
     out += ["", "## Before anything is built", ""]
