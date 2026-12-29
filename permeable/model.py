@@ -132,8 +132,10 @@ class Model:
         return "Nobody on the team has confirmed this note."
 
     def proposed(self, name: str) -> bool:
-        """A state on a note its team has not confirmed. Someone outside the team wrote it, so it is a proposal."""
-        return bool(self.get(name, "rag")) and not self.confirmed(name)      # only work, data and teams can carry one
+        """A state on a note its team has not confirmed. Whoever wrote it, the team has not said it is right.
+
+        The schema lets only work, data and teams carry a state. This does not check the kind again."""
+        return bool(self.get(name, "rag")) and not self.confirmed(name)
 
     def state(self, name: str) -> str | None:
         """The state as a word for a line of text: `red`, or `red, proposed` when the team has not confirmed it."""

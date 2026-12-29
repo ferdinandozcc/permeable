@@ -75,7 +75,7 @@ def test_the_session_command_refuses_to_run_without_a_person_at_a_terminal(tmp_p
     typed = iter(["Team A lead"])
     monkeypatch.setattr(builtins, "input", lambda prompt="": next(typed, "no"))
     assert run("--map", root, "session", "--team", "Team A") == 0
-    assert model.load(root).standing("Selling") == "confirmed" and "1 notes confirmed" in capsys.readouterr().out
+    assert model.load(root).standing("Selling") == "confirmed" and "1 note confirmed" in capsys.readouterr().out
     assert run("--map", root, "session", "--team", "Team Z") == 1 and "No team in the map is called Team Z" in capsys.readouterr().err
 
 

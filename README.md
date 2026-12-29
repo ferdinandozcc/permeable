@@ -154,9 +154,9 @@ Keep the folder outside this repository. A real company's map does not belong in
    python -m permeable --map ../acme session
    ```
 
-   Type the answer, nothing to leave the question open, a dash if it does not apply, `show` to see the note so far, or `stop`. A name the map does not have is added as a new note once you say yes, and its own questions come next. For each note the session asks what it is, then what the walk needs, then the rest. That is how one session walks back from the number to the data and the work.
+   Type the answer, nothing to leave the question open, a dash if a question of the walk does not apply, `show` to see the note so far, or `stop`. A dash is not taken for what a note is, for what the map cannot do without or for an extra, so leave those empty. A name the map does not have is added as a new note once you say yes, and its own questions come next. For each note the session asks what it is, then what the walk needs, then the rest. That is how one session walks back from the number to the data and the work.
 
-3. Print a sheet for one team. It lists what to ask them and what to read back to them.
+3. Print a sheet for one team. It lists the notes to describe, what to ask, what to ask if there is time and what to read back. Nothing reads a filled sheet yet, so it is an agenda for the room and the answers are typed in a session.
 
    ```
    python -m permeable --map ../acme sheet --team "Customer Success"

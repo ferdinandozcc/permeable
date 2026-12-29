@@ -70,7 +70,13 @@ class Record:
     disputed: list[tuple[str, str, str]] = field(default_factory=list)     # note, role, the team's words
     withdrawn: list[tuple[str, str]] = field(default_factory=list)         # note, the dispute a confirmation ended
     put: list[str] = field(default_factory=list)                           # read back and neither confirmed nor disputed
+    unwritten: list[tuple[str, str]] = field(default_factory=list)         # note, why what the team said could not be written
     path: str = ""
+
+
+def many(count: int, one: str, more: str | None = None) -> str:
+    """`1 note`, `2 notes`: a count with the word that fits it."""
+    return f"{count} {one if count == 1 else more or one + 's'}"
 
 
 # ---- what to ask -----------------------------------------------------------------------------------------------------
@@ -79,7 +85,7 @@ def belongs(m: Model, name: str, team: str | None, also_nobodys: bool = False) -
     """Whether a note is this team's. With no team named, every note is.
 
     A team in the room is also asked about notes nobody answers for yet, because that is how a first session starts.
-    It is read back only what is its own.
+    Only its own notes are read back to it.
     """
     whose = walk.whom(m, name).team
     return team is None or whose == team or (also_nobodys and whose is None)
@@ -183,7 +189,7 @@ def parse(m: Model, node: str, key: str, text: str, ask) -> tuple[object, list[t
         if name.lower() in {n.lower() for _, n in new}:
             raise Unclear(f"{name} is named twice.")
         words = {schema.WORDS[k].lower(): k for k in kinds}
-        near = sorted(n for n in m.notes if m.kind(n) in kinds and (name.lower() in n.lower() or n.lower() in name.lower()))
+        near = sorted(n for n in m.notes if m.kind(n) in kinds and min(len(name), len(n)) >= 4 and (name.lower() in n.lower() or n.lower() in name.lower()))
         close = f" The map has {', '.join(near[:4])}." if near else ""
         if len(kinds) > 1:
             said = ask(f"    {name} is not in the map.{close} Add it as a {' or a '.join(words)}, or nothing to go back? > ")
@@ -206,9 +212,12 @@ def answers(m: Model, name: str) -> list[tuple[str, str]]:
     """What a note says to each question asked of it, for reading back to its team."""
     said = [(f"{label}.", str(value)) for label, value in page._facts(m, name) if value is not None]
     for ask in schema.ASKS[m.kind(name)]:
-        parts = [item["text"] for key in ask.keys for item in page._answer(m, name, key)]
-        if set(ask.keys) & set(m.get(name, "does_not_apply", [])):
+        aside = [key for key in ask.keys if key in m.get(name, "does_not_apply", [])]
+        parts = [item["text"] for key in ask.keys if key not in aside for item in page._answer(m, name, key)]
+        if aside and len(aside) == len(ask.keys):
             parts = ["Does not apply here."]
+        elif aside:
+            parts += [f"{ASIDE.get(key, key)} does not apply here." for key in aside]
         if parts:
             said.append((ask.question, " ".join(str(p) for p in parts) if len(ask.keys) > 1 else ", ".join(str(p) for p in parts)))
     return said
@@ -282,7 +291,9 @@ def _one(root: Path, m: Model, item: Item, on: str, ask, say, rec: Record, to_go
             raise Enough
         if text.startswith(write.NAMED):
             say("  That is how an undescribed note starts, so it is not taken as a description.")
-        elif text and text != NOT_HERE:
+        elif text == NOT_HERE:
+            say("  A note cannot do without a sentence on what it is. Leave it empty to come back to it.")
+        elif text:
             why = _safely(path, lambda: (write.set_text(path, text), write.set_keys(path, {"changed_on": on})))
             if why:
                 say(f"  Nothing was written. {why[:1].upper() + why[1:]}.")
@@ -350,7 +361,7 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
     if not mine:
         say(f"\nEvery note about {team} is confirmed.")
         return
-    say(f"\nRead each of these {len(mine)} notes back to {team}. For each one, type the role that confirms it, "
+    say(f"\nRead {'this note' if len(mine) == 1 else f'each of these {len(mine)} notes'} back to {team}. {'Type' if len(mine) == 1 else 'For each one, type'} the role that confirms it, "
         f"{NO} if the team says it is wrong, or nothing to leave it. A role, never a person's name. What is typed here is "
         "a role typed at this keyboard on this day, and the map claims no more than that.")
     role = ""
@@ -363,6 +374,15 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
         say(f"  {m.said(name)}")
         text = " ".join(ask("  Confirmed by > ").split())
         path = root / m.notes[name].path
+
+        def put(changes: dict, path: Path = path, name: str = name) -> bool:
+            """Write what the team said about one note. If it cannot be written the note stays as it was, and that is said."""
+            why = _safely(path, lambda: write.set_keys(path, changes))
+            if why:
+                say(f"  Nothing was written. {why[:1].upper() + why[1:]}.")
+                rec.unwritten.append((name, why))
+            return not why
+
         if text.lower() == STOP:
             rec.not_reached += mine[count:]                     # not read back, so nothing says they were put to the team
             return
@@ -372,24 +392,25 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
             who = " ".join(ask("  Who says so? A role > ").split())
             words = " ".join(ask("  In the team's words, what is wrong? No names of people > ").split())
             if who and words and "@" not in who + words:
-                write.set_keys(path, {"asked_on": on, "disputed_by": who, "disputed_on": on, "dispute": words, "said_in": rec.path})
-                rec.disputed.append((name, who, words))
+                if put({"asked_on": on, "disputed_by": who, "disputed_on": on, "dispute": words, "said_in": rec.path}):
+                    rec.disputed.append((name, who, words))
                 continue
-            say("  A dispute needs a role and the team's words, and no address in either. Nothing was written.")
+            say("  A dispute needs a role and the team's words, and no address in either. No dispute was written, "
+                "and the note is kept as put to the team.")
             text = ""
         if not text or "@" in text or text.lower() == SAME:
             if text:
-                say("  That is not a role. Nothing was written.")
-            write.set_keys(path, {"asked_on": on})
-            rec.put.append(name)
+                say("  That is not a role. No confirmation was written, and the note is kept as put to the team.")
+            if put({"asked_on": on}):
+                rec.put.append(name)
             continue
-        role = text
-        if m.argued(name):
-            rec.withdrawn.append((name, str(m.get(name, "dispute") or "a dispute that could not be read")))
-        write.set_keys(path, {"asked_on": on, "changed_on": None, "confirmed_by": role, "confirmed_on": on,
-                              "disputed_by": None, "disputed_on": None, "dispute": None, "dispute_about": None,
-                              "said_in": rec.path})
-        rec.confirmed.append((name, role))
+        ended = str(m.get(name, "dispute") or "a dispute that could not be read") if m.argued(name) else None
+        if put({"asked_on": on, "changed_on": None, "confirmed_by": text, "confirmed_on": on, "disputed_by": None,
+                "disputed_on": None, "dispute": None, "dispute_about": None, "said_in": rec.path}):
+            role = text
+            rec.confirmed.append((name, role))
+            if ended:
+                rec.withdrawn.append((name, ended))
 
 
 def run(root: Path, team: str | None, on: str | None, ask, say) -> Record:
@@ -425,13 +446,13 @@ def run(root: Path, team: str | None, on: str | None, ask, say) -> Record:
     team = rec.team = {name.lower(): name for name in m.of("team")}.get(team.lower()) if team else None
     rec.path = _place(root, rec)
     who = team or "no team"
-    say(f"A session with {who} on {on}. {len([i for i in items(m, team) if not i.extra or i.keys == TEXT])} questions to start with. "
+    say(f"A session with {who} on {on}. {many(len([i for i in items(m, team) if not i.extra or i.keys == TEXT]), 'question')} to start with. "
         "An answer can open more.\n"
         f"Type the answer, nothing to leave a question open, {NOT_HERE} if it does not apply, {SHOW} to see the note so far, "
         f"or {STOP} to stop asking.")
     if m.unread or m.dropped:
-        say(f"{len(m.unread)} written answers and {len(m.dropped)} whole notes in this map could not be read. They are asked "
-            "again here where they are questions of the walk, and `check` lists them all.")
+        say(f"{many(len(m.unread), 'written answer')} and {many(len(m.dropped), 'whole note')} in this map could not be read. "
+            "What is a question of the walk is asked again here, and `check` lists them all.")
     done: set[tuple[str, tuple[str, ...]]] = set()
     again = True
     try:
@@ -439,7 +460,8 @@ def run(root: Path, team: str | None, on: str | None, ask, say) -> Record:
             todo = [item for item in items(m, team) if (item.node, item.keys) not in done]
             if not todo and again and rec.left:
                 again = False                                   # once, so two slips on one question do not lose it
-                if " ".join(ask(f"\n{len(rec.left)} questions were left open. Go through them once more? {YES} or {NO} > ").split()).lower() == YES:
+                if " ".join(ask(f"\n{many(len(rec.left), 'question was', 'questions were')} left open. Go through {'it' if len(rec.left) == 1 else 'them'} "
+                               f"once more? {YES} or {NO} > ").split()).lower() == YES:
                     done -= {(i.node, i.keys) for i in items(m, team) if not i.extra and (i.node, i.question) in rec.left}
                     rec.left = []
                     continue
@@ -457,8 +479,8 @@ def run(root: Path, team: str | None, on: str | None, ask, say) -> Record:
         say("\nNo team was named, so nothing is read back and nothing is confirmed. A confirmation is a team's to give.")
     (root / rec.path).parent.mkdir(exist_ok=True)
     (root / rec.path).write_text(record(rec), encoding="utf-8")
-    say(f"\n{len(rec.answered)} answered, {len(rec.left)} left open, {len(rec.confirmed)} notes confirmed, "
-        f"{len(rec.disputed)} disputed. Kept in {rec.path}.")
+    say(f"\n{len(rec.answered)} answered, {len(rec.left)} left open, {many(len(rec.confirmed), 'note')} confirmed, "
+        f"{len(rec.disputed)} disputed{f', {len(rec.unwritten)} could not be written' if rec.unwritten else ''}. Kept in {rec.path}.")
     return rec
 
 
@@ -491,6 +513,7 @@ def record(rec: Record) -> str:
     part("Disputed", [f"{name}, by the {role}. {words}" for name, role, words in rec.disputed])
     part("Disputes a confirmation ended", [f"{name}. {words}" for name, words in rec.withdrawn])
     part("Read back and left", list(rec.put))
+    part("Read back, and what the team said could not be written", [f"{name}. {why}" for name, why in rec.unwritten])
     part("Not reached in the read back", list(rec.not_reached))
     return "\n".join(out) + "\n"
 
@@ -501,7 +524,10 @@ def sheet(m: Model, team: str, number: str | None = None) -> str:
     """One team's sheet: what to ask them and what to read back. For one number's walk, or for every number."""
     team = _team(m, team)
     near = set(walk.reach(m, number)) if number else set(m.notes)
-    asks = [item for item in items(m, team) if item.node in near and not item.extra]
+    every = [item for item in items(m, team) if item.node in near]
+    what = [item for item in every if item.keys == TEXT]
+    asks = [item for item in every if not item.extra]
+    more = [item for item in every if item.extra and item.keys != TEXT]
     far = walk.depth(m)
     back = sorted((n for n in near if m.kind(n) not in ("link", "objective") and belongs(m, n, team)
                    and m.standing(n) != "confirmed"), key=lambda n: (far.get(n, 99), n))
@@ -513,9 +539,17 @@ def sheet(m: Model, team: str, number: str | None = None) -> str:
         out.append(f"What this map is for. {m.about['purpose']}")
     out.append(f"About {number} only." if number else "About every number in the map.")
     out.append(f"{person.text}." if person.who else "The map holds no contact for this team.")
+    def listed(rows: list[Item]) -> list[str]:
+        return [f"{count}. {item.node} ({schema.WORDS[m.kind(item.node)].lower()}). {item.question}"
+                for count, item in enumerate(rows, start=1)]
+
+    if what:
+        out += ["", f"## Say what each of these is ({len(what)})", "", *listed(what)]
     out += ["", f"## Ask ({len(asks)})", ""]
-    out += [f"{count}. {item.node} ({schema.WORDS[m.kind(item.node)].lower()}). {item.question}"
-            for count, item in enumerate(asks, start=1)] or ["Nothing. Every question that goes to this team has an answer."]
+    out += listed(asks) or ["Nothing. Every question that goes to this team has an answer."]
+    if more:
+        out += ["", f"## Ask if there is time ({len(more)})", "",
+                "The walk does not need these. A value, a date or a place that makes the map more use.", "", *listed(more)]
     out += ["", f"## Read back, and ask if it is right ({len(back)})", ""]
     if not back:
         out.append("Nothing. The team has confirmed every note about it.")

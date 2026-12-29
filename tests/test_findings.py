@@ -70,7 +70,7 @@ def test_what_stands_in_the_way_of_building(tmp_path):
         "a": ({"Team_A": small.swap("Team A", "ai_tools: [chat assistant]", "ai_tools: []")}, "Team A has no approved AI tool"),
         "b": ({"Team_A": small.without("Team A", "ai_tools")}, "nobody has said which AI tools Team A may use"),
         "c": ({"Selling": small.without("Selling", "measured_by")}, "the work has no measure, so a change could not be seen"),
-        "d": ({"Ledger": small.swap("Ledger", "reach: sql", "reach: export")}, "its measure is kept by hand in Ledger"),
+        "d": ({"Ledger": small.swap("Ledger", "reach: sql", "reach: export")}, "a program can read its measure only as an export from Ledger"),
         "e": ({"Selling": small.without("Selling", "written_in")}, "the work is not written down"),
         "f": ({"Selling": small.without("Selling", "confirmed_by", "confirmed_on")}, "the team has not confirmed this description"),
         "g": ({"Calls": small.without("Calls", "kept_in")}, "nobody has said where Calls is kept"),

@@ -133,9 +133,15 @@ def lag(m: Model, kpi: str) -> str:
     """
     works = [n for n in behind(m, kpi) if m.kind(n) == "work" and "shows_after_days" not in m.get(n, "does_not_apply", [])]
     days = sorted(wait for wait in (m.get(n, "shows_after_days") for n in works) if wait is not None)
-    unsaid = len(works) - len(days)
+    unread = sum((n, "shows_after_days") in m.unread for n in works)
+    unsaid = len(works) - len(days) - unread
+    lost = (f" {unread} piece{'' if unread == 1 else 's'} of work wrote a time that could not be read." if unread else "")
     if not days:
-        return "Nobody has said how long the work behind it takes to show." if works else ""
+        if not works:
+            return ""
+        return ("Nobody has said how long the work behind it takes to show." if unsaid == len(works)
+                else "No time the work behind it takes to show could be read." + lost
+                + (f" {unsaid} piece{'' if unsaid == 1 else 's'} of work {'has' if unsaid == 1 else 'have'} not said." if unsaid else ""))
     if days[0] == days[-1]:
         said = (f"Each piece of work behind it that gave a time says it shows after {calc.span(days[0])}." if len(days) > 1
                 else f"The one piece of work behind it that gave a time says it shows after {calc.span(days[0])}.")
@@ -144,7 +150,7 @@ def lag(m: Model, kpi: str) -> str:
                 f"{calc.span(days[-1])}. The map does not add these up, and one piece of work can wait on another.")
     if unsaid:
         said += f" {unsaid} piece{'' if unsaid == 1 else 's'} of work {'has' if unsaid == 1 else 'have'} not said."
-    return said
+    return said + lost
 
 
 def rests(m: Model) -> dict[str, list[str]]:
