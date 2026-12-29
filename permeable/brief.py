@@ -67,16 +67,26 @@ def brief(m: Model, name: str) -> str:
         when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
         out.append(f"State {m.get(name, 'rag', 'unknown')}. {m.get(name, 'status', '')}{when}".replace("  ", " ").strip())
         if m.proposed(name):
-            out.append("That state is a proposal. Someone outside the team wrote it and the team has not confirmed it.")
+            out.append("The team disputes this note, and the state with it." if m.standing(name) == "disputed" else
+                       "That state is a proposal. It was written before the team confirmed the note.")
     if kind == "kpi" and walk.lag(m, name):
         out.append(walk.lag(m, name))
     if kind == "work":
         if m.get(name, "shows_after_days") is not None:
-            out.append(f"A change here shows in the number after {calc.span(m.get(name, 'shows_after_days'))}.")
+            out.append(f"The team says a change here takes {calc.span(m.get(name, 'shows_after_days'))} to show in the "
+                       "figures it moves.")
         if m.get(name, "costs"):
-            out.append(f"What it costs the team. {m.get(name, 'costs')}")
+            out.append(f"What it costs, in the team's words, compared with nothing. {m.get(name, 'costs')}")
     if kind not in ("link", "objective"):
         out.append(m.said(name))
+    lost = [why for (note_name, _), why in sorted(m.unread.items()) if note_name == name]
+    if lost:
+        out += ["", "## Written in this note and left out", "",
+                "The map could not read these, so nothing here is built on them.", ""]
+        out += [f"- {why[0].upper()}{why[1:]}." for why in lost]
+    elif m.unread or m.dropped:
+        out.append(f"Elsewhere in this map {len(m.unread)} written answers and {len(m.dropped)} whole notes could not be read "
+                   "and are left out.")
 
     if on:
         out += ["", "## The numbers that rest on it", ""]

@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "map"
 SKIP = ("Templates", "Canvases", "Sessions", ".obsidian")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+OPEN_TEXT = ("url", "expression")            # text that is not about people, so an @ in it is not an address
 BANNED = '/\\:*?"<>|#^[]'
 
 
@@ -29,7 +31,8 @@ class Model:
     problems: list[str] = field(default_factory=list)
     fatal: list[str] = field(default_factory=list)                         # the map note itself cannot be read
     unread: dict[tuple[str, str], str] = field(default_factory=dict)       # (note, property) written, not readable
-    dropped: dict[str, str] = field(default_factory=dict)                  # a note of no known kind, with its path
+    dropped: dict[str, str] = field(default_factory=dict)                  # a note left out whole, with its path
+    gone: dict[str, str] = field(default_factory=dict)                     # and why it was left out
 
     def kind(self, name: str) -> str:
         return self.notes[name].props.get("type", "")
@@ -72,37 +75,57 @@ class Model:
                 found[target].append((key, name))
         return found
 
+    def argued(self, name: str) -> bool:
+        """Whether any line of a dispute was written in the note, readable or not."""
+        return any(key in self.notes[name].props or (name, key) in self.unread for key in schema.DISPUTE)
+
     def standing(self, name: str) -> str:
         """Where a note stands with its team: confirmed, changed since, disputed, asked, or unconfirmed.
 
-        A dispute stands until a later confirmation. A change made after a confirmation undoes it. On the same day the
-        doubt wins, because calling a note confirmed when it is not is the worse mistake. Whoever takes a confirmation
-        after a change that day takes `changed_on` out, and after a dispute that day takes the dispute out.
+        A dispute stands until a later confirmation, and a change made on or after the day of a confirmation undoes it.
+        On the same day the doubt wins, because calling a note confirmed when it is not is the worse mistake. The same
+        holds for what could not be read: a dispute or a change whose day is unreadable still stands.
         """
         by, on = self.get(name, "confirmed_by"), self.get(name, "confirmed_on")
-        disputed = self.get(name, "disputed_on") if self.get(name, "disputed_by") else None
-        if disputed and not (by and on and on > disputed):
-            return "disputed"
+        if self.argued(name):
+            disputed = self.get(name, "disputed_on")
+            if not (by and on and disputed and on > disputed):       # only a confirmation known to be later ends a dispute
+                return "disputed"
         if by and on:
             changed = self.get(name, "changed_on")
-            return "changed" if changed and changed >= on else "confirmed"
+            return "changed" if (changed and changed >= on) or (name, "changed_on") in self.unread else "confirmed"
         return "asked" if self.get(name, "asked_on") else "unconfirmed"
 
     def confirmed(self, name: str) -> bool:
         return self.standing(name) == "confirmed"
 
     def said(self, name: str) -> str:
-        """One sentence on where a note stands, for the page and the brief."""
+        """Where a note stands, in a sentence or two, for the page, the brief and the findings."""
         get = self.notes[name].props.get
         stands = self.standing(name)
         if stands == "confirmed":
             return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}."
         if stands == "changed":
-            return (f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}, then changed on {get('changed_on')}. "
+            when = f"on {get('changed_on')}" if get("changed_on") else "on a day that could not be read"
+            return (f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}, then changed {when}. "
                     "The team has not confirmed the change.")
         if stands == "disputed":
-            words = str(get("dispute", "")).strip()
-            return f"Disputed by the {get('disputed_by')} on {get('disputed_on')}. They say this. {words}".strip()
+            who, when, words = get("disputed_by"), get("disputed_on"), " ".join(str(get("dispute") or "").split())
+            said = [f"Disputed{f' by the {who}' if who else ''}{f' on {when}' if when else ''}."]
+            if not (who and when and words):
+                said.append("Part of the dispute could not be read or was not written, so it stands until the team says otherwise.")
+            about = [str(key) for key in get("dispute_about") or []]
+            if about:
+                said.append(f"It is about {about[0] if len(about) == 1 else ', '.join(about[:-1]) + ' and ' + about[-1]}.")
+            if words:
+                said.append("They say this. " + (words if len(words) <= schema.DISPUTE_SHOWN else words[:schema.DISPUTE_SHOWN].rstrip() + " [cut here]"))
+            if when and get("confirmed_on") == when:
+                said.append("A confirmation carries the same day, and the dispute stands.")
+            if when and get("changed_on") and get("changed_on") > when:
+                said.append(f"The note was changed on {get('changed_on')}, after the dispute.")
+            return " ".join(said)
+        if any((name, key) in self.unread for key in ("confirmed_by", "confirmed_on")):
+            return "A confirmation was written in this note and could not be read, so the note counts as not confirmed."
         if stands == "asked":
             return f"Put to the team on {get('asked_on')}. Nobody has confirmed it yet."
         return "Nobody on the team has confirmed this note."
@@ -150,9 +173,10 @@ class Model:
         if len(inputs) != len(names) or any(v is None for v in values.values()):
             return None
         try:
-            return calc.evaluate(self.get(calculation, "expression", ""), values)
-        except (ValueError, KeyError, ZeroDivisionError):
+            found = calc.evaluate(self.get(calculation, "expression", ""), values)
+        except (ValueError, KeyError, ZeroDivisionError, OverflowError):
             return None
+        return found if abs(found) < float("inf") else None              # infinity and not-a-number are not values
 
     @property
     def today(self) -> date:
@@ -175,7 +199,9 @@ def _check_value(kind: object, value: object) -> str | None:
             ok = False
         return None if ok else "must be a date written as 2026-09-30"
     if kind == "list":
-        return None if isinstance(value, list) and all(isinstance(v, (str, int, float)) for v in value) else "must be a list"
+        plain = isinstance(value, list) and all(isinstance(v, (str, int, float)) and not isinstance(v, bool) and str(v).strip()
+                                                for v in value)
+        return None if plain else "must be a list of words or numbers"
     if isinstance(kind, tuple):
         return None if value in kind else f"must be one of {', '.join(kind)}"
     return None
@@ -186,7 +212,8 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
 
     An unreadable property is left out of the map, so its question is open again and nothing is built on a guess.
     """
-    said: list[tuple[tuple[str, ...], str]] = [((), error) for error in note.errors]
+    said: list[tuple[tuple[str, ...], str]] = [((key,), f"{key} cannot be read: {why}") for key, why in note.bad.items()]
+    said += [((), error) for error in note.errors]
     props = note.props
     kind = props["type"]
     if any(c in note.name for c in BANNED):
@@ -203,43 +230,62 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
                 if not isinstance(item, Link):
                     said.append(((key,), f"{key} must be a link written as \"[[Note name]]\""))
                 elif item.name in model.dropped:
-                    said.append(((key,), f"{key} points at [[{item.name}]], a note that could not be read"))
+                    said.append(((key,), (f"{key} points at [[{item.name}]], a note that could not be read "
+                                          f"({model.gone.get(item.name, 'it is left out')})")))
                 elif item.name not in model.notes:
                     said.append(((key,), f"{key} points at [[{item.name}]], which is not a note in this map"))
                 elif model.kind(item.name) not in kinds:
                     said.append(((key,), (f"{key} points at [[{item.name}]], which is a {model.kind(item.name)} "
                                           f"and must be a {' or a '.join(kinds)}")))
+            named = [item.name for item in items if isinstance(item, Link)]
+            if len(set(named)) != len(named):
+                said.append(((key,), f"{key} names the same note twice"))
         elif key in schema.FIELDS[kind] or key in schema.COMMON:
             problem = _check_value({**schema.FIELDS[kind], **schema.COMMON}[key], value)
             if problem:
                 said.append(((key,), f"{key} {problem}"))
+            elif key not in (*OPEN_TEXT, "contact") and any("@" in str(v) for v in (value if isinstance(value, list) else [value])):
+                said.append(((key,), f"{key} must not hold an address. A map names roles and the place to reach a team, never one person"))
         else:
             said.append(((key,), f"{key} is not a property of a {kind}"))
     for key in schema.REQUIRED.get(kind, ()):
         if key not in props:
             said.append(((), f"a {kind} needs {key}"))
+    lost = {key for keys, _ in said for key in keys}
     signed = tuple(key for key in ("confirmed_by", "confirmed_on") if key in props)
     if len(signed) == 1:
         said.append((signed, "confirmed_by and confirmed_on go together"))
+    elif lost & set(signed):                 # half a confirmation is no confirmation, whichever half could not be read
+        said.append((signed, "confirmed_by and confirmed_on go together, and one of them could not be read"))
     as_of, on = model.about.get("as_of"), props.get("confirmed_on")
-    if all(isinstance(d, str) and DATE.match(d) for d in (as_of, on)) and on > as_of:
+    if all(_check_value("date", d) is None for d in (as_of, on)) and on > as_of:
         said.append((signed, f"confirmed_on is {on}, after the day the map describes ({as_of})"))
     wait = props.get("shows_after_days")
-    if isinstance(wait, (int, float)) and not isinstance(wait, bool) and wait < 0:
-        said.append((("shows_after_days",), "shows_after_days cannot be less than 0"))
-    argued = tuple(key for key in ("disputed_by", "disputed_on", "dispute") if key in props)
+    if isinstance(wait, (int, float)) and not isinstance(wait, bool) and (wait < 0 or wait != int(wait)):
+        said.append((("shows_after_days",), "shows_after_days must be a whole number of days, 0 or more"))
+    # A team's objection is never taken out of a note for a mistake in how it was written. What is wrong is said, the
+    # readable lines stay, and the note stands as disputed. The same for a change. Only `asked_on` is left out, because
+    # it changes one sentence and nothing else.
+    argued = tuple(key for key in schema.DISPUTE if key in props)
     if 0 < len(argued) < 3:
-        said.append((argued, "disputed_by, disputed_on and dispute go together"))
-    for key, drop in (("disputed_on", argued), ("asked_on", ("asked_on",)), ("changed_on", ("changed_on",))):
+        said.append(((), "disputed_by, disputed_on and dispute go together, so the dispute stands until the missing line is written"))
+    for key, drop in (("disputed_on", ()), ("asked_on", ("asked_on",)), ("changed_on", ())):
         when = props.get(key)
-        if all(isinstance(d, str) and DATE.match(d) for d in (as_of, when)) and when > as_of:
+        if all(_check_value("date", d) is None for d in (as_of, when)) and when > as_of:
             said.append((drop, f"{key} is {when}, after the day the map describes ({as_of})"))
+    if isinstance(props.get("dispute"), str) and len(props["dispute"]) > schema.DISPUTE_SHOWN:
+        said.append(((), f"dispute is longer than {schema.DISPUTE_SHOWN} characters, and only that much of it is shown"))
+    about = props.get("dispute_about")
+    for key in about if isinstance(about, list) else []:
+        if key not in schema.keys(kind):
+            said.append((("dispute_about",), f"dispute_about names {key}, which is not a property of a {kind}"))
     asked = {key for ask in schema.ASKS[kind] for key in ask.keys}
+    aside = ("does_not_apply",)              # a list that closes questions is read whole or not at all
     for key in props.get("does_not_apply", []) if isinstance(props.get("does_not_apply"), list) else []:
         if key not in asked:
-            said.append(((), f"does_not_apply names {key}, which is not a question asked of a {kind}"))
+            said.append((aside, f"does_not_apply names {key}, which is not a question asked of a {kind}"))
         elif key in props:
-            said.append(((), f"{key} is answered and also listed under does_not_apply"))
+            said.append((aside, f"{key} is answered and also listed under does_not_apply"))
     if "@" in str(props.get("contact", "")):
         said.append((("contact",), "contact must be a role, and channel the place to reach it, not a person's address"))
     if kind == "link" and isinstance(props.get("url"), str) and not props["url"].startswith("https://"):
@@ -255,10 +301,11 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
                 said.append((off, f"names lists {', '.join(sorted(set(names) - used))}, which the expression never uses"))
         except ValueError as problem:
             said.append((off, str(problem)))
+        pairing = ("names", "expression")        # which name stands for which figure is in doubt, so neither is used
         if isinstance(inputs, list) and inputs and len(inputs) != len(names):
-            said.append((off, f"names has {len(names)} entries and inputs has {len(inputs)}, they go in pairs"))
+            said.append((pairing, f"names has {len(names)} entries and inputs has {len(inputs)}, they go in pairs"))
         if len(set(names)) != len(names):
-            said.append((off, "names repeats an entry"))
+            said.append((pairing, "names repeats an entry"))
     return said
 
 
@@ -269,20 +316,32 @@ def load(root: Path = MAP) -> Model:
     left out whole. Only the map note itself can stop a walk, and `fatal` says why.
     """
     model = Model(root=Path(root))
-    seen: dict[str, str] = {}
+    same: dict[str, list[Note]] = {}
     abouts = []
     for path in sorted(model.root.rglob("*.md")):
         relative = path.relative_to(model.root)
         if set(relative.parts[:-1]) & set(SKIP):
             continue
-        note = read(path, model.root)
+        try:
+            note = read(path, model.root)
+        except (UnicodeError, OSError) as problem:            # one file a program cannot read stops nothing either
+            model.problems.append(f"{relative.as_posix()}: the file cannot be read as text ({type(problem).__name__})")
+            model.dropped[path.stem], model.gone[path.stem] = relative.as_posix(), "its file cannot be read as text"
+            continue
+        if ADDRESS.search(note.body):
+            model.problems.append(f"{note.path}: the text holds an address, which is left out of everything shown")
+            note.body = ADDRESS.sub("[address left out]", note.body)
         if note.props.get("type") == "map":
             abouts.append(note)
-        elif note.name in seen:
-            model.problems.append(f"{note.path}: another note is already called {note.name} ({seen[note.name]})")
         else:
-            seen[note.name] = note.path
-            model.notes[note.name] = note
+            same.setdefault(note.name, []).append(note)
+    for name, found in same.items():
+        if len(found) > 1:                                     # a link to that name could mean either, so it means neither
+            model.problems += [f"{note.path}: another note is already called {name} ({found[0].path}), so neither is read"
+                               for note in found[1:]]
+            model.dropped[name], model.gone[name] = found[0].path, f"{len(found)} notes are called {name}"
+        elif name not in model.dropped:
+            model.notes[name] = found[0]
     if len(abouts) != 1:
         model.fatal.append(f"a map needs exactly one note with type: map, this one has {len(abouts)}")
     for about in abouts[:1]:
@@ -296,23 +355,28 @@ def load(root: Path = MAP) -> Model:
         if "purpose" in about.props and _check_value("text", about.props["purpose"]):
             model.problems.append(f"{about.path}: purpose must be text")
             model.about.pop("purpose")
-        model.problems += [f"{about.path}: {error}" for error in about.errors]
+        model.problems += [f"{about.path}: {error}" for error in [*about.errors, *about.bad.values()]]
+        listed = about.props.get("objectives")
+        if "objectives" in about.props and not (isinstance(listed, list) and all(isinstance(i, Link) for i in listed)):
+            model.problems.append(f"{about.path}: objectives must list objectives, as \"[[Note name]]\"")
     model.problems = model.fatal + model.problems
     for name in sorted(model.notes):
         note = model.notes[name]
-        if note.props.get("type") not in schema.LINKS:
-            model.dropped[name] = note.path
+        kind = note.props.get("type")
+        if not isinstance(kind, str) or kind not in schema.LINKS or "type" in note.bad:
+            model.dropped[name], model.gone[name] = note.path, "its type is not one a map has"
             model.problems += [f"{note.path}: {problem}" for problem in
                                [*note.errors, f"type must be one of {', '.join(schema.LINKS)}"]]
     for name in model.dropped:
-        del model.notes[name]
+        model.notes.pop(name, None)
     for name in sorted(model.notes):
         for keys, problem in _check(model, model.notes[name]):
             model.problems.append(f"{model.notes[name].path}: {problem}")
             model.unread.update({(name, key): problem for key in keys if (name, key) not in model.unread})
     for name, key in model.unread:
         model.notes[name].props.pop(key, None)
-    for item in model.about.get("objectives", []) if isinstance(model.about.get("objectives"), list) else []:
-        if not isinstance(item, Link) or item.name not in model.notes or model.kind(item.name) != "objective":
-            model.problems.append(f"{model.about['path']}: objectives must list objectives, as \"[[Note name]]\"")
+    listed = model.about.get("objectives")
+    if isinstance(listed, list) and any(isinstance(item, Link) and (item.name not in model.notes or model.kind(item.name) != "objective")
+                                        for item in listed):
+        model.problems.append(f"{model.about['path']}: objectives must list objectives, as \"[[Note name]]\"")
     return model

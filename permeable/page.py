@@ -60,7 +60,7 @@ def _facts(m: Model, name: str) -> list[list[str]]:
                 rows.append(["Of the way there", f"{done} %"])
         rows.append(["Better when it goes", get("better")])
         if walk.lag(m, name):
-            rows.append(["How soon it can move", walk.lag(m, name)])
+            rows.append(["What the work behind it says", walk.lag(m, name)])
     if kind == "calculation":
         rows.append(["Worked out as", get("expression")])
         if m.pairs(name):
@@ -79,6 +79,10 @@ def _facts(m: Model, name: str) -> list[list[str]]:
         rows.append(["Reports to", get("reports_to")])
     if kind == "link":
         rows.append(["Kind", get("kind")])
+    if kind == "work" and get("costs"):
+        rows.append(["What it costs, in the team's words", get("costs")])
+    rows += [[f"{key}, written and left out", why[0].upper() + why[1:] + "."]
+             for (note, key), why in sorted(m.unread.items()) if note == name]
     return [row for row in rows if row[1] is not None]
 
 
@@ -90,13 +94,15 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
         if ask.inputs_only and not m.is_input(name) and not set(ask.keys) & set(m.get(name, "does_not_apply", [])):
             continue                       # not asked here: if the note answers it anyway, it shows with the other links
         done |= set(ask.keys)
-        if set(ask.keys) & set(m.get(name, "does_not_apply", [])):
+        if set(ask.keys) <= set(m.get(name, "does_not_apply", [])):
             answers.append({"q": ask.question, "items": [{"text": "Does not apply here."}]})
             continue
         is_open = any(q.keys == ask.keys for q in asked)
         if ask.keys == ("rag", "status"):
             rag, status = m.get(name, "rag"), m.get(name, "status")
-            said = f"{rag.capitalize()}{', as someone outside the team wrote it' if m.proposed(name) else ''}." if rag else ""
+            how = ", which the team disputes" if m.standing(name) == "disputed" else (
+                ", as written before the team confirmed it" if m.proposed(name) else "")
+            said = f"{rag.capitalize()}{how}." if rag else ""
             items = [{"text": " ".join(part for part in (said, status or "") if part)}]
         elif ask.keys == ("contact", "channel"):
             items = [{"text": ", ".join(str(m.get(name, k)) for k in ask.keys if m.get(name, k))}]
@@ -113,7 +119,7 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
     if kind in ("work", "team", "data") and (m.get(name, "rag") or m.get(name, "status")):
         when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
         state = f"{m.get(name, 'status', '')}{when}".strip()
-    confirmed = "" if kind in ("link", "objective") else m.said(name)
+    confirmed = m.said(name) if kind not in ("link", "objective") or m.standing(name) == "disputed" else ""
     panel = {
         "text": note.first, "state": state, "confirmed": confirmed, "facts": _facts(m, name), "answers": answers,
         "above": [{"id": parent, "text": f"{parent} {schema.READS[key]} it"} for key, parent in m.up[name]],
@@ -160,7 +166,8 @@ def data(m: Model) -> dict:
         nodes[name] = {
             "name": name, "kind": kind, "word": schema.WORDS[kind], "band": schema.HOME_BAND[kind],
             "meta": _meta(m, name), "rag": m.get(name, "rag"), "ok": m.confirmed(name) or kind in ("link", "objective"),
-            "proposed": m.proposed(name), "stands": "" if kind in ("link", "objective") else m.standing(name),
+            "proposed": m.proposed(name), "disputed": m.standing(name) == "disputed",
+            "stands": m.standing(name) if kind not in ("link", "objective") or m.standing(name) == "disputed" else "",
             "open": len(mine), "panel": _panel(m, name, [f for f in found if f.node == name], mine, on[name]),
         }
     walks = {}
@@ -189,6 +196,7 @@ def data(m: Model) -> dict:
     return {
         "meta": {"company": m.about["company"], "as_of": m.about["as_of"], "fictional": bool(m.about.get("fictional")),
                  "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis, "problems": len(m.problems), "purpose": m.about.get("purpose", ""),
+                 "unread": len(m.unread), "dropped": len(m.dropped),
                  "card": [walk.CARD_W, walk.CARD_H], "questions": [schema.QUESTIONS[step] for step in sorted(schema.QUESTIONS)]},
         "nodes": nodes, "walks": walks,
         "graph": {"nodes": sorted(m.notes), "edges": [[a, b, key] for a in sorted(m.notes) for key, b in m.down(a)]},
@@ -231,7 +239,8 @@ def render(m: Model) -> str:
         for old, new in REAL:
             assert old in page, old
             page = page.replace(old, new)
-    for token, value in (("/*FONT*/", font), ("/*DATA*/", payload), ("{{company}}", m.about["company"])):
+    company = str(m.about["company"]).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    for token, value in (("{{company}}", company), ("/*FONT*/", font), ("/*DATA*/", payload)):     # the notes go in last, untouched
         assert token in page, token
         page = page.replace(token, value)
     return page

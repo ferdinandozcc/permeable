@@ -37,8 +37,10 @@ def test_the_rest_of_the_map_is_walked_as_before(tmp_path):
     broken = small.load(tmp_path / "a", Team_A=small.swap("Team A", "skills: [selling]", "skills: selling"))
     whole = small.load(tmp_path / "b", Team_A=small.without("Team A", "skills"))
     assert broken.problems and not whole.problems
-    assert walk.text(broken, "Sell-through") == walk.text(whole, "Sell-through")      # a bad answer reads as no answer
-    assert findings.counts(broken) == findings.counts(whole)
+    left_out = ("\n  1 written answer on this walk was left out because the map could not read it. "
+                "`check` says why, and `found` lists it.")
+    assert walk.text(broken, "Sell-through") == walk.text(whole, "Sell-through") + left_out      # walked the same, and it says so
+    assert findings.counts(broken) == {**findings.counts(whole), "unread": 1}
 
 
 def test_a_key_about_a_person_or_an_address_never_reaches_the_page(tmp_path):
