@@ -25,8 +25,17 @@ def _load(path: str | None) -> model.Model:
     if m.problems:
         many = f"{len(m.problems)} problems" if len(m.problems) != 1 else "1 problem"
         print(f"{many} in the notes. What could not be read is left out, and its question is open again. "
-              "Run `python -m permeable check` to read them.", file=sys.stderr)
+              f"Written answers left out: {len(m.unread)}. Whole notes left out: {len(m.dropped)}.", file=sys.stderr)
+        for line in _left_out(m)[:5]:
+            print(f"  {line}", file=sys.stderr)
+        print("Run `python -m permeable check` to read them all.", file=sys.stderr)
     return m
+
+
+def _left_out(m: model.Model) -> list[str]:
+    """Each whole note and each written answer the map left out, with the reason."""
+    return ([f"{path}: left out whole, because {m.gone.get(name, 'it could not be read')}" for name, path in sorted(m.dropped.items())]
+            + [f"{name}: {why}" for (name, _), why in sorted(m.unread.items())])
 
 
 def _note(m: model.Model, name: str) -> str:
@@ -51,7 +60,7 @@ def check(args: argparse.Namespace) -> int:
 def walk_(args: argparse.Namespace) -> int:
     m = _load(args.map)
     names = [_note(m, args.number)] if args.number else m.kpis
-    print("\n\n".join(walk.text(m, name) for name in names))
+    print("\n\n".join(walk.text(m, name) for name in names) or "This map has no number to walk back from yet.")
     return 0
 
 
@@ -63,6 +72,14 @@ def next_(args: argparse.Namespace) -> int:
             print(f"    {question.node}. {question.question}")
             if question.unread:
                 print(f"        an answer was written and could not be read: {question.unread}")
+    asked = {(q.node, key) for q in walk.opens(m) for key in q.keys}
+    other = [f"{name}: {why}" for (name, key), why in sorted(m.unread.items()) if (name, key) not in asked]
+    other = [f"{path}: left out whole, because {m.gone.get(name, 'it could not be read')}"
+             for name, path in sorted(m.dropped.items())] + other
+    if other:
+        print(f"Written, left out, and not a question of the walk  ({len(other)})")
+        for line in other:
+            print(f"    {line}")
     return 0
 
 
@@ -105,11 +122,11 @@ def brief_(args: argparse.Namespace) -> int:
 
 def summary(m: model.Model) -> str:
     """The table in the README. Every figure in it is counted here."""
-    count = findings.counts(m)
+    every = findings.every(m)
+    count = {kind: sum(1 for f in every if f.kind == kind) for kind in findings.KINDS}
     lines = [f"A map of {len(m.notes)} notes about {m.about['company']}, a fictional company, as of {m.about['as_of']}.", "",
              "| What the walk found | How many |", "|---|---|"]
     lines += [f"| {findings.KINDS[kind][0]} | {count[kind]} |" for kind in findings.KINDS]
-    every = findings.every(m)
     firsts = [next((f.text for f in every if f.kind == kind), None) for kind in ("two_ways", "no_match", "bottleneck")]
     firsts = [text for text in firsts if text]
     if firsts:
@@ -150,6 +167,9 @@ def build(args: argparse.Namespace) -> int:
     m = _load(None)
     if m.problems:                       # what this repository publishes is built from a map with nothing wrong in it
         print("The map in this repository has problems, so nothing is built from it.", file=sys.stderr)
+        return 1
+    if m.about.get("fictional") is not True:       # what this repository publishes is an invented company and says so
+        print("The map in this repository does not say the company is fictional, so nothing is built from it.", file=sys.stderr)
         return 1
     stale = []
     for path, text in built(m).items():

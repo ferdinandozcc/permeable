@@ -11,11 +11,11 @@ from .model import Model, day
 
 KINDS = {
     "open": ("Nobody has answered", "A question on the walk that no note answers."),
+    "unread": ("Written and could not be read", ("An answer, or a whole note, that someone wrote and the map cannot use. "
+                                                 "It is left out and never guessed.")),
     "unconfirmed": ("Not confirmed by the team", ("Someone wrote it down. Nobody on the team has said it is right, "
                                                   "or it was changed after they did.")),
     "disputed": ("Disputed by the team", "The team has read what is written about it and says it is wrong."),
-    "not_theirs": ("Answered for by one team, decided by another", ("The team that answers for the number cannot change "
-                                                                    "how it is counted or its target.")),
     "two_ways": ("Counted more than one way", "The map holds two or more calculations for the same number."),
     "no_match": ("Published value does not follow", "No calculation in the map gives the value that was published."),
     "bottleneck": ("Possible bottlenecks", ("Two or more numbers rest on it, and it is red, unowned or in an unknown state. "
@@ -45,6 +45,13 @@ def open_questions(m: Model) -> list[Finding]:
             for q in walk.opens(m)]
 
 
+def unread(m: Model) -> list[Finding]:
+    """Everything that was written and left out. A question of the walk among them is also listed as open."""
+    found = [Finding("unread", name, f"{name}. {why[0].upper()}{why[1:]}.") for (name, _), why in sorted(m.unread.items())]
+    return found + [Finding("unread", "", f"{path} is left out whole, because {m.gone.get(name, 'it could not be read')}.")
+                    for name, path in sorted(m.dropped.items())]
+
+
 def _team_notes(m: Model) -> list[str]:
     return [name for name in sorted(m.notes) if m.kind(name) not in ("link", "objective")]
 
@@ -64,18 +71,8 @@ def unconfirmed(m: Model) -> list[Finding]:
 
 
 def disputed(m: Model) -> list[Finding]:
-    return [Finding("disputed", name, f"The {m.get(name, 'disputed_by')} disputed {name} on {m.get(name, 'disputed_on')}. "
-                                      f"They say this. {str(m.get(name, 'dispute')).strip()}")
-            for name in _team_notes(m) if m.standing(name) == "disputed"]
-
-
-def not_theirs(m: Model) -> list[Finding]:
-    found = []
-    for kpi in m.kpis:
-        owner, decider = m.one(kpi, "owned_by"), m.one(kpi, "decided_by")
-        if owner and decider and owner != decider:
-            found.append(Finding("not_theirs", kpi, f"{owner} answers for {kpi}. {decider} decides how it is counted and its target."))
-    return found
+    """Every note its team disputes, in the team's words. Any kind of note, so nothing a team said is hidden."""
+    return [Finding("disputed", name, f"{name}. {m.said(name)}") for name in sorted(m.notes) if m.standing(name) == "disputed"]
 
 
 def _red(m: Model, name: str) -> str | None:
@@ -122,8 +119,11 @@ def no_match(m: Model) -> list[Finding]:
     found = []
     for kpi in m.kpis:
         published, unit = m.get(kpi, "reported"), m.unit(kpi)
-        gives = [(w, m.gives(w)) for w in m.links(kpi, "counted_by")]
-        gives = [(w, v) for w, v in gives if v is not None]
+        ways = m.links(kpi, "counted_by")
+        gives = [(w, v) for w, v in [(w, m.gives(w)) for w in ways] if v is not None]
+        if published is not None and ways and not gives:      # a published value with nothing that can be worked out behind it
+            found.append(Finding("no_match", kpi, f"{kpi} is published as {calc.show(published, unit)}. No calculation in the "
+                                                  "map can be worked out, so nothing here backs that value."))
         if published is None or not gives or any(calc.agrees(v, published) for _, v in gives):
             continue
         said = _and([f"{w} gives {calc.show(v, unit)}" for w, v in gives])
@@ -138,10 +138,11 @@ def bottlenecks(m: Model) -> list[Finding]:
         if len(on[name]) < 2:
             continue
         why = []
-        if _red(m, name):
-            why.append(f"it {_red(m, name)}")
+        red = _red(m, name)
+        if red:
+            why.append(f"it {red}")
         if not m.one(name, "owned_by" if m.kind(name) == "data" else "done_by"):
-            why.append("nobody owns it")
+            why.append("nobody owns it" if m.kind(name) == "data" else "nobody is named as doing it")
         if m.kind(name) == "work" and not m.get(name, "rag"):
             why.append("nobody has said what state it is in")
         if why:
@@ -176,7 +177,7 @@ def stale(m: Model) -> list[Finding]:
     return found
 
 
-RULES = (open_questions, unconfirmed, disputed, not_theirs, two_ways, no_match, bottlenecks, by_hand, stale)
+RULES = (open_questions, unread, unconfirmed, disputed, two_ways, no_match, bottlenecks, by_hand, stale)
 
 
 def every(m: Model) -> list[Finding]:
@@ -195,7 +196,7 @@ def depends(m: Model) -> list[tuple[str, str | None, list[str]]]:
     found = []
     for kpi in m.kpis:
         owner = m.one(kpi, "owned_by")
-        teams = sorted({n for n in walk.reach(m, kpi) if m.kind(n) == "team"} - {owner})
+        teams = sorted({n for n in walk.behind(m, kpi) if m.kind(n) == "team"} - {owner})
         found.append((kpi, owner, teams))
     return found
 
@@ -227,7 +228,8 @@ class Start:
 NOT_CHECKED = ("whether the data may be used for this, and how sensitive it is",
                "whether anyone has access, or a security review",
                "whether the team has the time, and whether it is the team's own priority",
-               "whether employees or their representatives have to be told or asked first")
+               "whether employees or their representatives have to be told or asked first",
+               "whether anything found about a team may be used in a decision about the people in it")
 
 
 def start(m: Model, name: str) -> Start:
@@ -262,8 +264,9 @@ def start(m: Model, name: str) -> Start:
     elif not m.confirmed(name):
         said.append("the team has not confirmed this description")
     for needed in m.links(name, "depends_on"):
-        if _red(m, needed):
-            said.append(f"it depends on {needed}, which {_red(m, needed)}")
+        red = _red(m, needed)
+        if red:
+            said.append(f"it depends on {needed}, which {red}")
     return Start(name, tuple(said), tuple(walk.rests(m)[name]))
 
 

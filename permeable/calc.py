@@ -66,12 +66,16 @@ def show(value: float | None, unit: str = "") -> str:
 
 
 def span(days: float) -> str:
-    """A number of days as a person would say it: days up to two weeks, then weeks, then months."""
+    """A number of days as a person would say it. Rounded to whole days first, then days up to two weeks, weeks up to
+    two months, and months of thirty days after that. A rough way of saying it, never a measure."""
+    if not 0 <= days < float("inf"):
+        raise ValueError("a time to show is a number of days from 0 up")
+    days = round(days)
     if days < 14:
-        return "the same day" if days < 1 else f"{days:.0f} day" + ("" if round(days) == 1 else "s")
-    if days < 84:
-        return f"about {days / 7:.0f} weeks"
-    return f"about {days / 30:.0f} months"
+        return "less than a day" if days < 1 else f"{days} day" + ("" if days == 1 else "s")
+    if days < 60:
+        return f"about {round(days / 7)} weeks"
+    return f"about {round(days / 30)} months"
 
 
 def way(baseline: float, target: float, now: float) -> int | None:

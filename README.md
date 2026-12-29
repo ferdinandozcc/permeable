@@ -25,10 +25,10 @@ A map of 72 notes about Ombrel, a fictional company, as of 2026-10-05.
 
 | What the walk found | How many |
 |---|---|
-| Nobody has answered | 22 |
+| Nobody has answered | 19 |
+| Written and could not be read | 0 |
 | Not confirmed by the team | 9 |
 | Disputed by the team | 1 |
-| Answered for by one team, decided by another | 1 |
 | Counted more than one way | 2 |
 | Published value does not follow | 1 |
 | Possible bottlenecks | 3 |
@@ -74,7 +74,7 @@ Repairs within 24 hours
   published as 63.0 % in Operations dashboard, target 75.0 %
   29 % of the way from 58.0 %
   answered for by Field Service, decided by Field Service
-  The work behind it shows after between 1 day and 7 days.
+  Of the work behind it, the quickest piece says it shows after 1 day and the slowest after 7 days. The map does not add these up, and one piece of work can wait on another.
 
   How it is counted
     Repairs within 24 hours calculation  gives 63.0 %      Field Service
@@ -101,9 +101,9 @@ Repairs within 24 hours
     Parts and Logistics                  red, proposed     no contact
     ?  Who owns this data?  (Van stock sheet)
 
-  8 questions on this walk have no answer. The nearest one is about Van stock replenishment.
-  Ask the Chief Operating Officer. Where is this work written down?
-  1 of them is drawn above with a question mark. The other 7 are about a note already drawn, and `next` lists them all.
+  7 questions on this walk have no answer. The nearest one is about Van stock replenishment.
+  Ask the Chief Operating Officer, the role Parts and Logistics reports to, since the team has no contact yet. Where is this work written down?
+  1 of them is drawn above with a question mark. The other 6 are about a note already drawn, and `next` lists them all.
 ```
 <!-- walk:end -->
 
@@ -115,18 +115,21 @@ Repairs within 24 hours
 | 2 | How is it calculated? | `counted_by`, and the `expression` of the calculation |
 | 3 | Where do the figures in that calculation come from? | `inputs` |
 | 4 | Where does the data live? | `kept_in`, then `access` and `updated` on the data note |
-| 5 | What work makes the figure bigger or smaller? | `moved_by`, then `shows_after_days` and `costs` on the work note |
+| 5 | What work makes the figure bigger or smaller? | `moved_by`, then `shows_after_days` on the work note |
 | 6 | How is that work measured? | `measured_by` |
 | 7 | Who does it? | `done_by` and `owned_by`, `decided_by` on the number, then `contact` and `channel` on the team note |
 | 8 | What is the situation there today? | `rag` and `status`, then `skills`, `ai_tools` and `stack` on the team note |
 
 A missing answer is never filled in. It stays an open question until a person answers it.
 
-Three of the answers were added after the first review, because a walk without them could not say what to do next.
+Two questions were added under the eight after the first review, because a walk without them could not say what to do next. They are follow-ups to questions 5 and 7, so the count of eight stands.
 
-- `shows_after_days` on a piece of work is how many days pass before a change in it shows in the number. From these the walk says how soon a number can move at all, as the quickest and the slowest piece of work behind it. It estimates nothing. Work that has not said is counted as not having said.
-- `costs` on a piece of work is what it costs the team that does it, in a sentence. The code repeats it and compares nothing.
-- `decided_by` on a number is the team that can change how it is counted or its target. When that is another team than the one that answers for the number, the walk says so.
+- `shows_after_days` on a piece of work is how many whole days pass before a change in it shows in the figures it moves, as the team would put it. For each number the walk repeats the quickest and the slowest of those answers and says how many pieces of work gave none. It adds nothing up and estimates nothing. One piece of work can wait on another, so the two answers are no window on when the number moves, and the walk says so.
+- `decided_by` on a number is the team that can change how it is counted or its target. The walk prints it next to the team that answers for the number. In many companies those are two teams, and that is a fact here, not a finding.
+
+`costs` on a piece of work is optional and no question of the walk. It is one sentence, in the team's words, on what the work costs the team as a whole. The code repeats it and compares nothing.
+
+What is behind a number is its calculations, their figures, where those are kept, the work that moves them and what that work depends on. A measure of a piece of work is on the walk and is not followed further, so work behind one number is not counted as work behind another.
 
 ## Use it on your own company
 
@@ -139,6 +142,8 @@ Start with three numbers and one team. That is a map. A whole company is not one
 5. Run it again. Each round takes the map one step further back from the number.
 
 `python -m permeable --map your-folder check` reads every note and says what is wrong with it. A mistake in one note stops nothing. The answer that cannot be read is left out, its question is open again, and every other command still runs. Only the map note itself can stop a walk.
+
+What was written and left out is never passed off as never written. The walk says "written, could not be read" where the value would be, `found` lists each one with its reason under its own heading, and the page and every brief repeat the count. A note the map cannot use at all is left out whole and named, whether its file is not text, its type is unknown, or another note has the same name. An address is refused wherever it is written, in a property or in the text of a note. A name of a person in free text is not something code can see, so that stays a rule for whoever writes the note.
 
 Some answers could come from a system and some only from a person. permeable reads no system today, so every answer is typed.
 
@@ -158,11 +163,13 @@ A note is about a team, so the team has the last word on it. Each of these is a 
 | The team says | Lines in the note | What the map does |
 |---|---|---|
 | This is right | `confirmed_by` and `confirmed_on` | The note counts as confirmed |
-| This is wrong | `disputed_by`, `disputed_on` and `dispute`, their own words | The note is listed as disputed with those words, until a later confirmation |
+| This is wrong | `disputed_by`, `disputed_on` and `dispute`, their own words. `dispute_about` may name the properties they mean | The note is listed as disputed with those words, until a later confirmation |
 | Nothing yet | `asked_on`, the day the note was put to them | The note says how long it has waited |
 | Nothing, and the note changed | `changed_on`, on the day of the confirmation or later | The note reads as not confirmed again |
 
-A green, amber or red on a note its team has not confirmed is somebody else's opinion. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
+A green, amber or red on a note its team has not confirmed is a proposal, whoever wrote it. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
+
+An objection is never taken out of a note for a mistake in how it was written. A dispute with a line missing, a day that cannot be read or a day after the one the map describes still stands, and `check` says what is wrong with it. A change with an unreadable day still undoes the confirmation. The doubt wins every time, because calling a note confirmed when it is not is the worse mistake. Only the first 400 characters of a dispute are repeated on the page and in a brief.
 
 `purpose` in the map note is one sentence on what the map is for. The page and every brief repeat it.
 
@@ -220,6 +227,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - Two values count as the same when they are within half of the last decimal written.
 - A confirmation is not tied to what the note said on that day. Edit a confirmed note and it still reads as confirmed.
 - A question marked as not applying is closed without a check. The count is shown.
+- Code refuses a property about one person and any address. It cannot tell a person's name inside a sentence from any other word.
 - One page holds every walk and every brief. That works for 72 notes and will not for thousands.
 - The `Canvases` folder belongs to the build. A canvas there that no number is named after is removed.
 - There is no licence yet.
