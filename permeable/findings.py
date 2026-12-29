@@ -71,9 +71,8 @@ def unconfirmed(m: Model) -> list[Finding]:
 
 
 def disputed(m: Model) -> list[Finding]:
-    return [Finding("disputed", name, f"The {m.get(name, 'disputed_by')} disputed {name} on {m.get(name, 'disputed_on')}. "
-                                      f"They say this. {str(m.get(name, 'dispute')).strip()}")
-            for name in _team_notes(m) if m.standing(name) == "disputed"]
+    """Every note its team disputes, in the team's words. Any kind of note, so nothing a team said is hidden."""
+    return [Finding("disputed", name, f"{name}. {m.said(name)}") for name in sorted(m.notes) if m.standing(name) == "disputed"]
 
 
 def _red(m: Model, name: str) -> str | None:
@@ -139,8 +138,9 @@ def bottlenecks(m: Model) -> list[Finding]:
         if len(on[name]) < 2:
             continue
         why = []
-        if _red(m, name):
-            why.append(f"it {_red(m, name)}")
+        red = _red(m, name)
+        if red:
+            why.append(f"it {red}")
         if not m.one(name, "owned_by" if m.kind(name) == "data" else "done_by"):
             why.append("nobody owns it")
         if m.kind(name) == "work" and not m.get(name, "rag"):
@@ -228,7 +228,8 @@ class Start:
 NOT_CHECKED = ("whether the data may be used for this, and how sensitive it is",
                "whether anyone has access, or a security review",
                "whether the team has the time, and whether it is the team's own priority",
-               "whether employees or their representatives have to be told or asked first")
+               "whether employees or their representatives have to be told or asked first",
+               "whether anything found about a team may be used in a decision about the people in it")
 
 
 def start(m: Model, name: str) -> Start:
@@ -263,8 +264,9 @@ def start(m: Model, name: str) -> Start:
     elif not m.confirmed(name):
         said.append("the team has not confirmed this description")
     for needed in m.links(name, "depends_on"):
-        if _red(m, needed):
-            said.append(f"it depends on {needed}, which {_red(m, needed)}")
+        red = _red(m, needed)
+        if red:
+            said.append(f"it depends on {needed}, which {red}")
     return Start(name, tuple(said), tuple(walk.rests(m)[name]))
 
 

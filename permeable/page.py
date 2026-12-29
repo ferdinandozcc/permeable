@@ -94,7 +94,9 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
         is_open = any(q.keys == ask.keys for q in asked)
         if ask.keys == ("rag", "status"):
             rag, status = m.get(name, "rag"), m.get(name, "status")
-            said = f"{rag.capitalize()}{', as someone outside the team wrote it' if m.proposed(name) else ''}." if rag else ""
+            how = ", which the team disputes" if m.standing(name) == "disputed" else (
+                ", as written before the team confirmed it" if m.proposed(name) else "")
+            said = f"{rag.capitalize()}{how}." if rag else ""
             items = [{"text": " ".join(part for part in (said, status or "") if part)}]
         elif ask.keys == ("contact", "channel"):
             items = [{"text": ", ".join(str(m.get(name, k)) for k in ask.keys if m.get(name, k))}]
@@ -111,7 +113,7 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
     if kind in ("work", "team", "data") and (m.get(name, "rag") or m.get(name, "status")):
         when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
         state = f"{m.get(name, 'status', '')}{when}".strip()
-    confirmed = "" if kind in ("link", "objective") else m.said(name)
+    confirmed = m.said(name) if kind not in ("link", "objective") or m.standing(name) == "disputed" else ""
     panel = {
         "text": note.first, "state": state, "confirmed": confirmed, "facts": _facts(m, name), "answers": answers,
         "above": [{"id": parent, "text": f"{parent} {schema.READS[key]} it"} for key, parent in m.up[name]],
@@ -158,7 +160,8 @@ def data(m: Model) -> dict:
         nodes[name] = {
             "name": name, "kind": kind, "word": schema.WORDS[kind], "band": schema.HOME_BAND[kind],
             "meta": _meta(m, name), "rag": m.get(name, "rag"), "ok": m.confirmed(name) or kind in ("link", "objective"),
-            "proposed": m.proposed(name), "stands": "" if kind in ("link", "objective") else m.standing(name),
+            "proposed": m.proposed(name), "disputed": m.standing(name) == "disputed",
+            "stands": m.standing(name) if kind not in ("link", "objective") or m.standing(name) == "disputed" else "",
             "open": len(mine), "panel": _panel(m, name, [f for f in found if f.node == name], mine, on[name]),
         }
     walks = {}
@@ -209,7 +212,8 @@ def render(m: Model) -> str:
     payload = json.dumps(data(m), ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     font = base64.b64encode(FONT.read_bytes()).decode("ascii")
     page = TEMPLATE.read_text(encoding="utf-8")
-    for token, value in (("/*FONT*/", font), ("/*DATA*/", payload), ("{{company}}", m.about["company"])):
+    company = str(m.about["company"]).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    for token, value in (("{{company}}", company), ("/*FONT*/", font), ("/*DATA*/", payload)):     # the notes go in last, untouched
         assert token in page, token
         page = page.replace(token, value)
     return page

@@ -174,7 +174,7 @@ dialog pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;font-family:inhe
 <li><svg width="34" height="20" aria-hidden="true"><rect x="1" y="1" width="32" height="18" rx="4" fill="#fff" stroke="#142326" stroke-dasharray="4 3"/></svg>Written down, not confirmed by the team</li>
 <li><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#E6F36B" stroke="#142326" stroke-width="1.2"/><text x="11" y="15" text-anchor="middle" font-size="11.5" font-weight="800" fill="#142326">?</text></svg>A question nobody has answered</li>
 <li class="walk-only"><span class="dot" style="background:#1B7848"></span><span class="dot" style="background:#D99A00"></span><span class="dot" style="background:#B42318"></span>The state a team gave, green, amber or red</li>
-<li class="walk-only"><span class="dot proposed" style="color:#B42318"></span>A state someone else wrote, not confirmed by the team</li>
+<li class="walk-only"><span class="dot proposed" style="color:#B42318"></span>A state written down that the team has not confirmed</li>
 <li class="walk-only"><svg width="34" height="12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#142326" stroke-opacity=".6" stroke-dasharray="4 4"/></svg>Depends on</li>
 </ul>
 <section class="lists" id="lists"></section>
@@ -485,7 +485,7 @@ function openDrawer(name, left) {
   kids.push(h('h2', {text: n.name}));
   if (p.text) kids.push(h('p', {text: p.text}));
   if (n.rag || p.state) kids.push(h('p', {cls: 'state'}, [n.rag ? h('span', n.proposed ? {cls: 'dot proposed', style: 'color:' + RAG[n.rag]} : {cls: 'dot', style: 'background:' + RAG[n.rag]}) : null,
-    h('span', {text: ((n.rag ? cap(n.rag) + (n.proposed ? ', as someone outside the team wrote it. ' : '. ') : '') + (p.state || '')).trim()})]));
+    h('span', {text: ((n.rag ? cap(n.rag) + (n.disputed ? ', which the team disputes. ' : n.proposed ? ', as written before the team confirmed it. ' : '. ') : '') + (p.state || '')).trim()})]));
   if (p.confirmed) kids.push(h('p', {cls: 'conf' + (n.ok ? '' : ' no'), text: p.confirmed}));
   if (n.kind === 'kpi' && (name !== S.kpi || S.view !== 'walk')) kids.push(h('p', {}, h('button', {cls: 'btn', type: 'button', text: 'Walk back from this number', onclick: () => walkFrom(name)})));
   if (p.facts.length) kids.push(h('dl', {}, p.facts.flatMap(([k, v]) => [h('dt', {text: k}), h('dd', {text: v})])));

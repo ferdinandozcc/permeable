@@ -67,7 +67,8 @@ def brief(m: Model, name: str) -> str:
         when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
         out.append(f"State {m.get(name, 'rag', 'unknown')}. {m.get(name, 'status', '')}{when}".replace("  ", " ").strip())
         if m.proposed(name):
-            out.append("That state is a proposal. Someone outside the team wrote it and the team has not confirmed it.")
+            out.append("The team disputes this note, and the state with it." if m.standing(name) == "disputed" else
+                       "That state is a proposal. It was written before the team confirmed the note.")
     if kind not in ("link", "objective"):
         out.append(m.said(name))
     lost = [why for (note_name, _), why in sorted(m.unread.items()) if note_name == name]

@@ -153,11 +153,13 @@ A note is about a team, so the team has the last word on it. Each of these is a 
 | The team says | Lines in the note | What the map does |
 |---|---|---|
 | This is right | `confirmed_by` and `confirmed_on` | The note counts as confirmed |
-| This is wrong | `disputed_by`, `disputed_on` and `dispute`, their own words | The note is listed as disputed with those words, until a later confirmation |
+| This is wrong | `disputed_by`, `disputed_on` and `dispute`, their own words. `dispute_about` may name the properties they mean | The note is listed as disputed with those words, until a later confirmation |
 | Nothing yet | `asked_on`, the day the note was put to them | The note says how long it has waited |
 | Nothing, and the note changed | `changed_on`, on the day of the confirmation or later | The note reads as not confirmed again |
 
-A green, amber or red on a note its team has not confirmed is somebody else's opinion. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
+A green, amber or red on a note its team has not confirmed is a proposal, whoever wrote it. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
+
+An objection is never taken out of a note for a mistake in how it was written. A dispute with a line missing, a day that cannot be read or a day after the one the map describes still stands, and `check` says what is wrong with it. A change with an unreadable day still undoes the confirmation. The doubt wins every time, because calling a note confirmed when it is not is the worse mistake. Only the first 400 characters of a dispute are repeated on the page and in a brief.
 
 `purpose` in the map note is one sentence on what the map is for. The page and every brief repeat it.
 

@@ -63,7 +63,10 @@ FIELDS: dict[str, dict[str, object]] = {
 # Who said it. A confirmation and a dispute are the team's own words. `asked_on` is the day a note was put to the team,
 # and `changed_on` the day its answers last changed, so a change made on or after the day of a confirmation shows.
 COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list",
-          "disputed_by": "text", "disputed_on": "date", "dispute": "text", "asked_on": "date", "changed_on": "date"}
+          "disputed_by": "text", "disputed_on": "date", "dispute": "text", "dispute_about": "list",
+          "asked_on": "date", "changed_on": "date"}
+DISPUTE = ("disputed_by", "disputed_on", "dispute")     # the three lines of a dispute. `dispute_about` may name properties
+DISPUTE_SHOWN = 400                                     # how much of a dispute is repeated on the page and in a brief
 STATED = ("work", "team", "data")          # the kinds of note that carry a state
 REQUIRED = {"link": ("kind", "url"), "calculation": ("expression", "names"), "kpi": ("unit", "target", "better")}
 # What a note of that kind cannot do without, as the question to ask when it is missing or could not be read.
