@@ -213,11 +213,32 @@ def data(m: Model) -> dict:
     }
 
 
+# What the page of the example says about being a demo, and what the page of a map that is not fictional says in its place.
+REAL = (
+    (" The company shown is fictional.", ""),
+    (" Fictional company.", ""),
+    ('<meta property="og:image" content="https://ferdinandozcc.github.io/permeable/preview.png">\n', ""),
+    ('<meta property="og:image:width" content="1200">\n', ""),
+    ('<meta property="og:image:height" content="630">\n', ""),
+    ('<meta property="og:url" content="https://ferdinandozcc.github.io/permeable/">\n', ""),
+    ('<meta name="twitter:card" content="summary_large_image">\n', ""),
+    (("<p>{{company}} is a fictional company. A real map would be filled in by the people who do the work, and the questions "
+      "nobody has answered would be the first thing to read.</p>"),
+     ("<p>This page is as true as the notes it was built from. Each note says whether its team has confirmed it, and the "
+      "questions nobody has answered are the first thing to read.</p>")),
+    ("<footer>Demo with fictional data. Ferdinando ZCC</footer>", "<footer>Built with permeable from the map of {{company}}.</footer>"),
+)
+
+
 def render(m: Model) -> str:
     """The whole page as text. The same map always gives the same page."""
     payload = json.dumps(data(m), ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     font = base64.b64encode(FONT.read_bytes()).decode("ascii")
     page = TEMPLATE.read_text(encoding="utf-8")
+    if not m.about.get("fictional"):
+        for old, new in REAL:
+            assert old in page, old
+            page = page.replace(old, new)
     company = str(m.about["company"]).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
     for token, value in (("{{company}}", company), ("/*FONT*/", font), ("/*DATA*/", payload)):     # the notes go in last, untouched
         assert token in page, token

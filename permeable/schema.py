@@ -65,7 +65,7 @@ FIELDS: dict[str, dict[str, object]] = {
 # and `changed_on` the day its answers last changed, so a change made on or after the day of a confirmation shows.
 COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list",
           "disputed_by": "text", "disputed_on": "date", "dispute": "text", "dispute_about": "list",
-          "asked_on": "date", "changed_on": "date"}
+          "asked_on": "date", "changed_on": "date", "said_in": "text"}
 DISPUTE = ("disputed_by", "disputed_on", "dispute")     # the three lines of a dispute. `dispute_about` may name properties
 DISPUTE_SHOWN = 400                                     # how much of a dispute is repeated on the page and in a brief
 STATED = ("work", "team", "data")          # the kinds of note that carry a state
@@ -110,7 +110,7 @@ ASKS: dict[str, tuple[Ask, ...]] = {
     "work": (Ask(("done_by",), 7, "Who does this work?", band=6),
              Ask(("measured_by",), 6, "How is this work measured?", band=4),
              Ask(("written_in",), 5, "Where is this work written down?"),
-             Ask(("shows_after_days",), 5, "How long until a change in this work shows in the number?"),
+             Ask(("shows_after_days",), 5, "How long until a change in this work shows in the figures it moves?"),
              Ask(("rag", "status"), 8, "What is the situation there today?")),
     "data": (Ask(("owned_by",), 7, "Who owns this data?", band=6),
              Ask(("access",), 4, "How does someone get access to it?"),

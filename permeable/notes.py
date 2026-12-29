@@ -13,7 +13,7 @@ from pathlib import Path
 LINK = re.compile(r"^\[\[([^\[\]|#]+)(?:#[^\[\]|]*)?(?:\|[^\[\]]*)?\]\]$")     # a heading or another name for the link is let go
 NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 KEY = re.compile(r"^([A-Za-z_]\w*):\s*(.*)$")
-PART = re.compile(r"""\s*("[^"]*"|'[^']*'|[^,]+?)\s*(?:,|$)""")
+PART = re.compile(r"""\s*("[^"]*"|'(?:[^']|'')*'|[^,]+?)\s*(?:,|$)""")
 ITEM = re.compile(r"^\s*-\s+(.*)$")
 
 
@@ -46,7 +46,7 @@ def scalar(text: str):
     """One value as written. A quoted value stays text, except a quoted link."""
     text = text.strip()
     if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
-        inner = text[1:-1]
+        inner = text[1:-1].replace("''", "'") if text[0] == "'" else text[1:-1]      # inside single quotes, '' is one quote
         found = LINK.match(inner)
         return Link(found.group(1).strip()) if found else inner
     if LINK.match(text):
