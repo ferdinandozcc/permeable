@@ -9,6 +9,7 @@ reported:
 as_of:
 published_in:
 counted_by:
+asked_on:
 confirmed_by:
 confirmed_on:
 ---

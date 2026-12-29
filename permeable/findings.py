@@ -11,7 +11,9 @@ from .model import Model, day
 
 KINDS = {
     "open": ("Nobody has answered", "A question on the walk that no note answers."),
-    "unconfirmed": ("Not confirmed by the team", "Someone wrote it down. Nobody on the team has said it is right."),
+    "unconfirmed": ("Not confirmed by the team", ("Someone wrote it down. Nobody on the team has said it is right, "
+                                                  "or it was changed after they did.")),
+    "disputed": ("Disputed by the team", "The team has read what is written about it and says it is wrong."),
     "two_ways": ("Counted more than one way", "The map holds two or more calculations for the same number."),
     "no_match": ("Published value does not follow", "No calculation in the map gives the value that was published."),
     "bottleneck": ("Possible bottlenecks", ("Two or more numbers rest on it, and it is red, unowned or in an unknown state. "
@@ -41,9 +43,37 @@ def open_questions(m: Model) -> list[Finding]:
             for q in walk.opens(m)]
 
 
+def _team_notes(m: Model) -> list[str]:
+    return [name for name in sorted(m.notes) if m.kind(name) not in ("link", "objective")]
+
+
 def unconfirmed(m: Model) -> list[Finding]:
-    return [Finding("unconfirmed", name, f"Nobody on the team has confirmed {name}.")
-            for name in sorted(m.notes) if m.kind(name) not in ("link", "objective") and not m.confirmed(name)]
+    found = []
+    for name in _team_notes(m):
+        stands, get = m.standing(name), m.notes[name].props.get
+        if stands == "unconfirmed":
+            found.append(Finding("unconfirmed", name, f"Nobody on the team has confirmed {name}."))
+        elif stands == "asked":
+            found.append(Finding("unconfirmed", name, f"{name} was put to the team on {get('asked_on')}. Nobody has confirmed it yet."))
+        elif stands == "changed":
+            found.append(Finding("unconfirmed", name, f"{name} was changed on {get('changed_on')}, after the "
+                                                      f"{get('confirmed_by')} confirmed it on {get('confirmed_on')}."))
+    return found
+
+
+def disputed(m: Model) -> list[Finding]:
+    return [Finding("disputed", name, f"The {m.get(name, 'disputed_by')} disputed {name} on {m.get(name, 'disputed_on')}. "
+                                      f"They say this. {str(m.get(name, 'dispute')).strip()}")
+            for name in _team_notes(m) if m.standing(name) == "disputed"]
+
+
+def _red(m: Model, name: str) -> str | None:
+    """How to say that a note is red: as a fact when its team confirmed it, as what the map says when not."""
+    if m.get(name, "rag") != "red":
+        return None
+    if m.confirmed(name):
+        return "is red"
+    return "is red (disputed by the team)" if m.standing(name) == "disputed" else "is red (not confirmed by the team)"
 
 
 def two_ways(m: Model) -> list[Finding]:
@@ -97,8 +127,8 @@ def bottlenecks(m: Model) -> list[Finding]:
         if len(on[name]) < 2:
             continue
         why = []
-        if m.get(name, "rag") == "red":
-            why.append("it is red")
+        if _red(m, name):
+            why.append(f"it {_red(m, name)}")
         if not m.one(name, "owned_by" if m.kind(name) == "data" else "done_by"):
             why.append("nobody owns it")
         if m.kind(name) == "work" and not m.get(name, "rag"):
@@ -135,7 +165,7 @@ def stale(m: Model) -> list[Finding]:
     return found
 
 
-RULES = (open_questions, unconfirmed, two_ways, no_match, bottlenecks, by_hand, stale)
+RULES = (open_questions, unconfirmed, disputed, two_ways, no_match, bottlenecks, by_hand, stale)
 
 
 def every(m: Model) -> list[Finding]:
@@ -216,11 +246,13 @@ def start(m: Model, name: str) -> Start:
             said.append(f"nobody has said how a program could read {source}")
     if not m.one(name, "written_in"):
         said.append("the work is not written down")
-    if not m.confirmed(name):
+    if m.standing(name) == "disputed":
+        said.append("the team disputes this description")
+    elif not m.confirmed(name):
         said.append("the team has not confirmed this description")
     for needed in m.links(name, "depends_on"):
-        if m.get(needed, "rag") == "red":
-            said.append(f"it depends on {needed}, which is red")
+        if _red(m, needed):
+            said.append(f"it depends on {needed}, which {_red(m, needed)}")
     return Start(name, tuple(said), tuple(walk.rests(m)[name]))
 
 

@@ -92,7 +92,8 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
         is_open = any(q.keys == ask.keys for q in asked)
         if ask.keys == ("rag", "status"):
             rag, status = m.get(name, "rag"), m.get(name, "status")
-            items = [{"text": " ".join(part for part in (f"{rag.capitalize()}." if rag else "", status or "") if part)}]
+            said = f"{rag.capitalize()}{', as someone outside the team wrote it' if m.proposed(name) else ''}." if rag else ""
+            items = [{"text": " ".join(part for part in (said, status or "") if part)}]
         elif ask.keys == ("contact", "channel"):
             items = [{"text": ", ".join(str(m.get(name, k)) for k in ask.keys if m.get(name, k))}]
         else:
@@ -108,12 +109,7 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
     if kind in ("work", "team", "data") and (m.get(name, "rag") or m.get(name, "status")):
         when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
         state = f"{m.get(name, 'status', '')}{when}".strip()
-    if kind in ("link", "objective"):
-        confirmed = ""
-    elif m.confirmed(name):
-        confirmed = f"Confirmed by the {m.get(name, 'confirmed_by')} on {m.get(name, 'confirmed_on')}."
-    else:
-        confirmed = "Nobody on the team has confirmed this note."
+    confirmed = "" if kind in ("link", "objective") else m.said(name)
     panel = {
         "text": note.first, "state": state, "confirmed": confirmed, "facts": _facts(m, name), "answers": answers,
         "above": [{"id": parent, "text": f"{parent} {schema.READS[key]} it"} for key, parent in m.up[name]],
@@ -160,6 +156,7 @@ def data(m: Model) -> dict:
         nodes[name] = {
             "name": name, "kind": kind, "word": schema.WORDS[kind], "band": schema.HOME_BAND[kind],
             "meta": _meta(m, name), "rag": m.get(name, "rag"), "ok": m.confirmed(name) or kind in ("link", "objective"),
+            "proposed": m.proposed(name), "stands": "" if kind in ("link", "objective") else m.standing(name),
             "open": len(mine), "panel": _panel(m, name, [f for f in found if f.node == name], mine, on[name]),
         }
     walks = {}
@@ -187,7 +184,7 @@ def data(m: Model) -> dict:
              for person, questions in walk.next_steps(m)]
     return {
         "meta": {"company": m.about["company"], "as_of": m.about["as_of"], "fictional": bool(m.about.get("fictional")),
-                 "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis, "problems": len(m.problems),
+                 "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis, "problems": len(m.problems), "purpose": m.about.get("purpose", ""),
                  "card": [walk.CARD_W, walk.CARD_H], "questions": [schema.QUESTIONS[step] for step in sorted(schema.QUESTIONS)]},
         "nodes": nodes, "walks": walks,
         "graph": {"nodes": sorted(m.notes), "edges": [[a, b, key] for a in sorted(m.notes) for key, b in m.down(a)]},

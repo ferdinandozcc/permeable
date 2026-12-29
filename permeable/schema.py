@@ -60,10 +60,15 @@ FIELDS: dict[str, dict[str, object]] = {
              "stack": "list", "rag": RAG, "status": "text", "as_of": "date"},
     "link": {"kind": LINK_KINDS, "url": "text"},
 }
-COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list"}
+# Who said it. A confirmation and a dispute are the team's own words. `asked_on` is the day a note was put to the team,
+# and `changed_on` the day its answers last changed, so a change made after a confirmation shows.
+COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list",
+          "disputed_by": "text", "disputed_on": "date", "dispute": "text", "asked_on": "date", "changed_on": "date"}
+STATED = ("work", "team", "data")          # the kinds of note that carry a state
 REQUIRED = {"link": ("kind", "url"), "calculation": ("expression", "names"), "kpi": ("unit", "target", "better")}
 ABOUT = {"type": "text", "company": "text", "fictional": "flag", "as_of": "date", "stale_after_days": "number"}
-ABOUT_OPTIONAL = {"objectives": "links"}     # the objectives in the order to show them, when the alphabet is not it
+# `objectives` is the order to show them in, when the alphabet is not it. `purpose` is what the map is for, in a sentence.
+ABOUT_OPTIONAL = {"objectives": "links", "purpose": "text"}
 
 # A map describes teams and roles. A key that would hold one person's name or a figure about one person is refused.
 FORBIDDEN = ("person", "people", "employee", "assignee", "individual", "email", "phone", "manager_name", "name",

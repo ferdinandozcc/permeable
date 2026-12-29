@@ -17,8 +17,8 @@ def _sentence(m: Model, name: str) -> str:
     if kind == "calculation":
         gives = m.gives(name)
         return f"{name}, which gives {calc.show(gives, walk._unit_of(m, name))}" if gives is not None else name
-    if kind in ("work", "data", "team") and m.get(name, "rag"):
-        return f"{name}, {m.get(name, 'rag')}"
+    if kind in schema.STATED and m.get(name, "rag"):
+        return f"{name}, {m.state(name)}"
     return name
 
 
@@ -33,7 +33,7 @@ def _team(m: Model, team: str) -> str:
         else:
             said.append(f"{lead} {', '.join(str(v) for v in value) if value else 'none'}.")
     if m.get(team, "rag"):
-        said.append(f"State {m.get(team, 'rag')}. {m.get(team, 'status', '')}".strip())
+        said.append(f"State {m.state(team)}. {m.get(team, 'status', '')}".strip())
     return " ".join(said)
 
 
@@ -59,13 +59,17 @@ def brief(m: Model, name: str) -> str:
     out = [f"# Brief for {name}", ""]
     out.append(f"Written by code from the map of {m.about['company']} as of {m.about['as_of']}. No model wrote this."
                + (f" {m.about['company']} is a fictional company." if m.about.get("fictional") else ""))
+    if m.about.get("purpose"):
+        out.append(f"What this map is for. {m.about['purpose']}")
 
     out += ["", "## What it is", "", f"{schema.WORDS[kind]}. {note.first}".strip()]
     if m.get(name, "rag") or m.get(name, "status"):
         when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
         out.append(f"State {m.get(name, 'rag', 'unknown')}. {m.get(name, 'status', '')}{when}".replace("  ", " ").strip())
-    out.append(f"Confirmed by the {m.get(name, 'confirmed_by')} on {m.get(name, 'confirmed_on')}." if m.confirmed(name)
-               else "Nobody on the team has confirmed this note.")
+        if m.proposed(name):
+            out.append("That state is a proposal. Someone outside the team wrote it and the team has not confirmed it.")
+    if kind not in ("link", "objective"):
+        out.append(m.said(name))
 
     if on:
         out += ["", "## The numbers that rest on it", ""]

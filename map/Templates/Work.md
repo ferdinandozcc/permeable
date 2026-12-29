@@ -7,6 +7,7 @@ written_in:
 rag:
 status:
 as_of:
+asked_on:
 confirmed_by:
 confirmed_on:
 ---

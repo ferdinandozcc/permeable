@@ -301,12 +301,12 @@ def line(m: Model, name: str) -> tuple[str, str]:
     if kind == "figure":
         return m.shown(name) or "no value recorded", ""
     if kind == "work":
-        return m.get(name, "rag", "state unknown"), ", ".join(m.links(name, "done_by")) or "nobody named"
+        return m.state(name) or "state unknown", ", ".join(m.links(name, "done_by")) or "nobody named"
     if kind == "data":
         return m.get(name, "updated", "unknown"), m.one(name, "owned_by") or "nobody owns it"
     if kind == "team":
         contact = m.get(name, "contact")
-        return m.get(name, "rag", "state unknown"), f"{contact}, {m.get(name, 'channel')}" if contact else "no contact"
+        return m.state(name) or "state unknown", f"{contact}, {m.get(name, 'channel')}" if contact else "no contact"
     return "", ""
 
 

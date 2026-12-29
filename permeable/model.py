@@ -72,8 +72,47 @@ class Model:
                 found[target].append((key, name))
         return found
 
+    def standing(self, name: str) -> str:
+        """Where a note stands with its team: confirmed, changed since, disputed, asked, or unconfirmed.
+
+        A dispute stands until a later confirmation. A change made after a confirmation undoes it.
+        """
+        by, on = self.get(name, "confirmed_by"), self.get(name, "confirmed_on")
+        disputed = self.get(name, "disputed_on") if self.get(name, "disputed_by") else None
+        if disputed and not (by and on and on > disputed):
+            return "disputed"
+        if by and on:
+            changed = self.get(name, "changed_on")
+            return "changed" if changed and changed > on else "confirmed"
+        return "asked" if self.get(name, "asked_on") else "unconfirmed"
+
     def confirmed(self, name: str) -> bool:
-        return bool(self.get(name, "confirmed_by"))
+        return self.standing(name) == "confirmed"
+
+    def said(self, name: str) -> str:
+        """One sentence on where a note stands, for the page and the brief."""
+        get = self.notes[name].props.get
+        stands = self.standing(name)
+        if stands == "confirmed":
+            return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}."
+        if stands == "changed":
+            return (f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}, then changed on {get('changed_on')}. "
+                    "The team has not confirmed the change.")
+        if stands == "disputed":
+            words = str(get("dispute", "")).strip()
+            return f"Disputed by the {get('disputed_by')} on {get('disputed_on')}. They say this. {words}".strip()
+        if stands == "asked":
+            return f"Put to the team on {get('asked_on')}. Nobody has confirmed it yet."
+        return "Nobody on the team has confirmed this note."
+
+    def proposed(self, name: str) -> bool:
+        """A state on a note its team has not confirmed. Someone outside the team wrote it, so it is a proposal."""
+        return bool(self.get(name, "rag")) and not self.confirmed(name)      # only work, data and teams can carry one
+
+    def state(self, name: str) -> str | None:
+        """The state as a word for a line of text: `red`, or `red, proposed` when the team has not confirmed it."""
+        rag = self.get(name, "rag")
+        return f"{rag}, proposed" if rag and self.proposed(name) else rag
 
     def pairs(self, calculation: str) -> list[tuple[str, str]]:
         """Which figure each name in a calculation stands for. They pair by the order they are written in."""
@@ -183,6 +222,13 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
     as_of, on = model.about.get("as_of"), props.get("confirmed_on")
     if all(isinstance(d, str) and DATE.match(d) for d in (as_of, on)) and on > as_of:
         said.append((signed, f"confirmed_on is {on}, after the day the map describes ({as_of})"))
+    argued = tuple(key for key in ("disputed_by", "disputed_on", "dispute") if key in props)
+    if 0 < len(argued) < 3:
+        said.append((argued, "disputed_by, disputed_on and dispute go together"))
+    for key, drop in (("disputed_on", argued), ("asked_on", ("asked_on",)), ("changed_on", ("changed_on",))):
+        when = props.get(key)
+        if all(isinstance(d, str) and DATE.match(d) for d in (as_of, when)) and when > as_of:
+            said.append((drop, f"{key} is {when}, after the day the map describes ({as_of})"))
     asked = {key for ask in schema.ASKS[kind] for key in ask.keys}
     for key in props.get("does_not_apply", []) if isinstance(props.get("does_not_apply"), list) else []:
         if key not in asked:
@@ -242,6 +288,9 @@ def load(root: Path = MAP) -> Model:
                 model.fatal.append(f"{about.path}: {key} {problem}")
         model.problems += [f"{about.path}: {key} is not a property of the map note"
                            for key in about.props if key not in schema.ABOUT and key not in schema.ABOUT_OPTIONAL]
+        if "purpose" in about.props and _check_value("text", about.props["purpose"]):
+            model.problems.append(f"{about.path}: purpose must be text")
+            model.about.pop("purpose")
         model.problems += [f"{about.path}: {error}" for error in about.errors]
     model.problems = model.fatal + model.problems
     for name in sorted(model.notes):

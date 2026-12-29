@@ -27,6 +27,7 @@ A map of 72 notes about Ombrel, a fictional company, as of 2026-10-05.
 |---|---|
 | Nobody has answered | 17 |
 | Not confirmed by the team | 9 |
+| Disputed by the team | 1 |
 | Counted more than one way | 2 |
 | Published value does not follow | 1 |
 | Possible bottlenecks | 3 |
@@ -37,7 +38,7 @@ Three of them, in the words the code gives them.
 
 - Net revenue retention is counted 2 ways. NRR as Finance counts it gives 98.6 % and NRR as Customer Success counts it gives 100.1 %. They part in 2 places. One reads Starting MRR in the ledger where the other reads Contracted MRR at quarter start. One reads Churned MRR in the ledger where the other reads Closed-lost MRR in the CRM. The published value, 98.6 %, is the one NRR as Finance counts it gives.
 - First-time fix rate is published as 78.0 %. No calculation in the map gives that. First-time fix as Field Service counts it gives 74.6 % and First-time fix as Support counts it gives 85.0 %.
-- 4 of 4 numbers rest on Van stock replenishment, and it is red.
+- 4 of 4 numbers rest on Van stock replenishment, and it is red (disputed by the team).
 
 5 more questions were closed as not applying, 0 of them on a note no team has confirmed.
 
@@ -81,8 +82,8 @@ Repairs within 24 hours
     Jobs closed                          3,098 jobs
 
   What moves it
-    Dispatch scheduling                  amber             Field Service
-    Van stock replenishment              red               Parts and Logistics
+    Dispatch scheduling                  amber, proposed   Field Service
+    Van stock replenishment              red, proposed     Parts and Logistics
 
   How that is measured
     Jobs assigned within 2 hours         59.0 %
@@ -95,7 +96,7 @@ Repairs within 24 hours
 
   Who does the work
     Field Service                        amber             Field Service lead, #field-service
-    Parts and Logistics                  red               no contact
+    Parts and Logistics                  red, proposed     no contact
     ?  Who owns this data?  (Van stock sheet)
 
   7 questions on this walk have no answer. The nearest one is about Van stock replenishment.
@@ -142,6 +143,21 @@ Some answers could come from a system and some only from a person. permeable rea
 
 A map written with the team in the room would be confirmed as it is written. Nobody has tried that yet.
 
+### What a team can say back
+
+A note is about a team, so the team has the last word on it. Each of these is a line in the note, and only the team writes the first two.
+
+| The team says | Lines in the note | What the map does |
+|---|---|---|
+| This is right | `confirmed_by` and `confirmed_on` | The note counts as confirmed |
+| This is wrong | `disputed_by`, `disputed_on` and `dispute`, their own words | The note is listed as disputed with those words, until a later confirmation |
+| Nothing yet | `asked_on`, the day the note was put to them | The note says how long it has waited |
+| Nothing, and the note changed | `changed_on`, later than the confirmation | The note reads as not confirmed again |
+
+A green, amber or red on a note its team has not confirmed is somebody else's opinion. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
+
+`purpose` in the map note is one sentence on what the map is for. The page and every brief repeat it.
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.
@@ -155,7 +171,7 @@ That is all `start` says. A leader with a brief is not that engineer. The brief 
 Nothing here has met a real company. These are the things to settle before it does.
 
 - What the map is for. It is for finding out and for choosing what to fix. It is no input to a decision about anyone's job, and a team's state or the date of a confirmation is never quoted in one.
-- Who writes a team's state. The team does. A state someone else wrote stays unconfirmed, and the page shows it that way.
+- Who writes a team's state. The team does. A state someone else wrote is shown as a proposal, and the team can dispute the note in its own words.
 - Who can read the map and how long old states are kept.
 - Small teams. In a team of two, a role is a person. Leave out what only makes sense about one person.
 - The rules where the company is. In Germany a works council can have a say over a system that shows how teams are doing. In Spain the workers' representatives have a right to be told about changes in how work is organised. Free text can carry personal data even when no property does. This is not legal advice, so ask someone who gives it.
