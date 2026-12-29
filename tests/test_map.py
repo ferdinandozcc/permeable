@@ -29,8 +29,12 @@ def test_the_arithmetic_matches_a_hand_calculation():
 def test_what_the_walk_finds_in_the_example():
     # Counted by hand from the notes when the map was written. A change to the map changes these on purpose.
     assert findings.counts(M) == {"open": 19, "unread": 0, "unconfirmed": 9, "disputed": 1, "two_ways": 2, "no_match": 1, "bottleneck": 3,
-                                  "by_hand": 4, "stale": 2}
+                                  "proposed": 2, "by_hand": 4, "stale": 2}
     assert [f.node for f in findings.bottlenecks(M)] == ["Van stock replenishment", "Van stock sheet", "Enterprise renewals"]
+    assert [(f.node, M.get(f.node, "rag")) for f in findings.proposed_states(M)] == [("Van stock sheet", "red"),
+                                                                                    ("Dispatch scheduling", "amber")]
+    sheet = next(f.text for f in findings.bottlenecks(M) if f.node == "Van stock sheet")
+    assert sheet == "4 of 4 numbers rest on Van stock sheet, and nobody owns it."        # its red is nobody's word, so it is not a reason
     assert [s.work for s in findings.starts(M) if s.clear] == ["SMB renewals", "Consumables add-on prompt",
                                                               "Onboarding new customers"]
     assert [f.node for f in findings.no_match(M)] == ["First-time fix rate"]

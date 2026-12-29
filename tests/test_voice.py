@@ -89,8 +89,9 @@ def test_a_red_nobody_confirmed_is_not_reported_as_a_fact(tmp_path):
     assert [f.text for f in said if f.kind == "bottleneck"] == ["2 of 2 numbers rest on Ledger, and it is red."]
     bare = red.replace(small.OK, "")
     said = findings.every(small.load(tmp_path / "b", Ledger=bare, **SECOND))
-    assert [f.text for f in said if f.kind == "bottleneck"] == [
-        "2 of 2 numbers rest on Ledger, and it is red (not confirmed by the team)."]
+    assert [f.text for f in said if f.kind == "bottleneck"] == []            # it makes no possible bottleneck at all
+    assert [f.text for f in said if f.kind == "proposed"] == [
+        "2 of 2 numbers rest on Ledger. The map says it is red. Nobody on its team has confirmed that."]
     argued = bare + DISPUTE
     said = findings.every(small.load(tmp_path / "c", Ledger=argued, **SECOND))
     assert [f.text for f in said if f.kind == "bottleneck"] == ["2 of 2 numbers rest on Ledger, and it is red (disputed by the team)."]
