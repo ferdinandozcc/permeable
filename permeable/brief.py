@@ -68,6 +68,13 @@ def brief(m: Model, name: str) -> str:
         out.append(f"State {m.get(name, 'rag', 'unknown')}. {m.get(name, 'status', '')}{when}".replace("  ", " ").strip())
         if m.proposed(name):
             out.append("That state is a proposal. Someone outside the team wrote it and the team has not confirmed it.")
+    if kind == "kpi" and walk.lag(m, name):
+        out.append(walk.lag(m, name))
+    if kind == "work":
+        if m.get(name, "shows_after_days") is not None:
+            out.append(f"A change here shows in the number after {calc.span(m.get(name, 'shows_after_days'))}.")
+        if m.get(name, "costs"):
+            out.append(f"What it costs the team. {m.get(name, 'costs')}")
     if kind not in ("link", "objective"):
         out.append(m.said(name))
 

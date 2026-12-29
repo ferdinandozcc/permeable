@@ -65,6 +65,15 @@ def show(value: float | None, unit: str = "") -> str:
     return f"{text} {unit}".strip()
 
 
+def span(days: float) -> str:
+    """A number of days as a person would say it: days up to two weeks, then weeks, then months."""
+    if days < 14:
+        return "the same day" if days < 1 else f"{days:.0f} day" + ("" if round(days) == 1 else "s")
+    if days < 84:
+        return f"about {days / 7:.0f} weeks"
+    return f"about {days / 30:.0f} months"
+
+
 def way(baseline: float, target: float, now: float) -> int | None:
     """How much of the road from the baseline to the target is behind, as a whole percentage."""
     if None in (baseline, target, now) or target == baseline:

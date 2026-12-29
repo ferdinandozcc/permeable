@@ -1,6 +1,7 @@
 ---
 type: kpi
 owned_by: "[[Customer Success]]"
+decided_by: "[[Finance Ops]]"
 unit: "%"
 better: up
 baseline: 97.0

@@ -42,6 +42,9 @@ def test_a_whole_map_leaves_no_question_open(tmp_path):
     ("Team A", "ai_tools", "Which AI tools may this team use?"),
     ("Team A", "skills", "What skills does this team have?"),
     ("Team A", "stack", "What does this team work with?"),
+    ("Selling", "shows_after_days", "How long until a change in this work shows in the number?"),
+    ("Selling", "costs", "What does this work cost the team that does it?"),
+    ("Sell-through", "decided_by", "Who can change how this number is counted, or its target?"),
 ])
 def test_removing_an_answer_opens_exactly_one_question(tmp_path, name, key, question):
     props = small.without(name, key)

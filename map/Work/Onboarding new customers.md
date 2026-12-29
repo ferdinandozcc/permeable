@@ -7,6 +7,8 @@ measured_by:
 depends_on:
   - "[[Dispatch scheduling]]"
 written_in: "[[Onboarding checklist]]"
+shows_after_days: 14
+costs: One installation visit and a week of follow up for each new customer.
 rag: green
 status: Runs to the checklist.
 as_of: 2026-09-26

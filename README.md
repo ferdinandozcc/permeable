@@ -25,9 +25,10 @@ A map of 72 notes about Ombrel, a fictional company, as of 2026-10-05.
 
 | What the walk found | How many |
 |---|---|
-| Nobody has answered | 17 |
+| Nobody has answered | 22 |
 | Not confirmed by the team | 9 |
 | Disputed by the team | 1 |
+| Answered for by one team, decided by another | 1 |
 | Counted more than one way | 2 |
 | Published value does not follow | 1 |
 | Possible bottlenecks | 3 |
@@ -72,7 +73,8 @@ The shortest walk in the example looks like this.
 Repairs within 24 hours
   published as 63.0 % in Operations dashboard, target 75.0 %
   29 % of the way from 58.0 %
-  answered for by Field Service
+  answered for by Field Service, decided by Field Service
+  The work behind it shows after between 1 day and 7 days.
 
   How it is counted
     Repairs within 24 hours calculation  gives 63.0 %      Field Service
@@ -99,9 +101,9 @@ Repairs within 24 hours
     Parts and Logistics                  red, proposed     no contact
     ?  Who owns this data?  (Van stock sheet)
 
-  7 questions on this walk have no answer. The nearest one is about Van stock replenishment.
+  8 questions on this walk have no answer. The nearest one is about Van stock replenishment.
   Ask the Chief Operating Officer. Where is this work written down?
-  1 of them is drawn above with a question mark. The other 6 are about a note already drawn, and `next` lists them all.
+  1 of them is drawn above with a question mark. The other 7 are about a note already drawn, and `next` lists them all.
 ```
 <!-- walk:end -->
 
@@ -113,12 +115,18 @@ Repairs within 24 hours
 | 2 | How is it calculated? | `counted_by`, and the `expression` of the calculation |
 | 3 | Where do the figures in that calculation come from? | `inputs` |
 | 4 | Where does the data live? | `kept_in`, then `access` and `updated` on the data note |
-| 5 | What work makes the figure bigger or smaller? | `moved_by` |
+| 5 | What work makes the figure bigger or smaller? | `moved_by`, then `shows_after_days` and `costs` on the work note |
 | 6 | How is that work measured? | `measured_by` |
-| 7 | Who does it? | `done_by` and `owned_by`, then `contact` and `channel` on the team note |
+| 7 | Who does it? | `done_by` and `owned_by`, `decided_by` on the number, then `contact` and `channel` on the team note |
 | 8 | What is the situation there today? | `rag` and `status`, then `skills`, `ai_tools` and `stack` on the team note |
 
 A missing answer is never filled in. It stays an open question until a person answers it.
+
+Three of the answers were added after the first review, because a walk without them could not say what to do next.
+
+- `shows_after_days` on a piece of work is how many days pass before a change in it shows in the number. From these the walk says how soon a number can move at all, as the quickest and the slowest piece of work behind it. It estimates nothing. Work that has not said is counted as not having said.
+- `costs` on a piece of work is what it costs the team that does it, in a sentence. The code repeats it and compares nothing.
+- `decided_by` on a number is the team that can change how it is counted or its target. When that is another team than the one that answers for the number, the walk says so.
 
 ## Use it on your own company
 

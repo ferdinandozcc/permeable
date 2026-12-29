@@ -38,6 +38,8 @@ def _answer(m: Model, name: str, key: str) -> list[dict]:
         return [{"id": target, "text": target} for target in m.links(name, key)]
     if isinstance(value, list):
         return [{"text": ", ".join(str(v) for v in value) if value else "None"}]
+    if key == "shows_after_days" and value is not None:
+        return [{"text": calc.span(value).capitalize() + "."}]
     return [{"text": str(value)}] if value is not None else []
 
 
@@ -57,6 +59,8 @@ def _facts(m: Model, name: str) -> list[list[str]]:
             if done is not None:
                 rows.append(["Of the way there", f"{done} %"])
         rows.append(["Better when it goes", get("better")])
+        if walk.lag(m, name):
+            rows.append(["How soon it can move", walk.lag(m, name)])
     if kind == "calculation":
         rows.append(["Worked out as", get("expression")])
         if m.pairs(name):

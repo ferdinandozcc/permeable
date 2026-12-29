@@ -96,6 +96,23 @@ def reach(m: Model, start: str) -> list[str]:
     return seen
 
 
+def lag(m: Model, kpi: str) -> str:
+    """How long the work behind a number takes to show in it, from what each piece of work says. Nothing is estimated."""
+    works = [n for n in reach(m, kpi) if m.kind(n) == "work"]
+    days = sorted(m.get(n, "shows_after_days") for n in works if m.get(n, "shows_after_days") is not None)
+    unsaid = len(works) - len(days)
+    if not works:
+        return ""
+    if not days:
+        return "Nobody has said how long the work behind it takes to show."
+    quick, slow = calc.span(days[0]), calc.span(days[-1])
+    said = (f"The work behind it shows after {quick}." if quick == slow
+            else f"The work behind it shows after between {quick} and {slow}.")
+    if unsaid:
+        said += f" {unsaid} piece{'' if unsaid == 1 else 's'} of work {'has' if unsaid == 1 else 'have'} not said."
+    return said
+
+
 def rests(m: Model) -> dict[str, list[str]]:
     """For each note, the numbers that rest on it. Worked out once for a map, every rule and brief asks for it."""
     if "rests" in m.__dict__:
@@ -328,7 +345,10 @@ def text(m: Model, kpi: str) -> str:
     out.append(f"{said}, target {calc.show(target, m.unit(kpi))}")
     if None not in (baseline, now) and calc.way(baseline, target, now) is not None:
         out.append(f"  {calc.way(baseline, target, now)} % of the way from {calc.show(baseline, m.unit(kpi))}")
-    out.append(f"  answered for by {m.one(kpi, 'owned_by') or 'nobody named'}")
+    out.append(f"  answered for by {m.one(kpi, 'owned_by') or 'nobody named'}"
+               + (f", decided by {m.one(kpi, 'decided_by')}" if m.one(kpi, "decided_by") else ""))
+    if lag(m, kpi):
+        out.append(f"  {lag(m, kpi)}")
     wide = max([len(n) for n in walk.place if n not in walk.stubs and walk.place[n] > 0] + [20]) + 2
     real = {n for n in walk.place if n in m.notes and (walk.place[n] > 0 or n == kpi)}
     for index in range(1, len(schema.BANDS)):

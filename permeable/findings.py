@@ -14,6 +14,8 @@ KINDS = {
     "unconfirmed": ("Not confirmed by the team", ("Someone wrote it down. Nobody on the team has said it is right, "
                                                   "or it was changed after they did.")),
     "disputed": ("Disputed by the team", "The team has read what is written about it and says it is wrong."),
+    "not_theirs": ("Answered for by one team, decided by another", ("The team that answers for the number cannot change "
+                                                                    "how it is counted or its target.")),
     "two_ways": ("Counted more than one way", "The map holds two or more calculations for the same number."),
     "no_match": ("Published value does not follow", "No calculation in the map gives the value that was published."),
     "bottleneck": ("Possible bottlenecks", ("Two or more numbers rest on it, and it is red, unowned or in an unknown state. "
@@ -65,6 +67,15 @@ def disputed(m: Model) -> list[Finding]:
     return [Finding("disputed", name, f"The {m.get(name, 'disputed_by')} disputed {name} on {m.get(name, 'disputed_on')}. "
                                       f"They say this. {str(m.get(name, 'dispute')).strip()}")
             for name in _team_notes(m) if m.standing(name) == "disputed"]
+
+
+def not_theirs(m: Model) -> list[Finding]:
+    found = []
+    for kpi in m.kpis:
+        owner, decider = m.one(kpi, "owned_by"), m.one(kpi, "decided_by")
+        if owner and decider and owner != decider:
+            found.append(Finding("not_theirs", kpi, f"{owner} answers for {kpi}. {decider} decides how it is counted and its target."))
+    return found
 
 
 def _red(m: Model, name: str) -> str | None:
@@ -165,7 +176,7 @@ def stale(m: Model) -> list[Finding]:
     return found
 
 
-RULES = (open_questions, unconfirmed, disputed, two_ways, no_match, bottlenecks, by_hand, stale)
+RULES = (open_questions, unconfirmed, disputed, not_theirs, two_ways, no_match, bottlenecks, by_hand, stale)
 
 
 def every(m: Model) -> list[Finding]:

@@ -1,6 +1,7 @@
 ---
 type: kpi
 owned_by: "[[Customer Success]]"
+decided_by: "[[Customer Success]]"
 unit: "%"
 better: down
 baseline: 2.6

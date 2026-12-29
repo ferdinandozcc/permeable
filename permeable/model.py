@@ -222,6 +222,9 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
     as_of, on = model.about.get("as_of"), props.get("confirmed_on")
     if all(isinstance(d, str) and DATE.match(d) for d in (as_of, on)) and on > as_of:
         said.append((signed, f"confirmed_on is {on}, after the day the map describes ({as_of})"))
+    wait = props.get("shows_after_days")
+    if isinstance(wait, (int, float)) and not isinstance(wait, bool) and wait < 0:
+        said.append((("shows_after_days",), "shows_after_days cannot be less than 0"))
     argued = tuple(key for key in ("disputed_by", "disputed_on", "dispute") if key in props)
     if 0 < len(argued) < 3:
         said.append((argued, "disputed_by, disputed_on and dispute go together"))
