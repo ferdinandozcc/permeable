@@ -130,8 +130,15 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
     }
     if kind == "work":
         check = findings.start(m, name)
-        panel["start"] = {"clear": check.clear, "blockers": [b[0].upper() + b[1:] + "." for b in check.blockers]}
+        panel["start"] = _start(check)
     return panel
+
+
+def _start(check: findings.Start) -> dict:
+    """One piece of work's start check for the page: whether a talk can begin, and the three lists as sentences."""
+    def said(lines: tuple[str, ...]) -> list[str]:
+        return [line[0].upper() + line[1:] + "." for line in lines]
+    return {"clear": check.clear, "stops": said(check.stops), "agenda": said(check.agenda), "before": said(check.before)}
 
 
 def _guide(m: Model, found: list[findings.Finding], asked: list[walk.Open]) -> list[dict]:
@@ -204,8 +211,7 @@ def data(m: Model) -> dict:
                    "items": [{"node": f.node, "text": f.text} for f in found if f.kind == kind]}
                   for kind, (title, what) in findings.KINDS.items()],
         "steps": steps,
-        "starts": [{"work": s.work, "clear": s.clear, "kpis": len(s.kpis),
-                    "blockers": [b[0].upper() + b[1:] + "." for b in s.blockers]} for s in findings.starts(m)],
+        "starts": [{"work": s.work, "kpis": len(s.kpis), **_start(s)} for s in findings.starts(m)],
         "unchecked": [line[0].upper() + line[1:] + "." for line in findings.NOT_CHECKED],
         "aside": [{"node": name, "key": key, "ok": m.confirmed(name)} for name, key in m.set_aside()],
         "guide": _guide(m, found, asked),

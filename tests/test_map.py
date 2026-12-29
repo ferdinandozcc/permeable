@@ -35,8 +35,16 @@ def test_what_the_walk_finds_in_the_example():
                                                                                     ("Dispatch scheduling", "amber")]
     sheet = next(f.text for f in findings.bottlenecks(M) if f.node == "Van stock sheet")
     assert sheet == "4 of 4 numbers rest on Van stock sheet, and nobody owns it."        # its red is nobody's word, so it is not a reason
-    assert [s.work for s in findings.starts(M) if s.clear] == ["SMB renewals", "Consumables add-on prompt",
-                                                              "Onboarding new customers"]
+    checks = findings.starts(M)
+    assert [s.work for s in checks if not s.clear] == ["Van stock replenishment"]        # the work every number rests on
+    assert [s.stops for s in checks if not s.clear] == [("Parts and Logistics has no contact in the map",)]
+    assert [s.work for s in checks if s.clear and not s.agenda and not s.before] == ["SMB renewals", "Consumables add-on prompt",
+                                                                                    "Onboarding new customers"]
+    repairs = next(s for s in checks if s.work == "On-site repairs")
+    assert repairs.before == ("Field Service has no approved AI tool",
+                              "it depends on Van stock replenishment, which is red (disputed by the team)")
+    van = next(s for s in checks if s.work == "Van stock replenishment")
+    assert "it depends on Van stock sheet, which the map says is red and no team has confirmed" in van.agenda
     assert [f.node for f in findings.no_match(M)] == ["First-time fix rate"]
     nrr, ftf = findings.two_ways(M)
     assert "They part in 2 places." in nrr.text and nrr.text.endswith("is the one NRR as Finance counts it gives.")

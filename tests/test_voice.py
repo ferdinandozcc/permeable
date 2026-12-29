@@ -49,7 +49,7 @@ def test_a_dispute_is_found_in_the_teams_own_words_and_a_whole_map_has_none(tmp_
     assert "Confirmed by" not in said.split("## What the map")[0]
     assert data(m)["nodes"]["Selling"]["panel"]["confirmed"].startswith("Disputed by the Team A lead")
     start = next(s for s in findings.starts(m) if s.work == "Selling")
-    assert not start.clear and "the team disputes this description" in start.blockers
+    assert start.clear and start.agenda == ("the team disputes this description",)      # a dispute is where the talk begins
 
 
 def test_a_note_changed_after_its_confirmation_reads_as_not_confirmed(tmp_path):

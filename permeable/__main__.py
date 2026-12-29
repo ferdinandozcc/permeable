@@ -103,9 +103,12 @@ def found(args: argparse.Namespace) -> int:
 def start(args: argparse.Namespace) -> int:
     m = _load(args.map)
     for item in findings.starts(m):
-        print(f"{'map ready    ' if item.clear else 'map not ready'}  {item.work}  ({len(item.kpis)} of {len(m.kpis)} numbers rest on it)")
-        for blocker in item.blockers:
-            print(f"                 {blocker}")
+        print(f"{'a team to talk to ' if item.clear else 'nobody to talk to '}  {item.work}  ({len(item.kpis)} of {len(m.kpis)} numbers rest on it)")
+        for title, lines in (("", item.stops), ("for the agenda", item.agenda), ("before anyone builds", item.before)):
+            if title and lines:
+                print(f"      {title}")
+            for line in lines:
+                print(f"          {line}")
     print("\nThis checks the map. It permits nothing. No map shows")
     for line in findings.NOT_CHECKED:
         print(f"    {line}")
@@ -137,9 +140,13 @@ def summary(m: model.Model) -> str:
         loose = len([name for name, _ in aside if not m.confirmed(name)])
         lines += ["", (f"{len(aside)} more question{'s were' if len(aside) != 1 else ' was'} closed as not applying, "
                        f"{loose} of them on a note no team has confirmed.")]
-    clear, work = len([s for s in findings.starts(m) if s.clear]), len(m.of("work"))
-    said = (f"For {clear} of the {work} pieces of work the map holds what a first conversation with the team needs. "
-            f"For the other {work - clear} it does not, each with its reasons. This checks the map and permits nothing.")
+    checks, work = findings.starts(m), len(m.of("work"))
+    clear, bare = [s for s in checks if s.clear], [s for s in checks if s.clear and not s.agenda and not s.before]
+    said = (f"For {len(clear)} of the {work} pieces of work the map names a team and a way to reach it, and a first conversation "
+            f"needs no more than that. For {len(bare)} of those {len(clear)} it shows nothing to settle and nothing in the way of building.")
+    if work - len(clear):
+        said += f" For the other {work - len(clear)}, nobody can be reached yet."
+    said += " This checks the map and permits nothing."
     return "\n".join([*lines, "", said])
 
 

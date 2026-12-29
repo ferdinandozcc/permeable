@@ -79,13 +79,21 @@ def disputed(m: Model) -> list[Finding]:
     return [Finding("disputed", name, f"{name}. {m.said(name)}") for name in sorted(m.notes) if m.standing(name) == "disputed"]
 
 
-def _red(m: Model, name: str) -> str | None:
-    """How to say that a note is red: as a fact when its team confirmed it, as what the map says when not."""
-    if m.get(name, "rag") != "red":
-        return None
-    if m.confirmed(name):
-        return "is red"
-    return "is red (disputed by the team)" if m.standing(name) == "disputed" else "is red (not confirmed by the team)"
+def _settled(m: Model, name: str) -> str | None:
+    """The state of a note, where the team's word is behind it: a state the team confirmed, or a red the team disputes.
+
+    Any other state was written by someone and confirmed by nobody. It is evidence in neither direction, so it makes no
+    bottleneck when it is red and clears nothing when it is green. `proposed_states` lists it.
+    """
+    rag = m.get(name, "rag")
+    if rag and (m.confirmed(name) or (rag == "red" and m.standing(name) == "disputed")):
+        return rag
+    return None
+
+
+def _red(m: Model, name: str) -> str:
+    """How to say a red the team's word is behind: as a fact when the team confirmed it, as disputed when it argues."""
+    return "is red" if m.confirmed(name) else "is red (disputed by the team)"
 
 
 def two_ways(m: Model) -> list[Finding]:
@@ -252,14 +260,22 @@ def moved(m: Model, figure: str) -> str | None:
 
 @dataclass(frozen=True)
 class Start:
+    """What the map shows about starting with one piece of work. Three lists, and only the first one stops anything.
+
+    `stops` is why no first conversation can begin: no team is named, or no named team can be reached. `agenda` is what
+    that conversation should settle, an answer nobody gave or a description the team has not confirmed. `before` is what
+    the map already shows would stand in the way of building, however the conversation goes.
+    """
     work: str
-    blockers: tuple[str, ...]
+    stops: tuple[str, ...]
+    agenda: tuple[str, ...]
+    before: tuple[str, ...]
     kpis: tuple[str, ...]
 
     @property
     def clear(self) -> bool:
-        """The map holds what a first conversation with the team needs. Nothing more than that."""
-        return not self.blockers
+        """The map names a team and how to reach it. A first conversation needs nothing more, and this says nothing more."""
+        return not self.stops
 
 
 # What no map can show. Every brief and every list of starts says so, in these words.
@@ -271,46 +287,52 @@ NOT_CHECKED = ("whether the data may be used for this, and how sensitive it is",
 
 
 def start(m: Model, name: str) -> Start:
-    """Whether the map holds what a first conversation with the team needs. It checks the map. It permits nothing."""
-    said = []
+    """Whether a first conversation about this work can begin, what it should settle, and what stands before building.
+
+    It checks the map. It permits nothing.
+    """
+    stops, agenda, before = [], [], []
     teams = m.links(name, "done_by")
+    reached = [team for team in teams if m.get(team, "contact")]
     if not teams:
-        said.append("nobody is named as doing this work")
+        stops.append("nobody is named as doing this work")
     for team in teams:
-        if not m.get(team, "contact"):
-            said.append(f"{team} has no contact in the map")
+        if not m.get(team, "contact"):          # with another team to talk to this is a question for that talk, not a stop
+            (agenda if reached else stops).append(f"{team} has no contact in the map")
+    if m.standing(name) == "disputed":
+        agenda.append("the team disputes this description")
+    elif not m.confirmed(name):
+        agenda.append("the team has not confirmed this description")
+    for team in teams:
         tools = m.get(team, "ai_tools")
         if tools is None:
-            said.append(f"nobody has said which AI tools {team} may use")
-        elif not tools:
-            said.append(f"{team} has no approved AI tool")
+            agenda.append(f"nobody has said which AI tools {team} may use")
+        elif not tools:                          # an answer, and a fact about building, so it is no question for the talk
+            before.append(f"{team} has no approved AI tool")
     measures = m.links(name, "measured_by")
     if not measures:
-        said.append("the work has no measure, so a change could not be seen")
+        agenda.append("nobody has said how the work is measured, so a change could not be seen")
     for measure in measures:
         source = m.one(measure, "kept_in") if m.kind(measure) == "figure" else None
         if m.kind(measure) == "figure" and not source:
-            said.append(f"nobody has said where {measure} is kept")
+            agenda.append(f"nobody has said where {measure} is kept")
         elif source and m.get(source, "updated") == "by hand":
-            said.append(f"its measure is kept by hand in {source}")
+            before.append(f"its measure is kept by hand in {source}")
         elif source and m.get(source, "reach") in ("export", "file"):
-            said.append(f"a program can read its measure only as {'an export' if m.get(source, 'reach') == 'export' else 'a file'} "
-                        f"from {source}")
+            before.append(f"a program can read its measure only as {'an export' if m.get(source, 'reach') == 'export' else 'a file'} "
+                          f"from {source}")
         elif source and not m.get(source, "reach"):
-            said.append(f"nobody has said how a program could read {source}")
+            agenda.append(f"nobody has said how a program could read {source}")
     if not m.one(name, "written_in"):
-        said.append("the work is not written down")
-    if m.standing(name) == "disputed":
-        said.append("the team disputes this description")
-    elif not m.confirmed(name):
-        said.append("the team has not confirmed this description")
+        agenda.append("nobody has said where the work is written down")
     for needed in m.links(name, "depends_on"):
-        red = _red(m, needed)
-        if red:
-            said.append(f"it depends on {needed}, which {red}")
-    return Start(name, tuple(said), tuple(walk.rests(m)[name]))
+        if _settled(m, needed) == "red":
+            before.append(f"it depends on {needed}, which {_red(m, needed)}")
+        elif m.get(needed, "rag") == "red":      # a red nobody confirmed is a question, never a fact
+            agenda.append(f"it depends on {needed}, which the map says is red and no team has confirmed")
+    return Start(name, tuple(stops), tuple(agenda), tuple(before), tuple(walk.rests(m)[name]))
 
 
 def starts(m: Model) -> list[Start]:
     found = [start(m, name) for name in m.of("work")]
-    return sorted(found, key=lambda s: (not s.clear, -len(s.kpis), len(s.blockers), s.work))
+    return sorted(found, key=lambda s: (not s.clear, -len(s.kpis), len(s.agenda) + len(s.before), s.work))

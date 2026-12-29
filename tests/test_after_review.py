@@ -76,10 +76,11 @@ def test_an_old_value_of_a_figure_is_out_of_date_and_a_recent_one_is_not(tmp_pat
     assert findings.stale(small.load(tmp_path / "b")) == []
 
 
-def test_a_measure_no_program_is_known_to_read_keeps_the_map_from_ready(tmp_path):
-    m = small.load(tmp_path / "a", Ledger=small.without("Ledger", "reach"))
-    assert findings.start(m, "Selling").blockers == ("nobody has said how a program could read Ledger",)
-    assert findings.start(small.load(tmp_path / "b"), "Selling").clear
+def test_a_measure_no_program_is_known_to_read_is_a_question_for_the_agenda(tmp_path):
+    check = findings.start(small.load(tmp_path / "a", Ledger=small.without("Ledger", "reach")), "Selling")
+    assert check.agenda == ("nobody has said how a program could read Ledger",) and check.before == () and check.clear
+    whole = findings.start(small.load(tmp_path / "b"), "Selling")
+    assert whole.clear and whole.agenda == () and whole.before == ()
 
 
 def test_the_table_counts_the_examples_it_gives(tmp_path):

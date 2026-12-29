@@ -46,7 +46,7 @@ Three of them, in the words the code gives them.
 
 5 more questions were closed as not applying, 0 of them on a note no team has confirmed.
 
-For 3 of the 12 pieces of work the map holds what a first conversation with the team needs. For the other 9 it does not, each with its reasons. This checks the map and permits nothing.
+For 11 of the 12 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 3 of those 11 it shows nothing to settle and nothing in the way of building. For the other 1, nobody can be reached yet. This checks the map and permits nothing.
 <!-- found:end -->
 
 ## Start here
@@ -219,7 +219,7 @@ An objection is never taken out of a note for a mistake in how it was written. A
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.
 
-`python -m permeable brief "On-site repairs"` writes that down for one note. It gives contacts and links and never a key or a password, and it lists what the map does not know. `python -m permeable start` goes through every piece of work and says whether the map holds what a first conversation with that team needs, with the reasons when it does not.
+`python -m permeable brief "On-site repairs"` writes that down for one note. It gives contacts and links and never a key or a password, and it lists what the map does not know. `python -m permeable start` goes through every piece of work and says whether a first conversation with that team can begin. It needs a team that is named and a way to reach it, and nothing more. Under each piece of work it lists what that conversation should settle, such as an answer nobody gave or a description the team has not confirmed, and apart from that what the map already shows in the way of building, such as a measure kept by hand.
 
 That is all `start` says. A leader with a brief is not that engineer. The brief gives no access, no security review and no say over a team. No map shows whether the data may be used, whether the team has the time, or whether employees or their representatives have to be asked first, and every brief says so. Anything built reads and never writes until the team itself puts it to work.
 
@@ -261,7 +261,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - Trees of numbers and their drivers are an old idea, and there are products for them. What is different here is small and plain. It goes on to the work and the team, it counts what is missing, and it keeps what a team has confirmed apart from what someone wrote about it. It does not connect to a warehouse and it draws no chart.
 - The example is one invented company. Nothing here has been tried on a real one.
 - The map was not opened in Obsidian from the workspace that built it. The canvases follow the JSON Canvas format, and a test checks their structure.
-- The checks behind `start` and the rule for a possible bottleneck are one person's choice. Three outside reviewers read the bottleneck rule and it was changed after that. No team has tried it. A bottleneck is counted from links, not from how much passes through.
+- The checks behind `start` and the rule for a possible bottleneck are one person's choice. Three outside reviewers read both and both were changed after that. No team has tried either. A bottleneck is counted from links, not from how much passes through.
 - A number is one value on one date. There is no segment, no period and no history of a definition that changed.
 - A calculation is plain arithmetic. A median, a percentile or a cohort cannot be worked out again here.
 - A number, a figure and a data source have one owner each. Shared ownership and suppliers have no place yet.
