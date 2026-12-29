@@ -65,6 +65,19 @@ def show(value: float | None, unit: str = "") -> str:
     return f"{text} {unit}".strip()
 
 
+def span(days: float) -> str:
+    """A number of days as a person would say it. Rounded to whole days first, then days up to two weeks, weeks up to
+    two months, and months of thirty days after that. A rough way of saying it, never a measure."""
+    if not 0 <= days < float("inf"):
+        raise ValueError("a time to show is a number of days from 0 up")
+    days = round(days)
+    if days < 14:
+        return "less than a day" if days < 1 else f"{days} day" + ("" if days == 1 else "s")
+    if days < 60:
+        return f"about {round(days / 7)} weeks"
+    return f"about {round(days / 30)} months"
+
+
 def way(baseline: float, target: float, now: float) -> int | None:
     """How much of the road from the baseline to the target is behind, as a whole percentage."""
     if None in (baseline, target, now) or target == baseline:

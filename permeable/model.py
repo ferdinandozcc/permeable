@@ -12,7 +12,7 @@ from .notes import Link, Note, read
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "map"
-SKIP = ("Templates", "Canvases", ".obsidian")
+SKIP = ("Templates", "Canvases", "Sessions", ".obsidian")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 OPEN_TEXT = ("url", "expression")            # text that is not about people, so an @ in it is not an address
@@ -103,8 +103,9 @@ class Model:
         """Where a note stands, in a sentence or two, for the page, the brief and the findings."""
         get = self.notes[name].props.get
         stands = self.standing(name)
+        kept = f" Typed in a session, and the record is kept in {get('said_in')}." if get("said_in") else ""
         if stands == "confirmed":
-            return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}."
+            return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}.{kept}"
         if stands == "changed":
             when = f"on {get('changed_on')}" if get("changed_on") else "on a day that could not be read"
             return (f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}, then changed {when}. "
@@ -123,7 +124,7 @@ class Model:
                 said.append("A confirmation carries the same day, and the dispute stands.")
             if when and get("changed_on") and get("changed_on") > when:
                 said.append(f"The note was changed on {get('changed_on')}, after the dispute.")
-            return " ".join(said)
+            return " ".join(said) + kept
         if any((name, key) in self.unread for key in ("confirmed_by", "confirmed_on")):
             return "A confirmation was written in this note and could not be read, so the note counts as not confirmed."
         if stands == "asked":
@@ -260,6 +261,9 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
     as_of, on = model.about.get("as_of"), props.get("confirmed_on")
     if all(_check_value("date", d) is None for d in (as_of, on)) and on > as_of:
         said.append((signed, f"confirmed_on is {on}, after the day the map describes ({as_of})"))
+    wait = props.get("shows_after_days")
+    if isinstance(wait, (int, float)) and not isinstance(wait, bool) and (wait < 0 or wait != int(wait)):
+        said.append((("shows_after_days",), "shows_after_days must be a whole number of days, 0 or more"))
     # A team's objection is never taken out of a note for a mistake in how it was written. What is wrong is said, the
     # readable lines stay, and the note stands as disputed. The same for a change. Only `asked_on` is left out, because
     # it changes one sentence and nothing else.

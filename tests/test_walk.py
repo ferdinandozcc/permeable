@@ -42,6 +42,8 @@ def test_a_whole_map_leaves_no_question_open(tmp_path):
     ("Team A", "ai_tools", "Which AI tools may this team use?"),
     ("Team A", "skills", "What skills does this team have?"),
     ("Team A", "stack", "What does this team work with?"),
+    ("Selling", "shows_after_days", "How long until a change in this work shows in the figures it moves?"),
+    ("Sell-through", "decided_by", "Who can change how this number is counted, or its target?"),
 ])
 def test_removing_an_answer_opens_exactly_one_question(tmp_path, name, key, question):
     props = small.without(name, key)
@@ -74,7 +76,7 @@ def test_who_can_answer(tmp_path):
     m = small.load(tmp_path / "b", Sold=small.without("Sold", "owned_by"))
     assert walk.whom(m, "Sold").text == "Ask the Team A lead in #team-a"       # the team of the calculation above it
     m = small.load(tmp_path / "c", Team_A=small.without("Team A", "contact", "channel", "confirmed_by", "confirmed_on"))
-    assert walk.whom(m, "Selling").text == "Ask the Chief of Tests"            # no contact, so the role it reports to
+    assert walk.whom(m, "Selling").text == "Ask the Chief of Tests, the role Team A reports to, since the team has no contact yet"
     m = small.load(tmp_path / "d", Team_A=small.without("Team A", "contact", "channel", "reports_to", "confirmed_by", "confirmed_on"))
     assert walk.whom(m, "Selling").text == "Nobody to ask yet"
 

@@ -69,6 +69,14 @@ def brief(m: Model, name: str) -> str:
         if m.proposed(name):
             out.append("The team disputes this note, and the state with it." if m.standing(name) == "disputed" else
                        "That state is a proposal. It was written before the team confirmed the note.")
+    if kind == "kpi" and walk.lag(m, name):
+        out.append(walk.lag(m, name))
+    if kind == "work":
+        if m.get(name, "shows_after_days") is not None:
+            out.append(f"The team says a change here takes {calc.span(m.get(name, 'shows_after_days'))} to show in the "
+                       "figures it moves.")
+        if m.get(name, "costs"):
+            out.append(f"What it costs, in the team's words, compared with nothing. {m.get(name, 'costs')}")
     if kind not in ("link", "objective"):
         out.append(m.said(name))
     lost = [why for (note_name, _), why in sorted(m.unread.items()) if note_name == name]

@@ -6,6 +6,7 @@ measured_by:
   - "[[Parts available on first visit]]"
 depends_on:
   - "[[Van stock sheet]]"
+shows_after_days: 7
 rag: red
 status: Stock-outs are found by the technician at the customer's office.
 as_of: 2026-09-12

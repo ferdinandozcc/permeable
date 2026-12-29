@@ -36,7 +36,8 @@ LINK_KINDS = ("dashboard", "document", "sheet", "code")
 # key -> (kinds of note it may point at, may it point at several)
 LINKS: dict[str, dict[str, tuple[tuple[str, ...], bool]]] = {
     "objective": {"owned_by": (("team",), False), "key_results": (("kpi",), True)},
-    "kpi": {"owned_by": (("team",), False), "published_in": (("link",), False), "counted_by": (("calculation",), True)},
+    "kpi": {"owned_by": (("team",), False), "published_in": (("link",), False), "counted_by": (("calculation",), True),
+            "decided_by": (("team",), False)},
     "calculation": {"inputs": (("figure", "kpi"), True), "used_by": (("team",), False), "done_in": (("link",), False)},
     "figure": {"kept_in": (("data",), False), "owned_by": (("team",), False), "moved_by": (("work",), True)},
     "work": {"done_by": (("team",), True), "measured_by": (("figure", "kpi"), True),
@@ -53,7 +54,7 @@ FIELDS: dict[str, dict[str, object]] = {
             "better": ("up", "down")},
     "calculation": {"expression": "text", "names": "list"},
     "figure": {"value": "number", "unit": "text", "as_of": "date"},
-    "work": {"rag": RAG, "status": "text", "as_of": "date"},
+    "work": {"rag": RAG, "status": "text", "as_of": "date", "shows_after_days": "number", "costs": "text"},
     "data": {"system": "text", "location": "text", "access": "text", "reach": REACH, "updated": UPDATED, "rag": RAG,
              "status": "text"},
     "team": {"contact": "text", "channel": "text", "reports_to": "text", "skills": "list", "ai_tools": "list",
@@ -64,7 +65,7 @@ FIELDS: dict[str, dict[str, object]] = {
 # and `changed_on` the day its answers last changed, so a change made on or after the day of a confirmation shows.
 COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list",
           "disputed_by": "text", "disputed_on": "date", "dispute": "text", "dispute_about": "list",
-          "asked_on": "date", "changed_on": "date"}
+          "asked_on": "date", "changed_on": "date", "said_in": "text"}
 DISPUTE = ("disputed_by", "disputed_on", "dispute")     # the three lines of a dispute. `dispute_about` may name properties
 DISPUTE_SHOWN = 400                                     # how much of a dispute is repeated on the page and in a brief
 STATED = ("work", "team", "data")          # the kinds of note that carry a state
@@ -98,7 +99,8 @@ ASKS: dict[str, tuple[Ask, ...]] = {
                   Ask(("owned_by",), 7, "Who answers for this objective?")),
     "kpi": (Ask(("published_in",), 1, "Where is this value published?"),
             Ask(("counted_by",), 2, "How is it counted?", band=1),
-            Ask(("owned_by",), 7, "Who answers for this number?")),
+            Ask(("owned_by",), 7, "Who answers for this number?"),
+            Ask(("decided_by",), 7, "Who can change how this number is counted, or its target?")),
     "calculation": (Ask(("inputs",), 3, "Which figures go into this calculation?", band=2),
                     Ask(("done_in",), 2, "Where is this calculation actually done?"),
                     Ask(("used_by",), 7, "Which team counts it this way?")),
@@ -108,6 +110,7 @@ ASKS: dict[str, tuple[Ask, ...]] = {
     "work": (Ask(("done_by",), 7, "Who does this work?", band=6),
              Ask(("measured_by",), 6, "How is this work measured?", band=4),
              Ask(("written_in",), 5, "Where is this work written down?"),
+             Ask(("shows_after_days",), 5, "How long until a change in this work shows in the figures it moves?"),
              Ask(("rag", "status"), 8, "What is the situation there today?")),
     "data": (Ask(("owned_by",), 7, "Who owns this data?", band=6),
              Ask(("access",), 4, "How does someone get access to it?"),
@@ -123,7 +126,7 @@ ASKS: dict[str, tuple[Ask, ...]] = {
 READS = {"key_results": "is shown by", "owned_by": "is owned by", "published_in": "is published in",
          "counted_by": "is counted by", "inputs": "reads", "used_by": "is used by", "done_in": "is done in",
          "kept_in": "is kept in", "moved_by": "is moved by", "done_by": "is done by", "measured_by": "is measured by",
-         "depends_on": "depends on", "written_in": "is written in"}
+         "depends_on": "depends on", "written_in": "is written in", "decided_by": "is decided by"}
 
 
 def keys(kind: str) -> set[str]:

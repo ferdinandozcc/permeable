@@ -142,7 +142,7 @@ def bottlenecks(m: Model) -> list[Finding]:
         if red:
             why.append(f"it {red}")
         if not m.one(name, "owned_by" if m.kind(name) == "data" else "done_by"):
-            why.append("nobody owns it")
+            why.append("nobody owns it" if m.kind(name) == "data" else "nobody is named as doing it")
         if m.kind(name) == "work" and not m.get(name, "rag"):
             why.append("nobody has said what state it is in")
         if why:
@@ -196,7 +196,7 @@ def depends(m: Model) -> list[tuple[str, str | None, list[str]]]:
     found = []
     for kpi in m.kpis:
         owner = m.one(kpi, "owned_by")
-        teams = sorted({n for n in walk.reach(m, kpi) if m.kind(n) == "team"} - {owner})
+        teams = sorted({n for n in walk.behind(m, kpi) if m.kind(n) == "team"} - {owner})
         found.append((kpi, owner, teams))
     return found
 
