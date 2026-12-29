@@ -285,7 +285,7 @@
    "width": 320,
    "height": 150,
    "type": "text",
-   "text": "**?** Who owns this data?\n\nAsk the Chief Operating Officer.",
+   "text": "**?** Who owns this data?\n\nAsk the Chief Operating Officer, the role Parts and Logistics reports to, since the team has no contact yet.",
    "color": "3"
   },
   {

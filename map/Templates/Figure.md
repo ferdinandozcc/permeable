@@ -7,6 +7,7 @@ kept_in:
 owned_by:
 moved_by:
 does_not_apply:
+asked_on:
 confirmed_by:
 confirmed_on:
 ---

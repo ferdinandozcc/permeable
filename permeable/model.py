@@ -12,7 +12,7 @@ from .notes import Link, Note, read
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "map"
-SKIP = ("Templates", "Canvases", ".obsidian")
+SKIP = ("Templates", "Canvases", "Sessions", ".obsidian")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 OPEN_TEXT = ("url", "expression")            # text that is not about people, so an @ in it is not an address
@@ -75,8 +75,70 @@ class Model:
                 found[target].append((key, name))
         return found
 
+    def argued(self, name: str) -> bool:
+        """Whether any line of a dispute was written in the note, readable or not."""
+        return any(key in self.notes[name].props or (name, key) in self.unread for key in schema.DISPUTE)
+
+    def standing(self, name: str) -> str:
+        """Where a note stands with its team: confirmed, changed since, disputed, asked, or unconfirmed.
+
+        A dispute stands until a later confirmation, and a change made on or after the day of a confirmation undoes it.
+        On the same day the doubt wins, because calling a note confirmed when it is not is the worse mistake. The same
+        holds for what could not be read: a dispute or a change whose day is unreadable still stands.
+        """
+        by, on = self.get(name, "confirmed_by"), self.get(name, "confirmed_on")
+        if self.argued(name):
+            disputed = self.get(name, "disputed_on")
+            if not (by and on and disputed and on > disputed):       # only a confirmation known to be later ends a dispute
+                return "disputed"
+        if by and on:
+            changed = self.get(name, "changed_on")
+            return "changed" if (changed and changed >= on) or (name, "changed_on") in self.unread else "confirmed"
+        return "asked" if self.get(name, "asked_on") else "unconfirmed"
+
     def confirmed(self, name: str) -> bool:
-        return bool(self.get(name, "confirmed_by"))
+        return self.standing(name) == "confirmed"
+
+    def said(self, name: str) -> str:
+        """Where a note stands, in a sentence or two, for the page, the brief and the findings."""
+        get = self.notes[name].props.get
+        stands = self.standing(name)
+        kept = f" Typed in a session, and the record is kept in {get('said_in')}." if get("said_in") else ""
+        if stands == "confirmed":
+            return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}.{kept}"
+        if stands == "changed":
+            when = f"on {get('changed_on')}" if get("changed_on") else "on a day that could not be read"
+            return (f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}, then changed {when}. "
+                    "The team has not confirmed the change.")
+        if stands == "disputed":
+            who, when, words = get("disputed_by"), get("disputed_on"), " ".join(str(get("dispute") or "").split())
+            said = [f"Disputed{f' by the {who}' if who else ''}{f' on {when}' if when else ''}."]
+            if not (who and when and words):
+                said.append("Part of the dispute could not be read or was not written, so it stands until the team says otherwise.")
+            about = [str(key) for key in get("dispute_about") or []]
+            if about:
+                said.append(f"It is about {about[0] if len(about) == 1 else ', '.join(about[:-1]) + ' and ' + about[-1]}.")
+            if words:
+                said.append("They say this. " + (words if len(words) <= schema.DISPUTE_SHOWN else words[:schema.DISPUTE_SHOWN].rstrip() + " [cut here]"))
+            if when and get("confirmed_on") == when:
+                said.append("A confirmation carries the same day, and the dispute stands.")
+            if when and get("changed_on") and get("changed_on") > when:
+                said.append(f"The note was changed on {get('changed_on')}, after the dispute.")
+            return " ".join(said) + kept
+        if any((name, key) in self.unread for key in ("confirmed_by", "confirmed_on")):
+            return "A confirmation was written in this note and could not be read, so the note counts as not confirmed."
+        if stands == "asked":
+            return f"Put to the team on {get('asked_on')}. Nobody has confirmed it yet."
+        return "Nobody on the team has confirmed this note."
+
+    def proposed(self, name: str) -> bool:
+        """A state on a note its team has not confirmed. Someone outside the team wrote it, so it is a proposal."""
+        return bool(self.get(name, "rag")) and not self.confirmed(name)      # only work, data and teams can carry one
+
+    def state(self, name: str) -> str | None:
+        """The state as a word for a line of text: `red`, or `red, proposed` when the team has not confirmed it."""
+        rag = self.get(name, "rag")
+        return f"{rag}, proposed" if rag and self.proposed(name) else rag
 
     def pairs(self, calculation: str) -> list[tuple[str, str]]:
         """Which figure each name in a calculation stands for. They pair by the order they are written in."""
@@ -199,6 +261,25 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
     as_of, on = model.about.get("as_of"), props.get("confirmed_on")
     if all(_check_value("date", d) is None for d in (as_of, on)) and on > as_of:
         said.append((signed, f"confirmed_on is {on}, after the day the map describes ({as_of})"))
+    wait = props.get("shows_after_days")
+    if isinstance(wait, (int, float)) and not isinstance(wait, bool) and (wait < 0 or wait != int(wait)):
+        said.append((("shows_after_days",), "shows_after_days must be a whole number of days, 0 or more"))
+    # A team's objection is never taken out of a note for a mistake in how it was written. What is wrong is said, the
+    # readable lines stay, and the note stands as disputed. The same for a change. Only `asked_on` is left out, because
+    # it changes one sentence and nothing else.
+    argued = tuple(key for key in schema.DISPUTE if key in props)
+    if 0 < len(argued) < 3:
+        said.append(((), "disputed_by, disputed_on and dispute go together, so the dispute stands until the missing line is written"))
+    for key, drop in (("disputed_on", ()), ("asked_on", ("asked_on",)), ("changed_on", ())):
+        when = props.get(key)
+        if all(_check_value("date", d) is None for d in (as_of, when)) and when > as_of:
+            said.append((drop, f"{key} is {when}, after the day the map describes ({as_of})"))
+    if isinstance(props.get("dispute"), str) and len(props["dispute"]) > schema.DISPUTE_SHOWN:
+        said.append(((), f"dispute is longer than {schema.DISPUTE_SHOWN} characters, and only that much of it is shown"))
+    about = props.get("dispute_about")
+    for key in about if isinstance(about, list) else []:
+        if key not in schema.keys(kind):
+            said.append((("dispute_about",), f"dispute_about names {key}, which is not a property of a {kind}"))
     asked = {key for ask in schema.ASKS[kind] for key in ask.keys}
     aside = ("does_not_apply",)              # a list that closes questions is read whole or not at all
     for key in props.get("does_not_apply", []) if isinstance(props.get("does_not_apply"), list) else []:
@@ -272,6 +353,9 @@ def load(root: Path = MAP) -> Model:
                 model.fatal.append(f"{about.path}: {key} {problem}")
         model.problems += [f"{about.path}: {key} is not a property of the map note"
                            for key in about.props if key not in schema.ABOUT and key not in schema.ABOUT_OPTIONAL]
+        if "purpose" in about.props and _check_value("text", about.props["purpose"]):
+            model.problems.append(f"{about.path}: purpose must be text")
+            model.about.pop("purpose")
         model.problems += [f"{about.path}: {error}" for error in [*about.errors, *about.bad.values()]]
         listed = about.props.get("objectives")
         if "objectives" in about.props and not (isinstance(listed, list) and all(isinstance(i, Link) for i in listed)):

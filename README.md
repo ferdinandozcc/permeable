@@ -25,9 +25,10 @@ A map of 72 notes about Ombrel, a fictional company, as of 2026-10-05.
 
 | What the walk found | How many |
 |---|---|
-| Nobody has answered | 17 |
+| Nobody has answered | 19 |
 | Written and could not be read | 0 |
 | Not confirmed by the team | 9 |
+| Disputed by the team | 1 |
 | Counted more than one way | 2 |
 | Published value does not follow | 1 |
 | Possible bottlenecks | 3 |
@@ -38,7 +39,7 @@ Three of them, in the words the code gives them.
 
 - Net revenue retention is counted 2 ways. NRR as Finance counts it gives 98.6 % and NRR as Customer Success counts it gives 100.1 %. They part in 2 places. One reads Starting MRR in the ledger where the other reads Contracted MRR at quarter start. One reads Churned MRR in the ledger where the other reads Closed-lost MRR in the CRM. The published value, 98.6 %, is the one NRR as Finance counts it gives.
 - First-time fix rate is published as 78.0 %. No calculation in the map gives that. First-time fix as Field Service counts it gives 74.6 % and First-time fix as Support counts it gives 85.0 %.
-- 4 of 4 numbers rest on Van stock replenishment, and it is red.
+- 4 of 4 numbers rest on Van stock replenishment, and it is red (disputed by the team).
 
 5 more questions were closed as not applying, 0 of them on a note no team has confirmed.
 
@@ -72,7 +73,8 @@ The shortest walk in the example looks like this.
 Repairs within 24 hours
   published as 63.0 % in Operations dashboard, target 75.0 %
   29 % of the way from 58.0 %
-  answered for by Field Service
+  answered for by Field Service, decided by Field Service
+  Of the work behind it, the quickest piece says it shows after 1 day and the slowest after 7 days. The map does not add these up, and one piece of work can wait on another.
 
   How it is counted
     Repairs within 24 hours calculation  gives 63.0 %      Field Service
@@ -82,8 +84,8 @@ Repairs within 24 hours
     Jobs closed                          3,098 jobs
 
   What moves it
-    Dispatch scheduling                  amber             Field Service
-    Van stock replenishment              red               Parts and Logistics
+    Dispatch scheduling                  amber, proposed   Field Service
+    Van stock replenishment              red, proposed     Parts and Logistics
 
   How that is measured
     Jobs assigned within 2 hours         59.0 %
@@ -96,11 +98,11 @@ Repairs within 24 hours
 
   Who does the work
     Field Service                        amber             Field Service lead, #field-service
-    Parts and Logistics                  red               no contact
+    Parts and Logistics                  red, proposed     no contact
     ?  Who owns this data?  (Van stock sheet)
 
   7 questions on this walk have no answer. The nearest one is about Van stock replenishment.
-  Ask the Chief Operating Officer. Where is this work written down?
+  Ask the Chief Operating Officer, the role Parts and Logistics reports to, since the team has no contact yet. Where is this work written down?
   1 of them is drawn above with a question mark. The other 6 are about a note already drawn, and `next` lists them all.
 ```
 <!-- walk:end -->
@@ -113,22 +115,67 @@ Repairs within 24 hours
 | 2 | How is it calculated? | `counted_by`, and the `expression` of the calculation |
 | 3 | Where do the figures in that calculation come from? | `inputs` |
 | 4 | Where does the data live? | `kept_in`, then `access` and `updated` on the data note |
-| 5 | What work makes the figure bigger or smaller? | `moved_by` |
+| 5 | What work makes the figure bigger or smaller? | `moved_by`, then `shows_after_days` on the work note |
 | 6 | How is that work measured? | `measured_by` |
-| 7 | Who does it? | `done_by` and `owned_by`, then `contact` and `channel` on the team note |
+| 7 | Who does it? | `done_by` and `owned_by`, `decided_by` on the number, then `contact` and `channel` on the team note |
 | 8 | What is the situation there today? | `rag` and `status`, then `skills`, `ai_tools` and `stack` on the team note |
 
 A missing answer is never filled in. It stays an open question until a person answers it.
+
+Two questions were added under the eight after the first review, because a walk without them could not say what to do next. They are follow-ups to questions 5 and 7, so the count of eight stands.
+
+- `shows_after_days` on a piece of work is how many whole days pass before a change in it shows in the figures it moves, as the team would put it. For each number the walk repeats the quickest and the slowest of those answers and says how many pieces of work gave none. It adds nothing up and estimates nothing. One piece of work can wait on another, so the two answers are no window on when the number moves, and the walk says so.
+- `decided_by` on a number is the team that can change how it is counted or its target. The walk prints it next to the team that answers for the number. In many companies those are two teams, and that is a fact here, not a finding.
+
+`costs` on a piece of work is optional and no question of the walk. It is one sentence, in the team's words, on what the work costs the team as a whole. The code repeats it and compares nothing.
+
+What is behind a number is its calculations, their figures, where those are kept, the work that moves them and what that work depends on. A measure of a piece of work is on the walk and is not followed further, so work behind one number is not counted as work behind another.
 
 ## Use it on your own company
 
 Start with three numbers and one team. That is a map. A whole company is not one, because it goes out of date faster than anyone can fill it in.
 
-1. Make a folder, copy `map/Templates/Map.md` into it and fill it in.
-2. Copy the number template once for each number you report. Write its target and where it is published, and stop there.
-3. Run `python -m permeable --map your-folder next`. It says whom to ask and what to ask them.
-4. Write what they tell you as notes, from the other templates. Leave `confirmed_by` empty until someone on that team has read the note.
-5. Run it again. Each round takes the map one step further back from the number.
+Keep the folder outside this repository. A real company's map does not belong in a public one, and `new` refuses to start one here.
+
+1. Start the map. This makes the folders, the templates, the map note and one empty note for each number.
+
+   ```
+   python -m permeable new ../acme --company "Acme" --as-of 2027-01-11 --number "Monthly churn" --number "Gross margin"
+   ```
+
+2. Write down what you already know. With no team named, the session asks every open question, nearest a number first, and confirms nothing.
+
+   ```
+   python -m permeable --map ../acme session
+   ```
+
+   Type the answer, nothing to leave the question open, a dash if it does not apply, `show` to see the note so far, or `stop`. A name the map does not have is added as a new note once you say yes, and its own questions come next. For each note the session asks what it is, then what the walk needs, then the rest. That is how one session walks back from the number to the data and the work.
+
+3. Print a sheet for one team. It lists what to ask them and what to read back to them.
+
+   ```
+   python -m permeable --map ../acme sheet --team "Customer Success"
+   ```
+
+4. Sit down with that team. The session asks what goes to them and what nobody answers for yet, then reads every note of theirs back. For each note you type the role that confirms it, `no` and the team's own words if they say it is wrong, or nothing. What was written today is marked as new in the read back. `stop` there leaves the rest unread, and the record lists those notes as not reached. A team the map does not have is added once you say yes, so a first session can be held with the team from an empty map.
+
+   ```
+   python -m permeable --map ../acme session --team "Customer Success" --on 2027-01-14
+   ```
+
+5. Look at it. `page` writes the page next to the folder and the canvases into it. `walk`, `next`, `found`, `start` and `brief` work on your map as they do on the example.
+
+   ```
+   python -m permeable --map ../acme page
+   ```
+
+The session writes what is typed and nothing else, with every character kept. A note is written whole or left as it was. An answer the map cannot read is taken out again and asked once more, and so is any note made for it. No date comes from the clock. `--on` is the day of the session and has to be a day that exists. A session later than the day the map describes asks before it moves that day forward, and without a yes it writes nothing.
+
+A confirmation is a role typed at one keyboard on one day. The note keeps which session record it was typed in, and the map claims no more than that. The session refuses to run with nobody at a terminal. That is a reminder and no control, since a program can pretend to be a terminal.
+
+The `Sessions` folder holds what a team said in its own words, so treat it as the most sensitive part of the map. `new` writes a `.gitignore` that keeps it out of a repository. Type roles there and never names. Settle who may read it and how long it is kept before the first session.
+
+The folder is an Obsidian vault the whole time, so any note can also be written by hand from the templates in it. Leave `confirmed_by` empty until someone on that team has read the note.
 
 `python -m permeable --map your-folder check` reads every note and says what is wrong with it. A mistake in one note stops nothing. The answer that cannot be read is left out, its question is open again, and every other command still runs. Only the map note itself can stop a walk.
 
@@ -143,7 +190,24 @@ Some answers could come from a system and some only from a person. permeable rea
 | The expression of a calculation and what it reads | The state of the work and of the team |
 | The value of a figure | Every confirmation |
 
-A map written with the team in the room would be confirmed as it is written. Nobody has tried that yet.
+A session with the team in the room is how a map gets confirmed as it is written. Nobody has held one with a real team yet.
+
+### What a team can say back
+
+A note is about a team, so the team has the last word on it. Each of these is a line in the note, and only the team writes the first two.
+
+| The team says | Lines in the note | What the map does |
+|---|---|---|
+| This is right | `confirmed_by` and `confirmed_on` | The note counts as confirmed |
+| This is wrong | `disputed_by`, `disputed_on` and `dispute`, their own words. `dispute_about` may name the properties they mean | The note is listed as disputed with those words, until a later confirmation |
+| Nothing yet | `asked_on`, the day the note was put to them | The note says how long it has waited |
+| Nothing, and the note changed | `changed_on`, on the day of the confirmation or later | The note reads as not confirmed again |
+
+A green, amber or red on a note its team has not confirmed is a proposal, whoever wrote it. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
+
+An objection is never taken out of a note for a mistake in how it was written. A dispute with a line missing, a day that cannot be read or a day after the one the map describes still stands, and `check` says what is wrong with it. A change with an unreadable day still undoes the confirmation. The doubt wins every time, because calling a note confirmed when it is not is the worse mistake. Only the first 400 characters of a dispute are repeated on the page and in a brief.
+
+`purpose` in the map note is one sentence on what the map is for. The page and every brief repeat it.
 
 ## From a map to building
 
@@ -158,7 +222,7 @@ That is all `start` says. A leader with a brief is not that engineer. The brief 
 Nothing here has met a real company. These are the things to settle before it does.
 
 - What the map is for. It is for finding out and for choosing what to fix. It is no input to a decision about anyone's job, and a team's state or the date of a confirmation is never quoted in one.
-- Who writes a team's state. The team does. A state someone else wrote stays unconfirmed, and the page shows it that way.
+- Who writes a team's state. The team does. A state someone else wrote is shown as a proposal, and the team can dispute the note in its own words.
 - Who can read the map and how long old states are kept.
 - Small teams. In a team of two, a role is a person. Leave out what only makes sense about one person.
 - The rules where the company is. In Germany a works council can have a say over a system that shows how teams are doing. In Spain the workers' representatives have a right to be told about changes in how work is organised. Free text can carry personal data even when no property does. This is not legal advice, so ask someone who gives it.
@@ -179,7 +243,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 
 - Code works out every number the page, the briefs and the tables in this file show. A value is in a note or comes from arithmetic on notes.
 - A missing answer stays missing. Nothing guesses an owner, a source or a state.
-- A confirmation belongs to the team. A note is drawn dashed until someone on the team has confirmed it.
+- A confirmation belongs to the team, and so does a dispute. A note is drawn dashed until someone on the team has confirmed it, and the session takes both from a person at a terminal.
 - A map holds teams and roles. A property that would name one person or score one person is refused.
 - It gives reasons and never a score. Nothing ranks teams or work, and no model is called.
 - The page, the canvases and the tables in this file are built by `python -m permeable build`. A check in CI fails when one of them is out of date.
@@ -197,7 +261,10 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - A number, a figure and a data source have one owner each. Shared ownership and suppliers have no place yet.
 - The names in a calculation pair with its figures by the order they are written in. The page and the brief show the pairing so the team can check it.
 - Two values count as the same when they are within half of the last decimal written.
-- A confirmation is not tied to what the note said on that day. Edit a confirmed note and it still reads as confirmed.
+- A confirmation is tied to what the note said only through `changed_on`, which the session writes. Edit a confirmed note by hand without it and the note still reads as confirmed.
+- A confirmation or a dispute is a line of text. Anyone who can edit the note can write one. The session asks a person for it and a hook stops a coding agent, and nothing else does.
+- The session was tried by a script that types, never by a team in a room.
+- A session has no way back to an earlier answer. To change one, edit the note or answer again in a later session. A filled sheet cannot be read into the map, so whoever holds the session types as the team talks.
 - A question marked as not applying is closed without a check. The count is shown.
 - Code refuses a property about one person and any address. It cannot tell a person's name inside a sentence from any other word.
 - One page holds every walk and every brief. That works for 72 notes and will not for thousands.
