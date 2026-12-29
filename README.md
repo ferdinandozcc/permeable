@@ -160,7 +160,7 @@ A note is about a team, so the team has the last word on it. Each of these is a 
 | This is right | `confirmed_by` and `confirmed_on` | The note counts as confirmed |
 | This is wrong | `disputed_by`, `disputed_on` and `dispute`, their own words | The note is listed as disputed with those words, until a later confirmation |
 | Nothing yet | `asked_on`, the day the note was put to them | The note says how long it has waited |
-| Nothing, and the note changed | `changed_on`, later than the confirmation | The note reads as not confirmed again |
+| Nothing, and the note changed | `changed_on`, on the day of the confirmation or later | The note reads as not confirmed again |
 
 A green, amber or red on a note its team has not confirmed is somebody else's opinion. The page draws it as a ring, not a dot, and every line that repeats it says so. A red that nobody confirmed is never reported as a fact.
 

@@ -62,7 +62,7 @@ FIELDS: dict[str, dict[str, object]] = {
     "link": {"kind": LINK_KINDS, "url": "text"},
 }
 # Who said it. A confirmation and a dispute are the team's own words. `asked_on` is the day a note was put to the team,
-# and `changed_on` the day its answers last changed, so a change made after a confirmation shows.
+# and `changed_on` the day its answers last changed, so a change made on or after the day of a confirmation shows.
 COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list",
           "disputed_by": "text", "disputed_on": "date", "dispute": "text", "asked_on": "date", "changed_on": "date"}
 STATED = ("work", "team", "data")          # the kinds of note that carry a state
