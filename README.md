@@ -12,6 +12,8 @@ A number is permeable when you can walk through it to what is behind it. A tree 
 
 permeable asks the same eight questions backwards from each number. What the map answers is drawn as layers under the number. What nobody has answered is drawn as a gap, counted, and put under the role that can answer it. Nothing is guessed, and what is written about a team stays unconfirmed until that team confirms it.
 
+It runs on a map of your own too. `new` starts an empty one outside this repository. `session` asks the open questions, writes what is typed and reads each note back to the team, which confirms it or disputes it in its own words. A mistake in one note stops nothing, and what could not be read is said as such. The steps are under [Use it on your own company](#use-it-on-your-own-company).
+
 ## Who it is for
 
 It is for a chief of staff or a head of operations who has a few weeks to find out why a number is where it is. That is before a planning round, after a missed target, or when two teams disagree about whose figure is right. It is a way of asking, with code that keeps the asking honest.
@@ -51,6 +53,7 @@ For 3 of the 12 pieces of work the map holds what a first conversation with the 
 1. Open the [live demo](https://ferdinandozcc.github.io/permeable/), or `docs/index.html` in a browser. Follow the steps under "Start here", or pick a number at the top and select any card under it.
 2. Run a walk in a terminal with the commands below.
 3. Open the `map` folder in Obsidian as a vault. Every note is one thing, and `Canvases` holds one canvas for each number.
+4. Start a map of your own with the five steps under [Use it on your own company](#use-it-on-your-own-company). No person has held a session with a real team yet.
 
 ## Run it
 
@@ -65,6 +68,8 @@ python -m permeable brief "On-site repairs"
 ```
 
 `walk` goes back from one number. `next` lists the questions nobody has answered, under the person who can answer them. `found` lists everything the rules found. `start` and `brief` are explained further down.
+
+Four more commands are for a map of your own. `new` starts one, `session` asks and writes, `sheet` prints what to ask one team, and `page` builds the page next to your folder. `check` reads every note of any map and says what is wrong with it.
 
 The shortest walk in the example looks like this.
 
