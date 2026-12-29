@@ -144,6 +144,18 @@ def no_match(m: Model) -> list[Finding]:
     return found
 
 
+def _settled(m: Model, name: str) -> str | None:
+    """The state of a note, where the team's word is behind it: a state the team confirmed, or a red the team disputes.
+
+    Any other state was written by someone and confirmed by nobody. It is evidence in neither direction, so it makes no
+    bottleneck when it is red and clears nothing when it is green. `proposed_states` lists it.
+    """
+    rag = m.get(name, "rag")
+    if rag and (m.confirmed(name) or (rag == "red" and m.standing(name) == "disputed")):
+        return rag
+    return None
+
+
 def bottlenecks(m: Model) -> list[Finding]:
     on, total, found = walk.rests(m), len(m.kpis), []
     for name in m.of("data") + m.of("work"):
