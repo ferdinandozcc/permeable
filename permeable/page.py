@@ -134,6 +134,14 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
     return panel
 
 
+SESSION = "A session, typed by a script"      # the fold the last step of the example's guide opens
+
+
+def _who(person: walk.Whom) -> str:
+    """Who to ask, short enough to sit beside the question mark on the card of a question nobody has answered."""
+    return person.who or "Nobody to ask yet"
+
+
 def _start(check: findings.Start) -> dict:
     """One piece of work's start check for the page: whether a talk can begin, and the three lists as sentences."""
     def said(lines: tuple[str, ...]) -> list[str]:
@@ -141,7 +149,7 @@ def _start(check: findings.Start) -> dict:
     return {"clear": check.clear, "stops": said(check.stops), "agenda": said(check.agenda), "before": said(check.before)}
 
 
-def _guide(m: Model, found: list[findings.Finding], asked: list[walk.Open]) -> list[dict]:
+def _guide(m: Model, found: list[findings.Finding], asked: list[walk.Open], demo: dict | None = None) -> list[dict]:
     """The steps under "Start here". Which number and which note they open is worked out here, from the map.
 
     A step is left out when the map has nothing for it to show, so no step ever points at an empty list.
@@ -161,10 +169,12 @@ def _guide(m: Model, found: list[findings.Finding], asked: list[walk.Open]) -> l
         steps.append({"t": "See what the walk found", "list": True, "unfold": findings.KINDS[kinds[0]][0], "look": "#l-found"})
     if m.of("work"):
         steps.append({"t": "See where a first conversation could start", "list": True, "look": "#l-starts"})
+    if demo and demo.get("session"):     # the example ends on a session. The whole map stays one button away, above the picture
+        return [*steps, {"t": "See a session, typed by a script", "list": True, "unfold": SESSION, "look": "#l-session"}]
     return [*steps, {"t": "See the whole map", "map": True, "look": "#stage"}]
 
 
-def data(m: Model) -> dict:
+def data(m: Model, demo: dict | None = None) -> dict:
     found, asked, on = findings.every(m), walk.opens(m), walk.rests(m)
     nodes = {}
     for name in sorted(m.notes):
@@ -189,7 +199,8 @@ def data(m: Model) -> dict:
                   "band": band, "ref": card in ladder.refs}
                  for card, band in ladder.place.items() if card not in ladder.stubs]
         stubs = [{"id": card, "x": ladder.xy[card][0], "y": ladder.xy[card][1], "band": ladder.place[card],
-                  "q": question.question, "of": question.node, "ask": walk.whom(m, question.node).text}
+                  "q": question.question, "of": question.node, "ask": walk.whom(m, question.node).text,
+                  "who": _who(walk.whom(m, question.node))}
                  for card, question in ladder.stubs.items()]
         heads = []
         for objective in m.of("objective"):
@@ -214,7 +225,8 @@ def data(m: Model) -> dict:
         "starts": [{"work": s.work, "kpis": len(s.kpis), **_start(s)} for s in findings.starts(m)],
         "unchecked": [line[0].upper() + line[1:] + "." for line in findings.NOT_CHECKED],
         "aside": [{"node": name, "key": key, "ok": m.confirmed(name)} for name, key in m.set_aside()],
-        "guide": _guide(m, found, asked),
+        "guide": _guide(m, found, asked, demo),
+        "demo": demo,
         "depends": [{"kpi": kpi, "owner": owner, "teams": teams} for kpi, owner, teams in findings.depends(m)],
     }
 
@@ -236,9 +248,12 @@ REAL = (
 )
 
 
-def render(m: Model) -> str:
-    """The whole page as text. The same map always gives the same page."""
-    payload = json.dumps(data(m), ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
+def render(m: Model, demo: dict | None = None) -> str:
+    """The whole page as text. The same map always gives the same page.
+
+    `demo` is what the example's page adds, from `demo.build`. The page of a map of your own is given none.
+    """
+    payload = json.dumps(data(m, demo), ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     font = base64.b64encode(FONT.read_bytes()).decode("ascii")
     page = TEMPLATE.read_text(encoding="utf-8")
     if not m.about.get("fictional"):
