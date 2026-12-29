@@ -51,7 +51,7 @@ For 11 of the 12 pieces of work the map names a team and a way to reach it, and 
 
 ## Start here
 
-1. Open the [live demo](https://ferdinandozcc.github.io/permeable/), or `docs/index.html` in a browser. Follow the steps under "Start here", or pick a number at the top and select any card under it.
+1. Open the [live demo](https://ferdinandozcc.github.io/permeable/), or `docs/index.html` in a browser. Follow the steps under "Start here", or pick a number at the top and select any card under it. The last step is a session with one team, typed by a script on a copy of the map and marked as such. It stops before any confirmation, since a confirmation is a team's to give. Beside it are the sheet for that team, three notes as they stand with their teams, and what the walk says when three lines are typed badly.
 2. Run a walk in a terminal with the commands below.
 3. Open the `map` folder in Obsidian as a vault. Every note is one thing, and `Canvases` holds one canvas for each number.
 4. Start a map of your own with the five steps under [Use it on your own company](#use-it-on-your-own-company). No person has held a session with a real team yet.

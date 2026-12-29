@@ -23,7 +23,7 @@ def test_every_reference_in_claude_md_exists():
 
 def test_the_core_imports_only_the_standard_library():
     allowed = {"__future__", "argparse", "ast", "base64", "dataclasses", "datetime", "functools", "hashlib", "json", "operator",
-               "pathlib", "re", "sys"}
+               "pathlib", "re", "sys", "tempfile"}
     for path in (model.ROOT / "permeable").glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):

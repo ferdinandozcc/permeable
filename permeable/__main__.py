@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import brief, canvas, findings, model, page, schema, session, walk, write
+from . import brief, canvas, demo, findings, model, page, schema, session, walk, write
 
 DOCS = model.ROOT / "docs"
 README = model.ROOT / "README.md"
@@ -152,7 +152,7 @@ def summary(m: model.Model) -> str:
 
 def built(m: model.Model) -> dict[Path, str]:
     """Every file the code writes, with what it should hold."""
-    files = {DOCS / "index.html": page.render(m), DOCS / ".nojekyll": ""}
+    files = {DOCS / "index.html": page.render(m, demo.build(m)), DOCS / ".nojekyll": ""}
     for kpi in m.kpis:
         files[m.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(m, kpi)
     readme = README.read_text(encoding="utf-8") if README.exists() else ""

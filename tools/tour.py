@@ -25,6 +25,9 @@ TOP = "() => window.scrollTo(0, document.getElementById('guide').getBoundingClie
 LISTS = ("() => { document.querySelectorAll('#lists > div').forEach(d => { d.querySelector('details').open = true; }); "
          "document.getElementById('lists').scrollIntoView(); "
          "window.scrollBy(0, -16 - document.getElementById('guide').offsetHeight); }")
+SESSION = ("() => { const box = document.getElementById('l-session'); "
+           "box.querySelectorAll('details').forEach((d, i) => { d.open = i === 1; }); box.scrollIntoView(); "
+           "window.scrollBy(0, 150 - document.getElementById('guide').offsetHeight); }")
 STEPS = [
     ("Start at a number. Each layer answers one question about the layer above", [TOP]),
     ("Select a card to see what leads to it, what it rests on and who to ask",
@@ -35,8 +38,8 @@ STEPS = [
      ["() => window.permeable.close()", LISTS]),
     ("A brief for one piece of work, with contacts and links and never a key",
      [TOP, "() => window.permeable.select('On-site repairs', null)", "() => window.permeable.brief('On-site repairs')"]),
-    ("The whole map, every note and what it points at",
-     ["() => { document.getElementById('briefbox').close(); window.permeable.close(); window.permeable.show('map'); }", TOP]),
+    ("A session a script typed, marked as such. It stops before any confirmation",
+     ["() => { document.getElementById('briefbox').close(); window.permeable.close(); }", SESSION]),
 ]
 
 

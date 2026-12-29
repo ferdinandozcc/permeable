@@ -2,11 +2,11 @@
 import json
 import re
 
-from permeable import canvas, findings, model, page
+from permeable import canvas, demo, findings, model, page
 from permeable.__main__ import built, main
 
 M = model.load()
-HTML = page.render(M)            # built here, so these tests judge the code and not the copy in docs/
+HTML = page.render(M, demo.build(M))            # built here, so these tests judge the code and not the copy in docs/
 DATA = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', HTML, re.DOTALL).group(1))
 
 
@@ -19,7 +19,7 @@ def test_the_committed_files_are_what_the_code_builds():
 
 
 def test_building_twice_gives_the_same_page():
-    same = page.render(M) == page.render(model.load())
+    same = HTML == page.render(model.load(), demo.build(model.load()))       # the scripted session and the copies included
     assert same
 
 

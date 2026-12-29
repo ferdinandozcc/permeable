@@ -1,10 +1,10 @@
 """The steps under "Start here". The map decides what each one opens, and a step with nothing to show is left out."""
 import small
 
-from permeable import findings, model, page
+from permeable import demo, findings, model, page
 
 M = model.load()
-HTML = page.render(M)
+HTML = page.render(M, demo.build(M))
 
 
 def _steps(m) -> list[dict]:
@@ -12,10 +12,12 @@ def _steps(m) -> list[dict]:
 
 
 def test_the_example_gives_six_steps_and_opens_the_weakest_note_on_the_first_walk():
-    steps = _steps(M)
+    steps = page.data(M, demo.build(M))["guide"]
     assert [s["t"] for s in steps] == [
         "Walk back from one number", "Open a note on the way down", "See the questions nobody has answered",
-        "See what the walk found", "See where a first conversation could start", "See the whole map"]
+        "See what the walk found", "See where a first conversation could start", "See a session, typed by a script"]
+    assert steps[5] == {"t": "See a session, typed by a script", "list": True, "unfold": page.SESSION, "look": "#l-session"}
+    assert _steps(M)[5] == {"t": "See the whole map", "map": True, "look": "#stage"}      # the same map with no demo ends on the map
     assert steps[0]["walk"] == M.kpis[0] == "Net revenue retention"
     assert steps[1] == {"t": "Open a note on the way down", "note": "Van stock replenishment",
                         "from": "Net revenue retention", "look": "#drawer"}
