@@ -6,6 +6,10 @@ Only what isn't obvious from the code. Each rule ends with the code or test that
 - Code works out every number the page, the briefs and the README tables show. A value is in a note or comes from arithmetic on notes. Never type one. `permeable/calc.py::evaluate` `tests/test_map.py::test_the_arithmetic_matches_a_hand_calculation` `tests/test_built.py::test_the_committed_files_are_what_the_code_builds`
 - A missing answer stays missing. No code guesses an owner, a source, a measure or a state. `permeable/walk.py::opens` `tests/test_walk.py::test_removing_an_answer_opens_exactly_one_question`
 - A confirmation is the team's to give. A coding agent never writes `confirmed_by` or `confirmed_on` into a note. `tools/guard.py::check` `tests/test_guard.py::test_a_confirmation_is_not_written_by_a_coding_agent`
+- A session writes what a person types at a terminal and nothing else. A coding agent never runs `python -m permeable session` and never writes a dispute into a note. `permeable/__main__.py::session_` `tools/guard.py::check` `tests/test_own_map.py::test_the_session_command_refuses_to_run_without_a_person_at_a_terminal` `tests/test_session.py::test_nothing_typed_writes_no_answer`
+- What a team said is never taken out of a note for how it was written. A dispute with a line missing or a day that cannot be read still stands. `permeable/model.py::argued` `tests/test_voice.py::test_an_objection_is_never_erased_by_a_mistake_in_how_it_was_written`
+- What was written and could not be read is said as that, never as nothing written. `permeable/findings.py::unread` `tests/test_after_review_02.py::test_the_walk_says_written_and_not_read_where_it_used_to_say_nothing_was_written`
+- A real company's map is kept outside this repository. `permeable/__main__.py::new` `tests/test_own_map.py::test_a_real_companys_map_is_not_started_inside_this_repository`
 - A map holds teams and roles, never a person or a figure about one person. `permeable/schema.py::FORBIDDEN` `tests/test_model.py::test_a_property_about_one_person_is_refused` `tests/test_map.py::test_the_map_names_no_person`
 - The company in `map/` is fictional and says so. Every link is on its example host. No real company, person or system. `tests/test_map.py::test_the_map_is_fictional_and_says_so`
 - `docs/index.html`, the canvases in `map/Canvases/` and the two tables in the README are built by `python -m permeable build`, never edited by hand. `permeable/__main__.py::built` `tools/guard.py::BUILT` `tests/test_built.py::test_the_committed_files_are_what_the_code_builds`
@@ -17,5 +21,5 @@ Only what isn't obvious from the code. Each rule ends with the code or test that
 
 Done means `ruff check .`, `python -m pytest -q`, `python -m permeable check` and `python -m permeable build --check` pass. `.github/workflows/ci.yml`
 
-`tools/guard.py` is wired as a Claude Code hook (`.claude/settings.json`). It refuses a confirmation written by a coding
-agent, a hand edit of a built file, and edits to these rules, before they run. It is a seatbelt, not a security boundary.
+`tools/guard.py` is wired as a Claude Code hook (`.claude/settings.json`). It refuses a confirmation or a dispute written by a coding
+agent, a session run by one, a hand edit of a built file, and edits to these rules, before they run. It is a seatbelt, not a security boundary.
