@@ -275,6 +275,9 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - Code refuses a property about one person and any address. It cannot tell a person's name inside a sentence from any other word.
 - One page holds every walk and every brief. That works for 72 notes and will not for thousands.
 - The `Canvases` folder belongs to the build. A canvas there that no number is named after is removed.
-- There is no licence yet.
+
+## Licence
+
+MIT, in [LICENSE](LICENSE). It covers the code and the text in this repository. It gives no right to the name, and no licence covers the eight questions or the way a session is held.
 
 Ferdinando ZCC
