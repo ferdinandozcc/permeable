@@ -11,6 +11,8 @@ from .model import Model, day
 
 KINDS = {
     "open": ("Nobody has answered", "A question on the walk that no note answers."),
+    "unread": ("Written and could not be read", ("An answer, or a whole note, that someone wrote and the map cannot use. "
+                                                 "It is left out and never guessed.")),
     "unconfirmed": ("Not confirmed by the team", "Someone wrote it down. Nobody on the team has said it is right."),
     "two_ways": ("Counted more than one way", "The map holds two or more calculations for the same number."),
     "no_match": ("Published value does not follow", "No calculation in the map gives the value that was published."),
@@ -39,6 +41,13 @@ def open_questions(m: Model) -> list[Finding]:
     return [Finding("open", q.node, f"{q.question} {walk.whom(m, q.node).text}." + (
         f" An answer was written and could not be read. {q.unread[0].upper()}{q.unread[1:]}." if q.unread else ""))
             for q in walk.opens(m)]
+
+
+def unread(m: Model) -> list[Finding]:
+    """Everything that was written and left out. A question of the walk among them is also listed as open."""
+    found = [Finding("unread", name, f"{name}. {why[0].upper()}{why[1:]}.") for (name, _), why in sorted(m.unread.items())]
+    return found + [Finding("unread", "", f"{path} is left out whole, because {m.gone.get(name, 'it could not be read')}.")
+                    for name, path in sorted(m.dropped.items())]
 
 
 def unconfirmed(m: Model) -> list[Finding]:
@@ -81,8 +90,11 @@ def no_match(m: Model) -> list[Finding]:
     found = []
     for kpi in m.kpis:
         published, unit = m.get(kpi, "reported"), m.unit(kpi)
-        gives = [(w, m.gives(w)) for w in m.links(kpi, "counted_by")]
-        gives = [(w, v) for w, v in gives if v is not None]
+        ways = m.links(kpi, "counted_by")
+        gives = [(w, v) for w, v in [(w, m.gives(w)) for w in ways] if v is not None]
+        if published is not None and ways and not gives:      # a published value with nothing that can be worked out behind it
+            found.append(Finding("no_match", kpi, f"{kpi} is published as {calc.show(published, unit)}. No calculation in the "
+                                                  "map can be worked out, so nothing here backs that value."))
         if published is None or not gives or any(calc.agrees(v, published) for _, v in gives):
             continue
         said = _and([f"{w} gives {calc.show(v, unit)}" for w, v in gives])
@@ -135,7 +147,7 @@ def stale(m: Model) -> list[Finding]:
     return found
 
 
-RULES = (open_questions, unconfirmed, two_ways, no_match, bottlenecks, by_hand, stale)
+RULES = (open_questions, unread, unconfirmed, two_ways, no_match, bottlenecks, by_hand, stale)
 
 
 def every(m: Model) -> list[Finding]:

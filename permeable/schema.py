@@ -62,6 +62,11 @@ FIELDS: dict[str, dict[str, object]] = {
 }
 COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list"}
 REQUIRED = {"link": ("kind", "url"), "calculation": ("expression", "names"), "kpi": ("unit", "target", "better")}
+# What a note of that kind cannot do without, as the question to ask when it is missing or could not be read.
+NEEDS = {"kind": "What kind of link is it?", "url": "What is its address?", "unit": "What unit is this number in?",
+         "target": "What is its target?", "better": "Is it better when it goes up or when it goes down?",
+         "names": "Give a short name to each thing that goes in, in the same order.",
+         "expression": "How is it worked out? Write it with those short names."}
 ABOUT = {"type": "text", "company": "text", "fictional": "flag", "as_of": "date", "stale_after_days": "number"}
 ABOUT_OPTIONAL = {"objectives": "links"}     # the objectives in the order to show them, when the alphabet is not it
 

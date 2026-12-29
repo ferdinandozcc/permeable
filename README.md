@@ -26,6 +26,7 @@ A map of 72 notes about Ombrel, a fictional company, as of 2026-10-05.
 | What the walk found | How many |
 |---|---|
 | Nobody has answered | 17 |
+| Written and could not be read | 0 |
 | Not confirmed by the team | 9 |
 | Counted more than one way | 2 |
 | Published value does not follow | 1 |
@@ -131,6 +132,8 @@ Start with three numbers and one team. That is a map. A whole company is not one
 
 `python -m permeable --map your-folder check` reads every note and says what is wrong with it. A mistake in one note stops nothing. The answer that cannot be read is left out, its question is open again, and every other command still runs. Only the map note itself can stop a walk.
 
+What was written and left out is never passed off as never written. The walk says "written, could not be read" where the value would be, `found` lists each one with its reason under its own heading, and the page and every brief repeat the count. A note the map cannot use at all is left out whole and named, whether its file is not text, its type is unknown, or another note has the same name. An address is refused wherever it is written, in a property or in the text of a note. A name of a person in free text is not something code can see, so that stays a rule for whoever writes the note.
+
 Some answers could come from a system and some only from a person. permeable reads no system today, so every answer is typed.
 
 | A system could answer | Only a person can answer |
@@ -196,6 +199,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - Two values count as the same when they are within half of the last decimal written.
 - A confirmation is not tied to what the note said on that day. Edit a confirmed note and it still reads as confirmed.
 - A question marked as not applying is closed without a check. The count is shown.
+- Code refuses a property about one person and any address. It cannot tell a person's name inside a sentence from any other word.
 - One page holds every walk and every brief. That works for 72 notes and will not for thousands.
 - The `Canvases` folder belongs to the build. A canvas there that no number is named after is removed.
 - There is no licence yet.

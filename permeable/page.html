@@ -541,7 +541,7 @@ function fold(title, count, what, items, tone) {
 }
 function lists() {
   const found = D.found.map(k => fold(k.title, k.items.length, k.what,
-    k.items.map(it => [link(it.node), document.createTextNode('. ' + it.text)])));
+    k.items.map(it => it.node ? [link(it.node), document.createTextNode('. ' + it.text)] : [document.createTextNode(it.text)])));
   if (D.aside.length) found.push(fold('Closed as not applying', D.aside.length, 'Someone said the question does not apply. Nothing checks that.',
     D.aside.map(it => [link(it.node), document.createTextNode('. ' + it.key + (it.ok ? '' : ', on a note no team has confirmed'))])));
   const steps = D.steps.map(g => fold(g.who, g.items.length, '', g.items.map(it => [link(it.node), document.createTextNode('. ' + it.q)])));
@@ -559,7 +559,8 @@ function lists() {
   document.getElementById('questions').replaceChildren(...D.meta.questions.map(q => h('li', {text: q})));
   document.getElementById('fict').textContent = (D.meta.fictional ? D.meta.company + ' is a fictional company. Every team, figure and link here is invented. ' : '')
     + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.'
-    + (D.meta.problems ? ' ' + D.meta.problems + (D.meta.problems === 1 ? ' thing in the notes could not be read. It is left out and its question is open again.' : ' things in the notes could not be read. They are left out and their questions are open again.') : '');
+    + (D.meta.problems ? ' ' + D.meta.problems + (D.meta.problems === 1 ? ' thing in the notes could not be read. It is left out and its question is open again.' : ' things in the notes could not be read. They are left out and their questions are open again.')
+      + ' Written answers left out, ' + D.meta.unread + '. Whole notes left out, ' + D.meta.dropped + '. Each is listed with its reason under Written and could not be read.' : '');
 }
 
 // Start here: each step opens what it names and points at it for a few seconds. The map decides what each one opens.

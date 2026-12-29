@@ -66,6 +66,14 @@ def brief(m: Model, name: str) -> str:
         out.append(f"State {m.get(name, 'rag', 'unknown')}. {m.get(name, 'status', '')}{when}".replace("  ", " ").strip())
     out.append(f"Confirmed by the {m.get(name, 'confirmed_by')} on {m.get(name, 'confirmed_on')}." if m.confirmed(name)
                else "Nobody on the team has confirmed this note.")
+    lost = [why for (note_name, _), why in sorted(m.unread.items()) if note_name == name]
+    if lost:
+        out += ["", "## Written in this note and left out", "",
+                "The map could not read these, so nothing here is built on them.", ""]
+        out += [f"- {why[0].upper()}{why[1:]}." for why in lost]
+    elif m.unread or m.dropped:
+        out.append(f"Elsewhere in this map {len(m.unread)} written answers and {len(m.dropped)} whole notes could not be read "
+                   "and are left out.")
 
     if on:
         out += ["", "## The numbers that rest on it", ""]

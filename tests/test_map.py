@@ -28,7 +28,7 @@ def test_the_arithmetic_matches_a_hand_calculation():
 
 def test_what_the_walk_finds_in_the_example():
     # Counted by hand from the notes when the map was written. A change to the map changes these on purpose.
-    assert findings.counts(M) == {"open": 17, "unconfirmed": 9, "two_ways": 2, "no_match": 1, "bottleneck": 3,
+    assert findings.counts(M) == {"open": 17, "unread": 0, "unconfirmed": 9, "two_ways": 2, "no_match": 1, "bottleneck": 3,
                                   "by_hand": 4, "stale": 2}
     assert [f.node for f in findings.bottlenecks(M)] == ["Van stock replenishment", "Van stock sheet", "Enterprise renewals"]
     assert [s.work for s in findings.starts(M) if s.clear] == ["SMB renewals", "Consumables add-on prompt",

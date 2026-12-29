@@ -22,7 +22,7 @@ def test_a_note_is_read_as_obsidian_writes_it():
 
 def test_a_link_without_quotes_is_refused():
     note = notes.parse("---\ntype: figure\nkept_in: [[Ledger]]\n---\n", "Sold")
-    assert any("needs quotes" in error for error in note.errors)
+    assert "needs quotes" in note.bad["kept_in"] and note.errors == []
 
 
 @pytest.mark.parametrize("name, props, said", [
