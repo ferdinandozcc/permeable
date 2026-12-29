@@ -62,6 +62,8 @@ line.headline{stroke:var(--line);stroke-width:1}
 .card text.nm{font-size:12.5px;font-weight:600;fill:var(--ink)}
 .card text.mt{font-size:11.5px;fill:var(--muted)}
 .card circle.rag{stroke:#fff;stroke-width:1.2}
+.card circle.rag.proposed{fill:#fff;stroke-width:2.4}
+.dot.proposed{background:#fff!important;box-shadow:inset 0 0 0 3px currentColor}
 .card:hover rect.box,.card:focus-visible rect.box{stroke:var(--pine);stroke-width:2;stroke-dasharray:none}
 .card.on rect.box{fill:var(--pine);stroke:var(--pine)}
 .card.on text.nm{fill:#fff}.card.on text.mt{fill:#C9DCD8}
@@ -172,6 +174,7 @@ dialog pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;font-family:inhe
 <li><svg width="34" height="20" aria-hidden="true"><rect x="1" y="1" width="32" height="18" rx="4" fill="#fff" stroke="#142326" stroke-dasharray="4 3"/></svg>Written down, not confirmed by the team</li>
 <li><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#E6F36B" stroke="#142326" stroke-width="1.2"/><text x="11" y="15" text-anchor="middle" font-size="11.5" font-weight="800" fill="#142326">?</text></svg>A question nobody has answered</li>
 <li class="walk-only"><span class="dot" style="background:#1B7848"></span><span class="dot" style="background:#D99A00"></span><span class="dot" style="background:#B42318"></span>The state a team gave, green, amber or red</li>
+<li class="walk-only"><span class="dot proposed" style="color:#B42318"></span>A state written down that the team has not confirmed</li>
 <li class="walk-only"><svg width="34" height="12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#142326" stroke-opacity=".6" stroke-dasharray="4 4"/></svg>Depends on</li>
 </ul>
 <section class="lists" id="lists"></section>
@@ -312,7 +315,7 @@ function drawWalk() {
     s('rect', {class: 'box', width: CW, height: CH, rx: 6}, g);
     wrap(n.name, F_NAME, CW - 20, 2).forEach((t, k) => s('text', {class: 'nm', x: 10, y: 19 + k * 15}, g, t));
     let x = 10;
-    if (n.rag && !c.ref) { s('circle', {class: 'rag', cx: 15, cy: CH - 13, r: 4.4, fill: RAG[n.rag]}, g); x = 25; }
+    if (n.rag && !c.ref) { s('circle', n.proposed ? {class: 'rag proposed', cx: 15, cy: CH - 13, r: 3.6, style: 'stroke:' + RAG[n.rag]} : {class: 'rag', cx: 15, cy: CH - 13, r: 4.4, fill: RAG[n.rag]}, g); x = 25; }
     s('text', {class: 'mt', x, y: CH - 9}, g, fit(c.ref ? 'another number' : n.meta, F_META, CW - x - 8));
     if (n.open && S.gaps && !c.ref) { const q = s('g', {class: 'q', transform: `translate(${CW - 3},3)`}, g); s('circle', {r: 9}, q); s('text', {y: 4}, q, '?'); }
     press(g, ev => select(c.n, c.id, ev));
@@ -481,12 +484,13 @@ function openDrawer(name, left) {
   kids.push(h('p', {cls: 'word', text: n.word}));
   kids.push(h('h2', {text: n.name}));
   if (p.text) kids.push(h('p', {text: p.text}));
-  if (n.rag || p.state) kids.push(h('p', {cls: 'state'}, [n.rag ? h('span', {cls: 'dot', style: 'background:' + RAG[n.rag]}) : null,
-    h('span', {text: ((n.rag ? cap(n.rag) + '. ' : '') + (p.state || '')).trim()})]));
+  if (n.rag || p.state) kids.push(h('p', {cls: 'state'}, [n.rag ? h('span', n.proposed ? {cls: 'dot proposed', style: 'color:' + RAG[n.rag]} : {cls: 'dot', style: 'background:' + RAG[n.rag]}) : null,
+    h('span', {text: ((n.rag ? cap(n.rag) + (n.disputed ? ', which the team disputes. ' : n.proposed ? ', as written before the team confirmed it. ' : '. ') : '') + (p.state || '')).trim()})]));
   if (p.confirmed) kids.push(h('p', {cls: 'conf' + (n.ok ? '' : ' no'), text: p.confirmed}));
   if (n.kind === 'kpi' && (name !== S.kpi || S.view !== 'walk')) kids.push(h('p', {}, h('button', {cls: 'btn', type: 'button', text: 'Walk back from this number', onclick: () => walkFrom(name)})));
   if (p.facts.length) kids.push(h('dl', {}, p.facts.flatMap(([k, v]) => [h('dt', {text: k}), h('dd', {text: v})])));
-  if (p.url) kids.push(h('p', {cls: 'small', text: p.url + ' is an invented address and leads nowhere.'}));
+  if (p.url) kids.push(D.meta.fictional ? h('p', {cls: 'small', text: p.url + ' is an invented address and leads nowhere.'})
+    : h('p', {cls: 'small'}, [h('a', {href: p.url, text: p.url, target: '_blank', rel: 'noopener noreferrer'})]));
   if (p.answers.length) kids.push(h('h3', {text: 'What the walk asks here'}));
   p.answers.forEach(a => {
     const ans = h('p', {cls: 'ans'});
@@ -541,7 +545,7 @@ function fold(title, count, what, items, tone) {
 }
 function lists() {
   const found = D.found.map(k => fold(k.title, k.items.length, k.what,
-    k.items.map(it => [link(it.node), document.createTextNode('. ' + it.text)])));
+    k.items.map(it => it.node ? [link(it.node), document.createTextNode('. ' + it.text)] : [document.createTextNode(it.text)])));
   if (D.aside.length) found.push(fold('Closed as not applying', D.aside.length, 'Someone said the question does not apply. Nothing checks that.',
     D.aside.map(it => [link(it.node), document.createTextNode('. ' + it.key + (it.ok ? '' : ', on a note no team has confirmed'))])));
   const steps = D.steps.map(g => fold(g.who, g.items.length, '', g.items.map(it => [link(it.node), document.createTextNode('. ' + it.q)])));
@@ -558,7 +562,10 @@ function lists() {
     h('table', {}, [h('thead', {}, h('tr', {}, ['The number', 'Answered for by', 'Also rests on'].map(t => h('th', {text: t})))), h('tbody', {}, rows)]));
   document.getElementById('questions').replaceChildren(...D.meta.questions.map(q => h('li', {text: q})));
   document.getElementById('fict').textContent = (D.meta.fictional ? D.meta.company + ' is a fictional company. Every team, figure and link here is invented. ' : '')
-    + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.';
+    + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.'
+    + (D.meta.purpose ? ' What it is for. ' + D.meta.purpose : '')
+    + (D.meta.problems ? ' ' + D.meta.problems + (D.meta.problems === 1 ? ' thing in the notes could not be read. It is left out and its question is open again.' : ' things in the notes could not be read. They are left out and their questions are open again.')
+      + ' Written answers left out, ' + D.meta.unread + '. Whole notes left out, ' + D.meta.dropped + '. Each is listed with its reason under Written and could not be read.' : '');
 }
 
 // Start here: each step opens what it names and points at it for a few seconds. The map decides what each one opens.

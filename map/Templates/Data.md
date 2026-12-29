@@ -8,6 +8,7 @@ updated:
 owned_by:
 rag:
 status:
+asked_on:
 confirmed_by:
 confirmed_on:
 ---

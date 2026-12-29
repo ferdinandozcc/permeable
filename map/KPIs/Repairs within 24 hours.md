@@ -1,6 +1,7 @@
 ---
 type: kpi
 owned_by: "[[Field Service]]"
+decided_by: "[[Field Service]]"
 unit: "%"
 better: up
 baseline: 58.0

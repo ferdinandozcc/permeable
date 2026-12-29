@@ -9,6 +9,8 @@ depends_on:
   - "[[Van stock replenishment]]"
   - "[[Dispatch scheduling]]"
 written_in: "[[Repair runbook]]"
+shows_after_days: 1
+costs: Most of the field team's week, and the travel between offices.
 rag: amber
 status: One visit in four ends without the part that was needed.
 as_of: 2026-09-28

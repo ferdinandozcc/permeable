@@ -20,11 +20,11 @@ NOTES = {
              "does_not_apply: [moved_by]\n" + OK),
     "Calls": "type: figure\nvalue: 12\nunit: calls\nas_of: 2026-09-30\nkept_in: \"[[Ledger]]\"\nowned_by: \"[[Team A]]\"\n" + OK,
     "Selling": ("type: work\ndone_by:\n  - \"[[Team A]]\"\nmeasured_by:\n  - \"[[Calls]]\"\nwritten_in: \"[[Guide]]\"\n"
-                "rag: green\nstatus: On plan.\nas_of: 2026-10-01\n" + OK),
+                "shows_after_days: 7\ncosts: A call a day.\nrag: green\nstatus: On plan.\nas_of: 2026-10-01\n" + OK),
     "Share": ("type: calculation\nexpression: sold / made * 100\nnames: [sold, made]\ninputs:\n  - \"[[Sold]]\"\n  - \"[[Made]]\"\n"
               "used_by: \"[[Team A]]\"\ndone_in: \"[[Report]]\"\n" + OK),
     "Sell-through": ("type: kpi\nunit: \"%\"\nbetter: up\nbaseline: 50.0\ntarget: 90.0\nreported: 75.0\nas_of: 2026-09-30\n"
-                     "owned_by: \"[[Team A]]\"\npublished_in: \"[[Report]]\"\ncounted_by:\n  - \"[[Share]]\"\n" + OK),
+                     "owned_by: \"[[Team A]]\"\ndecided_by: \"[[Team A]]\"\npublished_in: \"[[Report]]\"\ncounted_by:\n  - \"[[Share]]\"\n" + OK),
     "Sell more": "type: objective\nowned_by: \"[[Team A]]\"\nkey_results:\n  - \"[[Sell-through]]\"\n",
 }
 

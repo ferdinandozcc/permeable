@@ -54,7 +54,8 @@ def test_the_page_holds_every_note_every_walk_and_every_finding():
     assert sum(len(g["items"]) for g in DATA["steps"]) == findings.counts(M)["open"]
     assert [s["work"] for s in DATA["starts"]] == [s.work for s in findings.starts(M)]
     assert all(node["panel"]["brief"].startswith("# Brief for ") for node in DATA["nodes"].values())
-    assert {name for name, node in DATA["nodes"].items() if not node["ok"]} == {f.node for f in findings.unconfirmed(M)}
+    assert ({name for name, node in DATA["nodes"].items() if not node["ok"]}
+            == {f.node for f in findings.unconfirmed(M)} | {f.node for f in findings.disputed(M)})
     assert {name for name, node in DATA["nodes"].items() if node["open"]} == {f.node for f in findings.open_questions(M)}
 
 

@@ -17,8 +17,8 @@ def _sentence(m: Model, name: str) -> str:
     if kind == "calculation":
         gives = m.gives(name)
         return f"{name}, which gives {calc.show(gives, walk._unit_of(m, name))}" if gives is not None else name
-    if kind in ("work", "data", "team") and m.get(name, "rag"):
-        return f"{name}, {m.get(name, 'rag')}"
+    if kind in schema.STATED and m.get(name, "rag"):
+        return f"{name}, {m.state(name)}"
     return name
 
 
@@ -33,7 +33,7 @@ def _team(m: Model, team: str) -> str:
         else:
             said.append(f"{lead} {', '.join(str(v) for v in value) if value else 'none'}.")
     if m.get(team, "rag"):
-        said.append(f"State {m.get(team, 'rag')}. {m.get(team, 'status', '')}".strip())
+        said.append(f"State {m.state(team)}. {m.get(team, 'status', '')}".strip())
     return " ".join(said)
 
 
@@ -59,13 +59,34 @@ def brief(m: Model, name: str) -> str:
     out = [f"# Brief for {name}", ""]
     out.append(f"Written by code from the map of {m.about['company']} as of {m.about['as_of']}. No model wrote this."
                + (f" {m.about['company']} is a fictional company." if m.about.get("fictional") else ""))
+    if m.about.get("purpose"):
+        out.append(f"What this map is for. {m.about['purpose']}")
 
     out += ["", "## What it is", "", f"{schema.WORDS[kind]}. {note.first}".strip()]
     if m.get(name, "rag") or m.get(name, "status"):
         when = f" Written on {m.get(name, 'as_of')}." if m.get(name, "as_of") else ""
         out.append(f"State {m.get(name, 'rag', 'unknown')}. {m.get(name, 'status', '')}{when}".replace("  ", " ").strip())
-    out.append(f"Confirmed by the {m.get(name, 'confirmed_by')} on {m.get(name, 'confirmed_on')}." if m.confirmed(name)
-               else "Nobody on the team has confirmed this note.")
+        if m.proposed(name):
+            out.append("The team disputes this note, and the state with it." if m.standing(name) == "disputed" else
+                       "That state is a proposal. It was written before the team confirmed the note.")
+    if kind == "kpi" and walk.lag(m, name):
+        out.append(walk.lag(m, name))
+    if kind == "work":
+        if m.get(name, "shows_after_days") is not None:
+            out.append(f"The team says a change here takes {calc.span(m.get(name, 'shows_after_days'))} to show in the "
+                       "figures it moves.")
+        if m.get(name, "costs"):
+            out.append(f"What it costs, in the team's words, compared with nothing. {m.get(name, 'costs')}")
+    if kind not in ("link", "objective"):
+        out.append(m.said(name))
+    lost = [why for (note_name, _), why in sorted(m.unread.items()) if note_name == name]
+    if lost:
+        out += ["", "## Written in this note and left out", "",
+                "The map could not read these, so nothing here is built on them.", ""]
+        out += [f"- {why[0].upper()}{why[1:]}." for why in lost]
+    elif m.unread or m.dropped:
+        out.append(f"Elsewhere in this map {len(m.unread)} written answers and {len(m.dropped)} whole notes could not be read "
+                   "and are left out.")
 
     if on:
         out += ["", "## The numbers that rest on it", ""]
@@ -99,7 +120,7 @@ def brief(m: Model, name: str) -> str:
         [n for n in near if m.kind(n) == "link"]
         + [t for n in near for key in ("done_in", "written_in", "published_in") for t in m.links(n, key)]))
     if links:
-        out += ["", "## Links", "", *[f"- {link}, a {m.get(link, 'kind')}. {m.get(link, 'url')}" for link in links]]
+        out += ["", "## Links", "", *[f"- {link}, a {m.get(link, 'kind', 'link')}. {m.get(link, 'url', 'No address in the map.')}" for link in links]]
 
     around = list(dict.fromkeys(near + sources))                 # the note, what it points at, and where its figures live
     asked = [q for q in walk.opens(m) if q.node in around]

@@ -23,6 +23,7 @@ class Open:
     step: int
     question: str
     band: int | None
+    unread: str = ""             # an answer was written and could not be read: what `check` says about it
 
 
 @dataclass(frozen=True)
@@ -31,11 +32,14 @@ class Whom:
     team: str | None
     who: str | None
     channel: str | None
+    stand_in: bool = False       # the team has no contact, so this is the role it reports to and not an answer
 
     @property
     def text(self) -> str:
         if not self.who:
             return "Nobody to ask yet"
+        if self.stand_in:
+            return f"Ask the {self.who}, the role {self.team} reports to, since the team has no contact yet"
         return f"Ask the {self.who}" + (f" in {self.channel}" if self.channel else "")
 
 
@@ -44,15 +48,23 @@ def opens(m: Model) -> list[Open]:
     found = []
     for name in sorted(m.notes):
         kind, props = m.kind(name), m.notes[name].props
-        skipped = set(props.get("does_not_apply", []))
+        aside = props.get("does_not_apply", [])
+        # A question is closed only when the note says so and wrote no answer to it. An answer that was written and
+        # could not be read opens the question again, whatever the note says about it not applying.
+        skipped = {key for key in aside if (name, key) not in m.unread} if isinstance(aside, list) else set()
+        first = min((ask.step for ask in schema.ASKS.get(kind, ())), default=4)
+        found += [Open(name, (key,), first, schema.NEEDS[key], None, m.unread.get((name, key), ""))
+                  for key in schema.REQUIRED.get(kind, ()) if key not in props]      # what the note cannot do without
         for ask in schema.ASKS.get(kind, ()):
             if ask.inputs_only and not m.is_input(name):
                 continue
-            if set(ask.keys) & skipped:
+            asked = [key for key in ask.keys if key not in skipped]      # one half set aside does not close the other half
+            if not asked:
                 continue
-            answered = all(key in props and (props[key] != [] or key not in schema.LINKS[kind]) for key in ask.keys)
+            answered = all(key in props and (props[key] != [] or key not in schema.LINKS[kind]) for key in asked)
             if not answered:
-                found.append(Open(name, ask.keys, ask.step, ask.question, ask.band))
+                why = next((m.unread[(name, key)] for key in ask.keys if (name, key) in m.unread), "")
+                found.append(Open(name, ask.keys, ask.step, ask.question, ask.band, why))
     return found
 
 
@@ -80,7 +92,7 @@ def whom(m: Model, name: str) -> Whom:
         return Whom(None, None, None)
     if m.get(team, "contact"):
         return Whom(team, m.get(team, "contact"), m.get(team, "channel"))
-    return Whom(team, m.get(team, "reports_to"), None)        # no contact yet: the role the team reports to
+    return Whom(team, m.get(team, "reports_to"), None, stand_in=True)
 
 
 def reach(m: Model, start: str) -> list[str]:
@@ -94,13 +106,54 @@ def reach(m: Model, start: str) -> list[str]:
     return seen
 
 
+CAUSE = ("counted_by", "inputs", "moved_by", "depends_on", "kept_in")
+
+
+def behind(m: Model, start: str) -> list[str]:
+    """What a number comes from: its calculations, their figures, where those are kept, the work that moves them and
+    what that work depends on. Anything else those notes point at (a team, a link, a measure of the work) is on the
+    walk and is not walked further. A measure of a piece of work is not a cause of the number, and following it would
+    count the work behind one number as work behind another."""
+    seen, queue, beside = [start], [start], []
+    while queue:
+        for key, target in m.down(queue.pop(0)):
+            if key in CAUSE and target not in seen:
+                seen.append(target)
+                queue.append(target)
+            elif key not in CAUSE and target not in beside:
+                beside.append(target)
+    return seen + [name for name in beside if name not in seen]
+
+
+def lag(m: Model, kpi: str) -> str:
+    """What each piece of work behind a number says about how long it takes to show. Nothing is estimated or added up.
+
+    The quickest and the slowest answer are repeated as answers. They are no window on when the number can move, since
+    one piece of work can wait on another, and the sentence says so.
+    """
+    works = [n for n in behind(m, kpi) if m.kind(n) == "work" and "shows_after_days" not in m.get(n, "does_not_apply", [])]
+    days = sorted(wait for wait in (m.get(n, "shows_after_days") for n in works) if wait is not None)
+    unsaid = len(works) - len(days)
+    if not days:
+        return "Nobody has said how long the work behind it takes to show." if works else ""
+    if days[0] == days[-1]:
+        said = (f"Each piece of work behind it that gave a time says it shows after {calc.span(days[0])}." if len(days) > 1
+                else f"The one piece of work behind it that gave a time says it shows after {calc.span(days[0])}.")
+    else:
+        said = (f"Of the work behind it, the quickest piece says it shows after {calc.span(days[0])} and the slowest after "
+                f"{calc.span(days[-1])}. The map does not add these up, and one piece of work can wait on another.")
+    if unsaid:
+        said += f" {unsaid} piece{'' if unsaid == 1 else 's'} of work {'has' if unsaid == 1 else 'have'} not said."
+    return said
+
+
 def rests(m: Model) -> dict[str, list[str]]:
     """For each note, the numbers that rest on it. Worked out once for a map, every rule and brief asks for it."""
     if "rests" in m.__dict__:
         return m.__dict__["rests"]
     found: dict[str, list[str]] = m.__dict__.setdefault("rests", {name: [] for name in m.notes})
     for kpi in m.kpis:
-        for name in reach(m, kpi):
+        for name in behind(m, kpi):
             found[name].append(kpi)
     return found
 
@@ -291,21 +344,40 @@ def line(m: Model, name: str) -> tuple[str, str]:
     """The short note under a name: a value for a figure, a state for work, a contact for a team."""
     kind = m.kind(name)
     if kind == "kpi":
-        return m.shown(name) or "no value", f"target {calc.show(m.get(name, 'target'), m.unit(name))}"
+        return m.shown(name) or _or(m, name, ("reported",), "no value"), _target(m, name)
     if kind == "calculation":
         gives = m.gives(name)
-        return ("gives " + calc.show(gives, _unit_of(m, name))) if gives is not None else "cannot be worked out", (
-            m.one(name, "used_by") or "nobody named")
+        lost = _or(m, name, ("expression", "names", "inputs"), "")
+        return ("gives " + calc.show(gives, _unit_of(m, name))) if gives is not None else (
+            "cannot be worked out" + (f", {lost}" if lost else "")), m.one(name, "used_by") or "nobody named"
     if kind == "figure":
-        return m.shown(name) or "no value recorded", ""
+        return m.shown(name) or _or(m, name, ("value",), "no value recorded"), ""
     if kind == "work":
-        return m.get(name, "rag", "state unknown"), ", ".join(m.links(name, "done_by")) or "nobody named"
+        return m.state(name) or _or(m, name, ("rag",), "state unknown"), (
+            ", ".join(m.links(name, "done_by")) or _or(m, name, ("done_by",), "nobody named"))
     if kind == "data":
-        return m.get(name, "updated", "unknown"), m.one(name, "owned_by") or "nobody owns it"
+        return m.get(name, "updated") or _or(m, name, ("updated",), "unknown"), (
+            m.one(name, "owned_by") or _or(m, name, ("owned_by",), "nobody owns it"))
     if kind == "team":
-        contact = m.get(name, "contact")
-        return m.get(name, "rag", "state unknown"), f"{contact}, {m.get(name, 'channel')}" if contact else "no contact"
+        reach_them = ", ".join(part for part in (m.get(name, "contact"), m.get(name, "channel")) if part)
+        return m.state(name) or _or(m, name, ("rag",), "state unknown"), (
+            reach_them or _or(m, name, ("contact", "channel"), "no contact"))
     return "", ""
+
+
+def _or(m: Model, name: str, keys: tuple[str, ...], nothing: str) -> str:
+    """What to print where a value is missing: that nobody wrote one, or that one was written and could not be read."""
+    lost = [key for key in keys if (name, key) in m.unread]
+    return f"{_and(lost)} written, could not be read" if lost else nothing
+
+
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _target(m: Model, name: str) -> str:
+    target = m.get(name, "target")
+    return f"target {calc.show(target, m.unit(name))}" if target is not None else _or(m, name, ("target",), "target not set")
 
 
 def _unit_of(m: Model, calculation: str) -> str:
@@ -322,11 +394,15 @@ def text(m: Model, kpi: str) -> str:
     target, baseline, now = m.get(kpi, "target"), m.get(kpi, "baseline"), m.get(kpi, "reported")
     out = [kpi]
     place = m.one(kpi, "published_in")
-    said = f"  published as {m.shown(kpi)}" + (f" in {place}" if place else "") if now is not None else "  no value published"
-    out.append(f"{said}, target {calc.show(target, m.unit(kpi))}")
+    said = f"  published as {m.shown(kpi)}" + (f" in {place}" if place else "") if now is not None else (
+        "  " + _or(m, kpi, ("reported",), "no value published"))
+    out.append(f"{said}, {_target(m, kpi)}")
     if None not in (baseline, now) and calc.way(baseline, target, now) is not None:
         out.append(f"  {calc.way(baseline, target, now)} % of the way from {calc.show(baseline, m.unit(kpi))}")
-    out.append(f"  answered for by {m.one(kpi, 'owned_by') or 'nobody named'}")
+    out.append(f"  answered for by {m.one(kpi, 'owned_by') or 'nobody named'}"
+               + (f", decided by {m.one(kpi, 'decided_by')}" if m.one(kpi, "decided_by") else ""))
+    if lag(m, kpi):
+        out.append(f"  {lag(m, kpi)}")
     wide = max([len(n) for n in walk.place if n not in walk.stubs and walk.place[n] > 0] + [20]) + 2
     real = {n for n in walk.place if n in m.notes and (walk.place[n] > 0 or n == kpi)}
     for index in range(1, len(schema.BANDS)):
@@ -343,7 +419,7 @@ def text(m: Model, kpi: str) -> str:
                 out.append(f"    {number:<{wide}}{m.shown(number) or 'no value':<18}another number".rstrip())
             else:
                 first, second = line(m, name)
-                out.append(f"    {name:<{wide}}{first:<18}{second}".rstrip())
+                out.append(f"    {name:<{wide}}{first + ' ':<18}{second}".rstrip())
     asked = [q for q in opens(m) if q.node in real]
     out.append("")
     if asked:
@@ -358,4 +434,9 @@ def text(m: Model, kpi: str) -> str:
                        f"{len(asked) - drawn} are about a note already drawn, and `next` lists them all.")
     else:
         out.append("  Every question on this walk has an answer.")
+    lost = sorted((name, key) for name, key in m.unread if name in real)
+    if lost:
+        out.append(f"  {len(lost)} written answer{' on this walk was' if len(lost) == 1 else 's on this walk were'} left out "
+                   "because the map could not read "
+                   f"{'it' if len(lost) == 1 else 'them'}. `check` says why, and `found` lists {'it' if len(lost) == 1 else 'them'}.")
     return "\n".join(out)
