@@ -23,7 +23,23 @@ header{padding:38px 0 6px}
 h1{font-size:52px;line-height:.95;letter-spacing:-.035em;font-weight:800;margin:0 0 14px;color:var(--pine)}
 header .lead{margin:0;max-width:34ch;font-size:25px;line-height:1.2;letter-spacing:-.01em;font-weight:500}
 header .fict{margin:14px 0 0;max-width:76ch;color:var(--muted)}
-.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:26px 0 10px}
+.fz-guide{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px -28px 0;padding:10px 28px;position:sticky;top:0;z-index:15;background:var(--paper);border-bottom:1px solid var(--line)}
+.fz-guide[hidden]{display:none}
+.fz-guide-t{font-weight:700;color:var(--pine);margin-right:6px;font-size:14px}
+.fz-step{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px 5px 5px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);text-align:left;line-height:1.25}
+.fz-step:hover{border-color:var(--pine2)}
+.fz-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--pine);color:#fff;font-weight:700;font-size:12.5px;display:grid;place-items:center}
+.fz-step.seen .fz-n{background:var(--mark);color:var(--ink)}
+.fz-hit{overflow:visible!important;outline:3px solid var(--ink)!important;outline-offset:5px;position:relative;scroll-margin:140px;animation:fzin .9s ease-out 1}
+.fz-hit::after{content:attr(data-fz-look);position:absolute;top:-17px;right:14px;background:var(--mark);color:var(--ink);font-weight:700;font-size:12.5px;line-height:1;padding:6px 11px;border-radius:999px;border:2px solid var(--ink);z-index:30;pointer-events:none}
+#drawer.fz-hit{position:fixed;overflow:auto!important;outline-offset:-3px}
+#drawer.fz-hit::after{content:none}
+#drawer .fz-on{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;margin:-4px 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line);font-weight:700;color:var(--pine);clear:both}
+#drawer .fz-on .btn{padding:6px 13px}
+@keyframes fzin{from{outline-offset:18px}to{outline-offset:5px}}
+.fz-next{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:15;justify-content:space-between;align-items:center;gap:10px;background:var(--pine);color:#fff;border-radius:12px;padding:9px 9px 9px 16px;font-weight:650;box-shadow:0 8px 24px rgba(20,35,38,.28)}
+.fz-next button{appearance:none;border:0;background:var(--mark);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:16px 0 10px}
 .seg{display:inline-flex;border:1.5px solid var(--pine);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:7px 15px;font:inherit;font-weight:650;color:var(--pine);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--pine);color:#fff}
@@ -129,7 +145,9 @@ dialog .hd h2{font-size:18px;margin:0}
 dialog pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;font-family:inherit;font-size:14.5px;line-height:1.5;max-height:68vh;overflow:auto}
 :focus-visible{outline:2.5px solid var(--pine2);outline-offset:2px}
 @media (max-width:980px){.lists,.how{grid-template-columns:1fr}h1{font-size:40px}header .lead{font-size:21px}#drawer,#drawer.left{left:0;right:0;top:auto;width:auto;max-height:74vh;border:0;border-top:1px solid var(--line);transform:translateY(104%)}#drawer.open{transform:none}}
-@media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+@media (max-width:980px){.fz-guide{position:static;margin:20px 0 0;padding:0;border-bottom:0}.fz-next.on{display:flex}footer{padding-bottom:96px}}
+@media (max-width:700px){.fz-step{width:100%;border-radius:12px}}
+@media (prefers-reduced-motion:reduce){#drawer{transition:none}.fz-hit{animation:none}}
 </style>
 </head>
 <body>
@@ -139,6 +157,7 @@ dialog pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;font-family:inhe
 <p class="fict" id="fict"></p>
 </div></header>
 <main><div class="in">
+<div class="fz-guide" id="guide" role="navigation" aria-label="Start here" hidden><span class="fz-guide-t">Start here</span></div>
 <div class="bar">
 <div class="seg" role="group" aria-label="View">
 <button type="button" id="v-walk" aria-pressed="true">Walk back from a number</button>
@@ -148,7 +167,7 @@ dialog pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;font-family:inhe
 <label><input type="checkbox" id="gaps" checked> Show the questions nobody has answered</label>
 </div>
 <p class="hint" id="hint"></p>
-<div class="stage"><div class="scroll"><svg id="view" role="group" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+<div class="stage" id="stage"><div class="scroll"><svg id="view" role="group" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
 <ul class="legend" aria-label="How to read the picture">
 <li><svg width="34" height="20" aria-hidden="true"><rect x="1" y="1" width="32" height="18" rx="4" fill="#fff" stroke="#142326" stroke-dasharray="4 3"/></svg>Written down, not confirmed by the team</li>
 <li><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#E6F36B" stroke="#142326" stroke-width="1.2"/><text x="11" y="15" text-anchor="middle" font-size="11.5" font-weight="800" fill="#142326">?</text></svg>A question nobody has answered</li>
@@ -171,6 +190,7 @@ dialog pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;font-family:inhe
 </section>
 <footer>Demo with fictional data. Ferdinando ZCC</footer>
 </div></main>
+<div class="fz-next" id="fz-next"><span id="fz-at"></span><button type="button" id="fz-go">Next step</button></div>
 <aside id="drawer" aria-label="The selected note" aria-hidden="true"></aside>
 <dialog id="briefbox" aria-labelledby="brief-t">
 <div class="hd"><h2 id="brief-t"></h2><div><button type="button" class="btn" id="copy">Copy the brief</button> <button type="button" class="btn quiet" id="shut">Close</button></div></div>
@@ -512,7 +532,7 @@ document.getElementById('find').addEventListener('input', ev => { S.find = ev.ta
 document.getElementById('gaps').addEventListener('change', ev => { S.gaps = ev.target.checked; if (S.view === 'walk') drawWalk(); else drawMap(); paint(); });
 
 // ---- the lists under the picture --------------------------------------------------------------------------------
-function section(title, sub, body) { return h('div', {}, [h('h2', {cls: 't', text: title}), h('p', {cls: 'sub', text: sub}), ...body]); }
+function section(id, title, sub, body) { return h('div', {id: id}, [h('h2', {cls: 't', text: title}), h('p', {cls: 'sub', text: sub}), ...body]); }
 function fold(title, count, what, items, tone) {
   const d = h('details', {}, [h('summary', {}, [h('span', {text: title}), h('span', {cls: 'n' + (tone ? ' ' + tone : ''), text: String(count)})])]);
   if (what) d.appendChild(h('p', {cls: 'what', text: what}));
@@ -528,9 +548,9 @@ function lists() {
   const starts = D.starts.map(st => fold(st.work, st.clear ? 'Map ready' : 'Map not ready', st.kpis + ' of ' + D.meta.kpis.length + ' numbers rest on this work.',
     st.clear ? [[document.createTextNode('The map holds what a first conversation with the team needs.')], [link(st.work, 'Read the note')]] : st.blockers.map(b => [document.createTextNode(b)]).concat([[link(st.work, 'Read the note')]]), st.clear ? 'clear' : 'blocked'));
   document.getElementById('lists').replaceChildren(
-    section('What the walk found', 'Each line comes from a rule in the code. Select a name to see it in the picture.', found),
-    section('The next smallest steps', 'Every question nobody has answered, nearest a number first, under the person who can answer it.', steps),
-    section('Where a first conversation could start', 'The map is ready for a piece of work when it shows a contact, an approved AI tool, a measure a program can read, a written process and a team that confirmed it. This checks the map. It permits nothing. No map shows these, so ask. ' + D.unchecked.join(' '), starts));
+    section('l-found', 'What the walk found', 'Each line comes from a rule in the code. Select a name to see it in the picture.', found),
+    section('l-steps', 'The next smallest steps', 'Every question nobody has answered, nearest a number first, under the person who can answer it.', steps),
+    section('l-starts', 'Where a first conversation could start', 'The map is ready for a piece of work when it shows a contact, an approved AI tool, a measure a program can read, a written process and a team that confirmed it. This checks the map. It permits nothing. No map shows these, so ask. ' + D.unchecked.join(' '), starts));
   const rows = D.depends.map(d => h('tr', {}, [h('td', {}, link(d.kpi)), h('td', {}, d.owner ? link(d.owner) : document.createTextNode('Nobody named')),
     h('td', {}, d.teams.flatMap((t, i) => i ? [document.createTextNode(', '), link(t)] : [link(t)]))]));
   document.getElementById('depends').replaceChildren(h('h2', {cls: 't', text: 'Who each number depends on'}),
@@ -541,9 +561,53 @@ function lists() {
     + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.';
 }
 
+// Start here: each step opens what it names and points at it for a few seconds. The map decides what each one opens.
+// On a wide screen the steps stay at the top of the window. On a narrow one a small bar offers the next step.
+let lit = 0, next = 0;
+function bring(el) {
+  const bar = document.getElementById('guide');
+  const stuck = getComputedStyle(bar).position === 'sticky';
+  el.style.scrollMarginTop = ((stuck ? bar.offsetHeight : 0) + 28) + 'px';
+  el.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'});
+}
+function step(i) {
+  const g = D.guide[i], button = document.querySelectorAll('.fz-step')[i];
+  if (!g) return;
+  if (g.map) { closeDrawer(); show('map'); }
+  if (g.walk) { closeDrawer(); S.kpi = g.walk; show('walk'); }
+  if (g.list) closeDrawer();
+  if (g.note) {
+    if (S.view !== 'walk' || S.kpi !== g.from) { S.kpi = g.from; show('walk'); }
+    select(g.note, null);
+    if (D.guide[i + 1]) drawer.prepend(h('p', {cls: 'fz-on'}, [h('span', {text: 'Start here, step ' + (i + 1) + ' of ' + D.guide.length}),
+      h('button', {cls: 'btn', type: 'button', text: 'Next step', onclick: () => step(i + 1)})]));
+  }
+  const el = document.querySelector(g.look);
+  document.querySelectorAll('.fz-hit').forEach(old => old.classList.remove('fz-hit'));
+  button.classList.add('seen');
+  next = i + 1;
+  document.getElementById('fz-next').classList.toggle('on', !!D.guide[next]);
+  document.getElementById('fz-at').textContent = 'Step ' + (i + 1) + ' of ' + D.guide.length;
+  if (!el) return;
+  if (g.unfold) el.querySelectorAll('details').forEach(d => { d.open = d.querySelector('summary span').textContent === g.unfold; });
+  if (g.first && el.querySelector('details')) el.querySelector('details').open = true;
+  el.setAttribute('data-fz-look', 'Look here');
+  void el.offsetWidth;
+  el.classList.add('fz-hit');
+  bring(g.note ? document.getElementById('stage') : el);
+  clearTimeout(lit);
+  lit = setTimeout(() => el.classList.remove('fz-hit'), 5000);
+}
+D.guide.forEach((g, i) => {
+  document.getElementById('guide').appendChild(h('button', {cls: 'fz-step', type: 'button', onclick: () => step(i)},
+    [h('span', {cls: 'fz-n', text: String(i + 1)}), h('span', {text: g.t})]));
+});
+document.getElementById('guide').hidden = !D.guide.length;
+document.getElementById('fz-go').addEventListener('click', () => step(next));
+
 let wait = 0, wide = window.innerWidth;
 window.addEventListener('resize', () => { if (window.innerWidth === wide) return; wide = window.innerWidth; clearTimeout(wait); wait = setTimeout(() => { if (S.view === 'walk') { drawWalk(); paint(); } }, 120); });
-window.permeable = {select, show, walkFrom, close: closeDrawer, brief: openBrief, state: S};
+window.permeable = {select, show, walkFrom, close: closeDrawer, brief: openBrief, step, state: S};
 lists();
 const start = () => { show('walk'); const name = decodeURIComponent(location.hash.slice(1)); if (NODES[name]) select(name, null); };
 const ready = document.fonts && document.fonts.load ? document.fonts.load(F_NAME).then(() => document.fonts.ready) : Promise.resolve();
