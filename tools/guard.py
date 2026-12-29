@@ -16,8 +16,8 @@ from pathlib import Path
 
 PROTECTED = ("CLAUDE.md", "tools/guard.py", ".claude/settings.json")
 BUILT = ("docs/index.html", "map/Canvases/")
-CONFIRMS = re.compile(r"^\s*confirmed_(?:by|on)\s*:.*$", re.MULTILINE)
-WRITES = re.compile(r"(^|\s|;|&)(rm|mv|cp|tee|truncate|touch|sed\s+-i|perl\s+-pi)\b|>>?|git\s+(checkout|restore)\s+--?\s")
+CONFIRMS = re.compile(r"^\s*(?:confirmed_(?:by|on)|disputed_(?:by|on)|dispute)\s*:[ \t]*\S.*$", re.MULTILINE)
+WRITES = re.compile(r"(^|\s|;|&)(rm|mv|cp|tee|dd|truncate|touch|sed\s+-i|perl\s+-pi|python3?\s+-c)\b|>>?|git\s+(checkout|restore)\s+--?\s")
 NOT_YOURS = "is not changed by a coding agent (CLAUDE.md). Propose the change in the pull request text."
 
 
@@ -25,9 +25,15 @@ def _confirms(text: str) -> set[str]:
     return {found.group(0).strip() for found in CONFIRMS.finditer(text)}
 
 
-def _in_a_map(path: str) -> bool:
+def _in_a_map(path: str, text: str = "") -> bool:
+    """A note of a map: under map/, or any Markdown file that opens with properties and says its type."""
     path = path.replace("\\", "/")
-    return path.endswith(".md") and ("/map/" in path or path.startswith("map/"))
+    if not path.endswith(".md"):
+        return False
+    if "/map/" in path or path.startswith("map/"):
+        return True
+    have = text or (Path(path).read_text(encoding="utf-8") if Path(path).is_file() else "")
+    return have.startswith("---") and re.search(r"^type\s*:", have, re.MULTILINE) is not None
 
 
 def check(call: dict) -> str | None:
@@ -42,8 +48,10 @@ def check(call: dict) -> str | None:
         hit = next((x for x in BUILT if x in cmd), None)
         if hit and writes:
             return f"Refused: {hit} is built by `python -m permeable build`, never by hand (CLAUDE.md)."
-        if writes and re.search(r"confirmed_(by|on)", cmd):
-            return "Refused: a confirmation is the team's to give, a coding agent does not write one (CLAUDE.md)."
+        if writes and re.search(r"confirmed_(by|on)|disputed_(by|on)|\bdispute\s*:", cmd):
+            return "Refused: a confirmation or a dispute is the team's to give, a coding agent does not write one (CLAUDE.md)."
+        if re.search(r"-m\s+permeable\b.*\ssession(\s|$)", cmd):
+            return "Refused: a session is held by a person with the team in the room, never by a coding agent (CLAUDE.md)."
         return None
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         path = (inp.get("file_path") or inp.get("notebook_path") or "").replace("\\", "/")
@@ -53,7 +61,7 @@ def check(call: dict) -> str | None:
         hit = next((x for x in BUILT if x in path), None)
         if hit:
             return f"Refused: {hit} is built by `python -m permeable build`, never by hand (CLAUDE.md)."
-        if _in_a_map(path):
+        if _in_a_map(path, inp.get("content", "") if tool == "Write" else ""):
             if tool == "Write":
                 new = inp.get("content", "")
                 old = Path(path).read_text(encoding="utf-8") if Path(path).is_file() else ""
