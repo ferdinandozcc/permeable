@@ -112,7 +112,8 @@ def test_a_wait_that_is_not_a_number_of_days_is_an_open_question_again(tmp_path,
     m = small.load(tmp_path, Selling=small.swap("Selling", "shows_after_days: 7", line))
     assert any(problem in p for p in m.problems) and "shows_after_days" not in m.notes["Selling"].props
     assert [(q.node, q.keys) for q in walk.opens(m)] == [("Selling", ("shows_after_days",))]
-    assert walk.lag(m, "Sell-through") == "Nobody has said how long the work behind it takes to show."
+    assert walk.lag(m, "Sell-through") == ("No time the work behind it takes to show could be read. "
+                                           "1 piece of work wrote a time that could not be read.")
 
 
 def test_who_decides_a_number_is_a_fact_on_the_walk_and_not_a_finding(tmp_path):

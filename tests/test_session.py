@@ -214,7 +214,8 @@ def test_a_team_disputes_a_note_in_its_own_words(tmp_path):
     for count, lines in enumerate((["no", "Team A lead", ""], ["no", "", "It is wrong."], ["no", "lead@testco.example", "It is wrong."])):
         root, _ = start(tmp_path / str(count), Selling=BARE)
         rec, said = hold(root, lines)
-        assert "A dispute needs a role and the team's words, and no address in either. Nothing was written." in said
+        assert ("A dispute needs a role and the team's words, and no address in either. No dispute was written, and the note is "
+                "kept as put to the team.") in said and "Nothing was written" not in said
         assert model.load(root).standing("Selling") == "asked" and rec.disputed == [] and rec.put == ["Selling"]
         assert "disputed" not in texts(root)["Selling.md"]
 
@@ -233,7 +234,7 @@ def test_a_role_is_not_an_address_and_same_repeats_the_last_role(tmp_path):
     bare_calls = small.NOTES["Calls"].replace(small.OK, "")
     root, _ = start(tmp_path / "a", Selling=BARE, Calls=bare_calls)
     rec, said = hold(root, ["lead@testco.example", "same"])
-    assert said.count("That is not a role. Nothing was written.") == 2 and rec.confirmed == [] and len(rec.put) == 2
+    assert said.count("That is not a role. No confirmation was written, and the note is kept as put to the team.") == 2 and rec.confirmed == [] and len(rec.put) == 2
     assert "confirmed_by" not in texts(root)["Selling.md"] + texts(root)["Calls.md"]
     root, _ = start(tmp_path / "b", Selling=BARE, Calls=bare_calls)
     rec, _ = hold(root, ["Team A lead", "same"])

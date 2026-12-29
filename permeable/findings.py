@@ -207,7 +207,7 @@ def moved(m: Model, figure: str) -> str | None:
     teams = {t for w in works for t in m.links(w, "done_by")}
     if len(works) < 2:
         return None
-    return f"{len(works)} pieces of work across {len(teams)} teams move this figure."
+    return f"{len(works)} pieces of work across {len(teams)} team{'' if len(teams) == 1 else 's'} move this figure."
 
 
 # ---- where someone could start building ------------------------------------------------------------------------------
@@ -253,8 +253,11 @@ def start(m: Model, name: str) -> Start:
         source = m.one(measure, "kept_in") if m.kind(measure) == "figure" else None
         if m.kind(measure) == "figure" and not source:
             said.append(f"nobody has said where {measure} is kept")
-        elif source and (m.get(source, "updated") == "by hand" or m.get(source, "reach") in ("export", "file")):
+        elif source and m.get(source, "updated") == "by hand":
             said.append(f"its measure is kept by hand in {source}")
+        elif source and m.get(source, "reach") in ("export", "file"):
+            said.append(f"a program can read its measure only as {'an export' if m.get(source, 'reach') == 'export' else 'a file'} "
+                        f"from {source}")
         elif source and not m.get(source, "reach"):
             said.append(f"nobody has said how a program could read {source}")
     if not m.one(name, "written_in"):

@@ -271,12 +271,16 @@ def page_(args: argparse.Namespace) -> int:
         return 1
     m = _load(args.map)
     out = Path(args.out) if args.out else m.root.resolve().parent / (m.root.resolve().name + ".html")
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page.render(m), encoding="utf-8")
     for kpi in m.kpis:
         path = m.root / "Canvases" / f"{kpi}.canvas"
         path.parent.mkdir(exist_ok=True)
         path.write_text(canvas.text(m, kpi), encoding="utf-8")
     print(f"Wrote {out} and {len(m.kpis)} canvases in {m.root / 'Canvases'}.")
+    old = sorted(p.name for p in (m.root / "Canvases").glob("*.canvas") if p.stem not in m.kpis)
+    if old:
+        print(f"Left as they were, since no number is named after them now: {', '.join(old)}. Delete them if they are not yours.")
     return 0
 
 

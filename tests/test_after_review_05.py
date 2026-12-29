@@ -176,7 +176,7 @@ def test_a_dispute_and_a_confirmation_say_which_session_they_were_typed_in(tmp_p
 def test_the_read_back_marks_what_was_written_today_and_the_start_says_what_could_not_be_read(tmp_path):
     small.load(tmp_path, Selling=small.without("Selling", "written_in"), Team_A=small.swap("Team A", "stack: [ledger]", "stack: ledger"))
     rec, said = hold(tmp_path, ["ledger", "Guide", "Team A lead", "same"])
-    assert "1 written answers and 0 whole notes in this map could not be read." in said
+    assert "1 written answer and 0 whole notes in this map could not be read." in said
     assert f"  New today. {WRITTEN} Guide" in said and "  New today. Who does this work?" not in said
     assert "  New today. What does this team work with? ledger" in said and "[1 more after this]" in said
     assert sorted(rec.confirmed) == [("Selling", "Team A lead"), ("Team A", "Team A lead")] and model.load(tmp_path).problems == []
