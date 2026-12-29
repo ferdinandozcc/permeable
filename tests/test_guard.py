@@ -62,3 +62,40 @@ def test_the_hook_is_wired_and_answers_with_an_exit_code():
         "command": "python -m permeable check"}}), capture_output=True, text=True, check=False)
     assert allowed.returncode == 0 and allowed.stderr == ""
     assert subprocess.run([sys.executable, str(GUARD)], input="not json", capture_output=True, text=True, check=False).returncode == 0
+
+
+def test_a_dispute_is_not_written_by_a_coding_agent_and_an_empty_line_is_let_through(tmp_path):
+    path = tmp_path / "map" / "Work" / "Selling.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(NOTE, encoding="utf-8")
+    for line in ("disputed_by: Team A lead", "disputed_on: 2026-10-03", "dispute: It is wrong."):
+        assert "confirmation" in call("Edit", file_path=str(path), old_string="rag: amber", new_string=f"rag: amber\n{line}"), line
+        assert "dispute" in call("Bash", command=f"echo '{line}' >> '{path}'"), line
+    assert "dispute" in call("Bash", command=f"python -c \"open('{path}','a').write('disputed_by: Me')\"")
+    assert "dispute" in call("Bash", command=f"echo 'confirmed_by: Me' | dd of='{path}'")
+    empty = "---\ntype: work\nrag:\nasked_on:\nconfirmed_by:\nconfirmed_on:\n---\nA new note from the template.\n"
+    assert call("Write", file_path=str(path.with_name("New.md")), content=empty) is None       # nothing is confirmed by an empty line
+    assert call("Edit", file_path=str(path), old_string="rag: amber", new_string="rag: amber\nasked_on: 2026-10-02") is None
+    assert call("Edit", file_path=str(path), old_string="rag: amber", new_string="rag: amber\ncosts: No dispute: it is cheap.") is None
+
+
+def test_a_map_kept_somewhere_else_is_covered_too(tmp_path):
+    path = tmp_path / "acme" / "Work" / "Selling.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(NOTE, encoding="utf-8")
+    assert "confirmation" in call("Edit", file_path=str(path), old_string="rag: amber", new_string="rag: amber\nconfirmed_by: Me")
+    assert "confirmation" in call("Write", file_path=str(path.with_name("New.md")), content=NOTE)
+    assert call("Edit", file_path=str(path), old_string="rag: amber", new_string="rag: red") is None
+    plain = tmp_path / "acme" / "notes.md"
+    plain.write_text("Minutes.\n", encoding="utf-8")
+    assert call("Edit", file_path=str(plain), old_string="Minutes.", new_string="confirmed_by: said in the meeting") is None
+
+
+def test_a_session_is_not_run_by_a_coding_agent():
+    for cmd in ("python -m permeable --map ../acme session", "python -m permeable --map ../acme session --team 'Field Service'",
+                "echo 'Team A lead' | python3 -m permeable --map x session --team A"):
+        assert "session" in call("Bash", command=cmd), cmd
+    for fine in ("python -m permeable --map ../acme sheet --team 'Field Service'", "python -m permeable --map ../acme page",
+                 "python -m permeable new ../acme --company Acme --as-of 2027-01-11", "python -m pytest tests/test_session.py -q",
+                 "git add permeable/session.py"):
+        assert call("Bash", command=fine) is None, fine
