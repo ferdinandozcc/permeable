@@ -36,7 +36,9 @@ def _and(items: list[str]) -> str:
 
 
 def open_questions(m: Model) -> list[Finding]:
-    return [Finding("open", q.node, f"{q.question} {walk.whom(m, q.node).text}.") for q in walk.opens(m)]
+    return [Finding("open", q.node, f"{q.question} {walk.whom(m, q.node).text}." + (
+        f" An answer was written and could not be read. {q.unread[0].upper()}{q.unread[1:]}." if q.unread else ""))
+            for q in walk.opens(m)]
 
 
 def unconfirmed(m: Model) -> list[Finding]:

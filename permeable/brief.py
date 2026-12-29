@@ -99,7 +99,7 @@ def brief(m: Model, name: str) -> str:
         [n for n in near if m.kind(n) == "link"]
         + [t for n in near for key in ("done_in", "written_in", "published_in") for t in m.links(n, key)]))
     if links:
-        out += ["", "## Links", "", *[f"- {link}, a {m.get(link, 'kind')}. {m.get(link, 'url')}" for link in links]]
+        out += ["", "## Links", "", *[f"- {link}, a {m.get(link, 'kind', 'link')}. {m.get(link, 'url', 'No address in the map.')}" for link in links]]
 
     around = list(dict.fromkeys(near + sources))                 # the note, what it points at, and where its figures live
     asked = [q for q in walk.opens(m) if q.node in around]

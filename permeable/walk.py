@@ -23,6 +23,7 @@ class Open:
     step: int
     question: str
     band: int | None
+    unread: str = ""             # an answer was written and could not be read: what `check` says about it
 
 
 @dataclass(frozen=True)
@@ -52,7 +53,8 @@ def opens(m: Model) -> list[Open]:
                 continue
             answered = all(key in props and (props[key] != [] or key not in schema.LINKS[kind]) for key in ask.keys)
             if not answered:
-                found.append(Open(name, ask.keys, ask.step, ask.question, ask.band))
+                why = next((m.unread[(name, key)] for key in ask.keys if (name, key) in m.unread), "")
+                found.append(Open(name, ask.keys, ask.step, ask.question, ask.band, why))
     return found
 
 

@@ -558,7 +558,8 @@ function lists() {
     h('table', {}, [h('thead', {}, h('tr', {}, ['The number', 'Answered for by', 'Also rests on'].map(t => h('th', {text: t})))), h('tbody', {}, rows)]));
   document.getElementById('questions').replaceChildren(...D.meta.questions.map(q => h('li', {text: q})));
   document.getElementById('fict').textContent = (D.meta.fictional ? D.meta.company + ' is a fictional company. Every team, figure and link here is invented. ' : '')
-    + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.';
+    + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.'
+    + (D.meta.problems ? ' ' + D.meta.problems + (D.meta.problems === 1 ? ' thing in the notes could not be read. It is left out and its question is open again.' : ' things in the notes could not be read. They are left out and their questions are open again.') : '');
 }
 
 // Start here: each step opens what it names and points at it for a few seconds. The map decides what each one opens.

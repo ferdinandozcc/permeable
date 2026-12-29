@@ -75,7 +75,7 @@ def _facts(m: Model, name: str) -> list[list[str]]:
         rows.append(["Reports to", get("reports_to")])
     if kind == "link":
         rows.append(["Kind", get("kind")])
-    return rows
+    return [row for row in rows if row[1] is not None]
 
 
 def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.Open], on: list[str]) -> dict:
@@ -97,8 +97,10 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
             items = [{"text": ", ".join(str(m.get(name, k)) for k in ask.keys if m.get(name, k))}]
         else:
             items = _answer(m, name, ask.keys[0])
+        why = next((q.unread for q in asked if q.keys == ask.keys and q.unread), "")
         answers.append({"q": ask.question, "items": [] if is_open else items, "open": is_open,
-                        "ask": walk.whom(m, name).text if is_open else ""})
+                        "ask": (walk.whom(m, name).text + (". An answer was written and could not be read" if why else ""))
+                        if is_open else ""})
     for key in schema.LINKS[kind]:
         if key not in done and m.links(name, key):
             answers.append({"q": f"What it {schema.READS[key]}", "items": _answer(m, name, key)})
@@ -185,7 +187,7 @@ def data(m: Model) -> dict:
              for person, questions in walk.next_steps(m)]
     return {
         "meta": {"company": m.about["company"], "as_of": m.about["as_of"], "fictional": bool(m.about.get("fictional")),
-                 "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis,
+                 "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis, "problems": len(m.problems),
                  "card": [walk.CARD_W, walk.CARD_H], "questions": [schema.QUESTIONS[step] for step in sorted(schema.QUESTIONS)]},
         "nodes": nodes, "walks": walks,
         "graph": {"nodes": sorted(m.notes), "edges": [[a, b, key] for a in sorted(m.notes) for key, b in m.down(a)]},

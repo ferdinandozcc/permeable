@@ -54,8 +54,10 @@ def agrees(a: float, b: float) -> bool:
     return abs(a - b) <= STEP / 2 + 1e-9
 
 
-def show(value: float, unit: str = "") -> str:
+def show(value: float | None, unit: str = "") -> str:
     """A value as a person would write it: one decimal for a percentage, whole numbers with commas otherwise."""
+    if value is None:
+        return "not set"
     if unit == "%":
         return f"{value:.1f} %"
     whole = abs(value - round(value)) < 1e-9
@@ -65,6 +67,6 @@ def show(value: float, unit: str = "") -> str:
 
 def way(baseline: float, target: float, now: float) -> int | None:
     """How much of the road from the baseline to the target is behind, as a whole percentage."""
-    if target == baseline:
+    if None in (baseline, target, now) or target == baseline:
         return None
     return round((now - baseline) / (target - baseline) * 100)

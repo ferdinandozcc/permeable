@@ -13,10 +13,19 @@ README = model.ROOT / "README.md"
 
 
 def _load(path: str | None) -> model.Model:
+    """A map to walk. One bad answer stops nothing: it is left out and its question is open again.
+
+    Only the map note itself can stop a walk, because the day and the company come from it.
+    """
     m = model.load(Path(path) if path else model.MAP)
-    if m.problems:
-        print(f"{len(m.problems)} problems in the map. Run `python -m permeable check` to read them.", file=sys.stderr)
+    if m.fatal:
+        print("\n".join(m.fatal), file=sys.stderr)
+        print("The map note cannot be read, so nothing can be walked.", file=sys.stderr)
         raise SystemExit(1)
+    if m.problems:
+        many = f"{len(m.problems)} problems" if len(m.problems) != 1 else "1 problem"
+        print(f"{many} in the notes. What could not be read is left out, and its question is open again. "
+              "Run `python -m permeable check` to read them.", file=sys.stderr)
     return m
 
 
@@ -52,6 +61,8 @@ def next_(args: argparse.Namespace) -> int:
         print(f"{person.text}  ({len(questions)})")
         for question in questions:
             print(f"    {question.node}. {question.question}")
+            if question.unread:
+                print(f"        an answer was written and could not be read: {question.unread}")
     return 0
 
 
@@ -137,6 +148,9 @@ def built(m: model.Model) -> dict[Path, str]:
 
 def build(args: argparse.Namespace) -> int:
     m = _load(None)
+    if m.problems:                       # what this repository publishes is built from a map with nothing wrong in it
+        print("The map in this repository has problems, so nothing is built from it.", file=sys.stderr)
+        return 1
     stale = []
     for path, text in built(m).items():
         have = path.read_text(encoding="utf-8") if path.exists() else None

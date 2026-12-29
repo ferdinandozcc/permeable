@@ -27,6 +27,9 @@ class Model:
     notes: dict[str, Note] = field(default_factory=dict)
     about: dict = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
+    fatal: list[str] = field(default_factory=list)                         # the map note itself cannot be read
+    unread: dict[tuple[str, str], str] = field(default_factory=dict)       # (note, property) written, not readable
+    dropped: dict[str, str] = field(default_factory=dict)                  # a note of no known kind, with its path
 
     def kind(self, name: str) -> str:
         return self.notes[name].props.get("type", "")
@@ -137,73 +140,83 @@ def _check_value(kind: object, value: object) -> str | None:
     return None
 
 
-def _check(model: Model, note: Note) -> list[str]:
-    said = list(note.errors)
+def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
+    """What is wrong with one note. Each problem comes with the properties it makes unreadable, if any.
+
+    An unreadable property is left out of the map, so its question is open again and nothing is built on a guess.
+    """
+    said: list[tuple[tuple[str, ...], str]] = [((), error) for error in note.errors]
     props = note.props
-    kind = props.get("type")
+    kind = props["type"]
     if any(c in note.name for c in BANNED):
-        said.append("the file name has a character Obsidian does not allow in a link")
-    if kind not in schema.LINKS:
-        return [*said, f"type must be one of {', '.join(schema.LINKS)}"]
+        said.append(((), "the file name has a character Obsidian does not allow in a link"))
     for key, value in props.items():
         if key.lower() in schema.FORBIDDEN:
-            said.append(f"{key} is refused: a map holds teams and roles, never a person or a figure about one person")
+            said.append(((key,), f"{key} is refused: a map holds teams and roles, never a person or a figure about one person"))
         elif key in schema.LINKS[kind]:
             kinds, many = schema.LINKS[kind][key]
             items = value if isinstance(value, list) else [value]
             if isinstance(value, list) and not many:
-                said.append(f"{key} takes one link, not a list")
+                said.append(((key,), f"{key} takes one link, not a list"))
             for item in items:
                 if not isinstance(item, Link):
-                    said.append(f"{key} must be a link written as \"[[Note name]]\"")
+                    said.append(((key,), f"{key} must be a link written as \"[[Note name]]\""))
+                elif item.name in model.dropped:
+                    said.append(((key,), f"{key} points at [[{item.name}]], a note that could not be read"))
                 elif item.name not in model.notes:
-                    said.append(f"{key} points at [[{item.name}]], which is not a note in this map")
+                    said.append(((key,), f"{key} points at [[{item.name}]], which is not a note in this map"))
                 elif model.kind(item.name) not in kinds:
-                    said.append(f"{key} points at [[{item.name}]], which is a {model.kind(item.name)} "
-                                f"and must be a {' or a '.join(kinds)}")
+                    said.append(((key,), (f"{key} points at [[{item.name}]], which is a {model.kind(item.name)} "
+                                          f"and must be a {' or a '.join(kinds)}")))
         elif key in schema.FIELDS[kind] or key in schema.COMMON:
             problem = _check_value({**schema.FIELDS[kind], **schema.COMMON}[key], value)
             if problem:
-                said.append(f"{key} {problem}")
+                said.append(((key,), f"{key} {problem}"))
         else:
-            said.append(f"{key} is not a property of a {kind}")
+            said.append(((key,), f"{key} is not a property of a {kind}"))
     for key in schema.REQUIRED.get(kind, ()):
         if key not in props:
-            said.append(f"a {kind} needs {key}")
-    if ("confirmed_by" in props) != ("confirmed_on" in props):
-        said.append("confirmed_by and confirmed_on go together")
+            said.append(((), f"a {kind} needs {key}"))
+    signed = tuple(key for key in ("confirmed_by", "confirmed_on") if key in props)
+    if len(signed) == 1:
+        said.append((signed, "confirmed_by and confirmed_on go together"))
     as_of, on = model.about.get("as_of"), props.get("confirmed_on")
     if all(isinstance(d, str) and DATE.match(d) for d in (as_of, on)) and on > as_of:
-        said.append(f"confirmed_on is {on}, after the day the map describes ({as_of})")
+        said.append((signed, f"confirmed_on is {on}, after the day the map describes ({as_of})"))
     asked = {key for ask in schema.ASKS[kind] for key in ask.keys}
     for key in props.get("does_not_apply", []) if isinstance(props.get("does_not_apply"), list) else []:
         if key not in asked:
-            said.append(f"does_not_apply names {key}, which is not a question asked of a {kind}")
+            said.append(((), f"does_not_apply names {key}, which is not a question asked of a {kind}"))
         elif key in props:
-            said.append(f"{key} is answered and also listed under does_not_apply")
+            said.append(((), f"{key} is answered and also listed under does_not_apply"))
     if "@" in str(props.get("contact", "")):
-        said.append("contact must be a role, and channel the place to reach it, not a person's address")
+        said.append((("contact",), "contact must be a role, and channel the place to reach it, not a person's address"))
     if kind == "link" and isinstance(props.get("url"), str) and not props["url"].startswith("https://"):
-        said.append("url must start with https://")
+        said.append((("url",), "url must start with https://"))
     if kind == "calculation" and isinstance(props.get("expression"), str) and isinstance(props.get("names"), list):
         names, inputs = [str(n) for n in props["names"]], props.get("inputs", [])
+        off = ("expression",)                    # a calculation that does not add up is not worked out at all
         try:
             used = calc.names_in(props["expression"])
             if used - set(names):
-                said.append(f"the expression uses {', '.join(sorted(used - set(names)))}, which names does not list")
+                said.append((off, f"the expression uses {', '.join(sorted(used - set(names)))}, which names does not list"))
             if set(names) - used:
-                said.append(f"names lists {', '.join(sorted(set(names) - used))}, which the expression never uses")
+                said.append((off, f"names lists {', '.join(sorted(set(names) - used))}, which the expression never uses"))
         except ValueError as problem:
-            said.append(str(problem))
+            said.append((off, str(problem)))
         if isinstance(inputs, list) and inputs and len(inputs) != len(names):
-            said.append(f"names has {len(names)} entries and inputs has {len(inputs)}, they go in pairs")
+            said.append((off, f"names has {len(names)} entries and inputs has {len(inputs)}, they go in pairs"))
         if len(set(names)) != len(names):
-            said.append("names repeats an entry")
+            said.append((off, "names repeats an entry"))
     return said
 
 
 def load(root: Path = MAP) -> Model:
-    """Read a map. Problems are collected, never raised, so one bad note does not hide the others."""
+    """Read a map. Problems are collected, never raised, so one bad note does not hide the others.
+
+    A property that cannot be read is left out, and the walk asks its question again. A note of no known kind is
+    left out whole. Only the map note itself can stop a walk, and `fatal` says why.
+    """
     model = Model(root=Path(root))
     seen: dict[str, str] = {}
     abouts = []
@@ -220,18 +233,31 @@ def load(root: Path = MAP) -> Model:
             seen[note.name] = note.path
             model.notes[note.name] = note
     if len(abouts) != 1:
-        model.problems.append(f"a map needs exactly one note with type: map, this one has {len(abouts)}")
+        model.fatal.append(f"a map needs exactly one note with type: map, this one has {len(abouts)}")
     for about in abouts[:1]:
         model.about = dict(about.props, text=about.first, path=about.path)
         for key, kind in schema.ABOUT.items():
             problem = "is missing" if key not in about.props else _check_value(kind, about.props[key])
             if problem:
-                model.problems.append(f"{about.path}: {key} {problem}")
+                model.fatal.append(f"{about.path}: {key} {problem}")
         model.problems += [f"{about.path}: {key} is not a property of the map note"
                            for key in about.props if key not in schema.ABOUT and key not in schema.ABOUT_OPTIONAL]
         model.problems += [f"{about.path}: {error}" for error in about.errors]
+    model.problems = model.fatal + model.problems
     for name in sorted(model.notes):
-        model.problems += [f"{model.notes[name].path}: {problem}" for problem in _check(model, model.notes[name])]
+        note = model.notes[name]
+        if note.props.get("type") not in schema.LINKS:
+            model.dropped[name] = note.path
+            model.problems += [f"{note.path}: {problem}" for problem in
+                               [*note.errors, f"type must be one of {', '.join(schema.LINKS)}"]]
+    for name in model.dropped:
+        del model.notes[name]
+    for name in sorted(model.notes):
+        for keys, problem in _check(model, model.notes[name]):
+            model.problems.append(f"{model.notes[name].path}: {problem}")
+            model.unread.update({(name, key): problem for key in keys if (name, key) not in model.unread})
+    for name, key in model.unread:
+        model.notes[name].props.pop(key, None)
     for item in model.about.get("objectives", []) if isinstance(model.about.get("objectives"), list) else []:
         if not isinstance(item, Link) or item.name not in model.notes or model.kind(item.name) != "objective":
             model.problems.append(f"{model.about['path']}: objectives must list objectives, as \"[[Note name]]\"")

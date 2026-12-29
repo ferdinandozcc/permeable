@@ -129,7 +129,7 @@ Start with three numbers and one team. That is a map. A whole company is not one
 4. Write what they tell you as notes, from the other templates. Leave `confirmed_by` empty until someone on that team has read the note.
 5. Run it again. Each round takes the map one step further back from the number.
 
-`python -m permeable --map your-folder check` reads every note and says what is wrong with it.
+`python -m permeable --map your-folder check` reads every note and says what is wrong with it. A mistake in one note stops nothing. The answer that cannot be read is left out, its question is open again, and every other command still runs. Only the map note itself can stop a walk.
 
 Some answers could come from a system and some only from a person. permeable reads no system today, so every answer is typed.
 
