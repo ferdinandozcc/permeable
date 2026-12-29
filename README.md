@@ -2,7 +2,9 @@
 
 **Pick a number your company reports. Walk back through it to the data, the work and the team behind it. Count every question nobody has answered, and say who can answer it.**
 
-![A walk back from one number, a note opened, the questions nobody has answered, and the whole map](docs/tour.gif)
+**[Open the live demo](https://ferdinandozcc.github.io/permeable/)** and follow the steps under "Start here".
+
+[![A walk back from one number, a note opened, the questions nobody has answered, and the whole map](docs/tour.gif)](https://ferdinandozcc.github.io/permeable/)
 
 > Ombrel is a fictional company. Every team, figure, system and link in this repository is invented.
 
@@ -44,7 +46,7 @@ For 3 of the 12 pieces of work the map holds what a first conversation with the 
 
 ## Start here
 
-1. Open `docs/index.html` in a browser. Pick a number at the top, then select any card under it.
+1. Open the [live demo](https://ferdinandozcc.github.io/permeable/), or `docs/index.html` in a browser. Follow the steps under "Start here", or pick a number at the top and select any card under it.
 2. Run a walk in a terminal with the commands below.
 3. Open the `map` folder in Obsidian as a vault. Every note is one thing, and `Canvases` holds one canvas for each number.
 

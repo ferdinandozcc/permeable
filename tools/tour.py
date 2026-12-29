@@ -21,9 +21,10 @@ OUT = ROOT / "docs" / "tour.gif"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 PINE = (23, 63, 68)
 SIZE = {"width": 1360, "height": 860}
-TOP = "() => window.scrollTo(0, document.querySelector('.bar').getBoundingClientRect().top + window.scrollY - 14)"
+TOP = "() => window.scrollTo(0, document.getElementById('guide').getBoundingClientRect().top + window.scrollY - 14)"
 LISTS = ("() => { document.querySelectorAll('#lists > div').forEach(d => { d.querySelector('details').open = true; }); "
-         "document.getElementById('lists').scrollIntoView(); window.scrollBy(0, -16); }")
+         "document.getElementById('lists').scrollIntoView(); "
+         "window.scrollBy(0, -16 - document.getElementById('guide').offsetHeight); }")
 STEPS = [
     ("Start at a number. Each layer answers one question about the layer above", [TOP]),
     ("Select a card to see what leads to it, what it rests on and who to ask",
