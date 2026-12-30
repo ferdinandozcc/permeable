@@ -1,0 +1,30 @@
+{
+  "draft_id": "df24775e37c73c4c",
+  "note": "Support Tooling",
+  "note_kind": "team",
+  "key": "ai_tools",
+  "value": [
+    "drafting assistant"
+  ],
+  "value_type": "list",
+  "quote": "Support Tooling may use the drafting assistant that comes with the support bot, and no other AI tool.",
+  "quote_start": 94,
+  "quote_end": 195,
+  "quote_sha256": "e968af9fff93a50882aad1d0374ad6b4a8fd86004c769d943c2a604e3ad338b3",
+  "document": "Support tooling notes.md",
+  "document_date": "2026-10-15",
+  "section_heading": "Tools",
+  "made_from": {
+    "Support tooling notes.md": "be589b00c01a71c6d53050a622e72547dffc4dd5f8dc7795925da4c6f9d1f91a"
+  },
+  "note_sha256": "045fcf7e8dd084e1fe444ea3f69b38f789f9fc7c357792f3bf84631cd61e6f30",
+  "map_as_of": "2026-11-02",
+  "provider": "example",
+  "model": "",
+  "model_version": "",
+  "prompt_version": "",
+  "run_id": "",
+  "attempt": 1,
+  "tokens_in": 0,
+  "tokens_out": 0
+}

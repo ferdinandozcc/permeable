@@ -1,0 +1,28 @@
+{
+  "draft_id": "c05aababd18f41e9",
+  "note": "Seller dispatch on time",
+  "note_kind": "work",
+  "key": "shows_after_days",
+  "value": 21,
+  "value_type": "number",
+  "quote": "- A change to Seller dispatch on time shows in late deliveries after about 21 days, once the orders already open have shipped.",
+  "quote_start": 319,
+  "quote_end": 445,
+  "quote_sha256": "279a99f14d846669478870fd855c22678466f18324918d1e71fc30b2302efe84",
+  "document": "Seller standards.md",
+  "document_date": "2026-09-30",
+  "section_heading": "Dispatch",
+  "made_from": {
+    "Seller standards.md": "ee0b135b8ab4ac05d1592823419119dfb47c47ac45f3071badf45193a806ec7b"
+  },
+  "note_sha256": "da11cf19b60ab49d436537c8040d76e3a578853de106bc4174c1d38bfea6c516",
+  "map_as_of": "2026-11-02",
+  "provider": "example",
+  "model": "",
+  "model_version": "",
+  "prompt_version": "",
+  "run_id": "",
+  "attempt": 1,
+  "tokens_in": 0,
+  "tokens_out": 0
+}

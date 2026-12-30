@@ -13,7 +13,8 @@ REC = session.Record(team="Field Service", on="2027-01-12",
                      confirmed=[("Dispatch", "Field Service lead")], disputed=[("Parts", "Field Service lead", "We count stock on Mondays.")],
                      put=["Rota"], not_reached=["Vans", "Depot"])
 LINE = {"on": "2027-01-12", "answered": 2, "answered_in_part": 1, "left_open": 1, "closed": 1, "notes_added": 1, "confirmed": 1,
-        "disputed": 1, "read_back_and_left": 1, "not_reached": 2}
+        "disputed": 1, "read_back_and_left": 1, "not_reached": 2, "drafts_shown": 0, "drafts_accepted": 0, "drafts_refused": 0,
+        "drafts_taken_back": 0}
 
 
 def test_a_record_gives_a_day_and_counts_and_none_of_its_words():

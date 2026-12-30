@@ -2,6 +2,11 @@
 
 A person runs this at a terminal with the team in the room. The code asks and writes. It answers nothing itself:
 an answer left empty stays an open question, and a confirmation or a dispute is typed by a person in the team's name.
+
+One thing is written that nobody typed out. When the person holding the session names a folder of documents, the
+drafts made from them are checked by code and shown one at a time, and a draft is written into its note only when that
+person types `accept` in full. The note then says which answer was taken from a draft, until the team confirms or
+disputes it.
 """
 from __future__ import annotations
 
@@ -9,7 +14,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import model, page, schema, walk, write
+from . import drafts, model, page, schema, walk, write
 from .model import Model
 from .notes import Link
 
@@ -71,6 +76,14 @@ class Record:
     withdrawn: list[tuple[str, str]] = field(default_factory=list)         # note, the dispute a confirmation ended
     put: list[str] = field(default_factory=list)                           # read back and neither confirmed nor disputed
     unwritten: list[tuple[str, str]] = field(default_factory=list)         # note, why what the team said could not be written
+    drafts_shown: list[str] = field(default_factory=list)                  # each draft put to the person, in a line
+    drafts_accepted: list[tuple[str, str, str]] = field(default_factory=list)     # note, property, the line it was shown as
+    drafts_refused: list[str] = field(default_factory=list)                # a draft code refused, with why
+    drafts_back: list[str] = field(default_factory=list)                   # accepted, then taken back in the same session
+    drafts_over: list[str] = field(default_factory=list)                   # not shown, because a session shows only so many
+    drafts_stopped: list[str] = field(default_factory=list)                # not shown, because the person typed stop
+    drafts_unread: list[str] = field(default_factory=list)                 # a file under Drafts that could not be read
+    undo: dict = field(default_factory=dict)                               # (note, property) -> the note before and after a draft went in
     path: str = ""
 
 
@@ -234,7 +247,8 @@ def _team(m: Model, team: str | None) -> str | None:
     return found
 
 
-def _write(root: Path, m: Model, item: Item, key: str, value: object, new: list[tuple[str, str]], on: str) -> tuple[Model, str]:
+def _write(root: Path, m: Model, item: Item, key: str, value: object, new: list[tuple[str, str]], on: str,
+           also: dict | None = None) -> tuple[Model, str]:
     """Write one answer and read the map again. If the map cannot read it, put everything back and say why."""
     path = root / m.notes[item.node].path
     before, made = path.read_bytes(), []
@@ -242,7 +256,7 @@ def _write(root: Path, m: Model, item: Item, key: str, value: object, new: list[
         for kind, name in new:
             made.append(write.stub(root, kind, name, on))       # one at a time, so a failure half way leaves none behind
         dated = {"as_of": on} if key in ("rag", "status") and "as_of" in schema.FIELDS[m.kind(item.node)] else {}
-        write.set_keys(path, {key: value, **dated, "changed_on": on})       # a state typed today is the state as of today
+        write.set_keys(path, {key: value, **dated, **(also or {}), "changed_on": on})       # a state typed today is the state as of today
         again = model.load(root)
         why = again.unread.get((item.node, key), "")
         if not why and key not in again.notes[item.node].props:
@@ -371,6 +385,8 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
                  for question in [ask_.question]}
         for question, text in answers(m, name):
             say(f"  {'New today. ' if question in fresh else ''}{question} {text}")
+        for entry in m.get(name, "drafted_from") or []:
+            say(f"  Taken from a draft, and typed by nobody. {entry}. Read the answer to the team as a draft.")
         say(f"  {m.said(name)}")
         text = " ".join(ask("  Confirmed by > ").split())
         path = root / m.notes[name].path
@@ -392,7 +408,8 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
             who = " ".join(ask("  Who says so? A role > ").split())
             words = " ".join(ask("  In the team's words, what is wrong? No names of people > ").split())
             if who and words and "@" not in who + words:
-                if put({"asked_on": on, "disputed_by": who, "disputed_on": on, "dispute": words, "said_in": rec.path}):
+                if put({"asked_on": on, "disputed_by": who, "disputed_on": on, "dispute": words, "said_in": rec.path,
+                        "drafted_from": None}):
                     rec.disputed.append((name, who, words))
                 continue
             say("  A dispute needs a role and the team's words, and no address in either. No dispute was written, "
@@ -406,15 +423,117 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
             continue
         ended = str(m.get(name, "dispute") or "a dispute that could not be read") if m.argued(name) else None
         if put({"asked_on": on, "changed_on": None, "confirmed_by": text, "confirmed_on": on, "disputed_by": None,
-                "disputed_on": None, "dispute": None, "dispute_about": None, "said_in": rec.path}):
+                "disputed_on": None, "dispute": None, "dispute_about": None, "said_in": rec.path, "drafted_from": None}):
             role = text
             rec.confirmed.append((name, role))
             if ended:
                 rec.withdrawn.append((name, ended))
 
 
-def run(root: Path, team: str | None, on: str | None, ask, say) -> Record:
-    """Hold a session on one map. `ask` takes a prompt and gives back the line a person typed. `say` shows them a line."""
+def _line(c: drafts.Checked) -> str:
+    d = c.draft
+    return f"{d.note}. {d.key}. {drafts.said(d.value)}, from {d.document}" + (f" of {d.document_date}" if d.document_date else ", which has no day")
+
+
+def _drafts(root: Path, m: Model, team: str | None, on: str, folder: Path, ask, say, rec: Record) -> Model:
+    """Show the drafts code has nothing against, one at a time, and write one only when `accept` is typed in full."""
+    found = drafts.every(m, folder)
+    rec.drafts_unread = [f"{name}, because {why}" for name, why in found.unread]
+    rec.drafts_refused = [f"{_line(c)}. {' '.join(why for _, why in c.reasons)}" for c in found.refused
+                          if c.draft.note not in m.notes or belongs(m, c.draft.note, team, also_nobodys=True)]
+    order = {(item.node, key): place for place, item in enumerate(items(m, team)) for key in item.keys}
+    queue = sorted((c for c in found.shown if (c.draft.note, c.draft.key) in order),
+                   key=lambda c: (order[(c.draft.note, c.draft.key)], c.draft.draft_id))
+    say(f"\n{many(len(queue), 'draft')} from {folder.name} can be shown, and {many(len(rec.drafts_refused), 'draft was', 'drafts were')} refused by code."
+        + (f" {many(len(rec.drafts_unread), 'file')} under Drafts could not be read." if rec.drafts_unread else "")
+        + (f" A session shows {drafts.LIMIT} at most." if len(queue) > drafts.LIMIT else ""))
+    if queue:
+        say(f"Read the document and the sentence before the value. Type {drafts.ACCEPT} in full to take a draft. Anything else "
+            f"leaves it, and the question is asked as usual. {STOP} leaves the rest.")
+    while queue and len(rec.drafts_shown) < drafts.LIMIT:
+        c = queue.pop(0)
+        d = c.draft
+        c = drafts.again(m, folder, d)                          # a draft taken a moment ago may have changed the note this one is for
+        if c.reasons:
+            why = " ".join(reason for _, reason in c.reasons)
+            say(f"\n{d.note}. A draft for {d.key} is no longer shown. {why}")
+            rec.drafts_refused.append(f"{_line(c)}. Before it was shown. {why}")
+            continue
+        say("\n" + "\n".join(drafts.lines(m, c)))
+        rec.drafts_shown.append(_line(c))
+        typed = " ".join(ask(f"  {drafts.ACCEPT}, or nothing to leave it > ").split()).lower()
+        if typed == STOP:
+            rec.drafts_stopped = [_line(left) for left in queue]
+            say(f"  {many(len(queue), 'draft')} not shown.")
+            queue = []
+            break
+        if typed != drafts.ACCEPT:
+            say("  Left. Nothing was written.")
+            continue
+        m = model.load(root)
+        now = drafts.again(m, folder, d)                        # everything once more, at the moment it is taken
+        if now.reasons:
+            say("  Not written. " + " ".join(why for _, why in now.reasons))
+            rec.drafts_refused.append(f"{_line(c)}. At the moment it was accepted. {' '.join(why for _, why in now.reasons)}")
+            continue
+        value = ([Link(name) for name in d.value] if d.value_type == "links" else Link(d.value) if d.value_type == "link"
+                 else int(d.value) if d.value_type == "number" and float(d.value).is_integer() else d.value)
+        item = Item(d.note, (d.key,), d.key)
+        from_ = [*(m.get(d.note, "drafted_from") or []), drafts.source(d)]
+        path = root / m.notes[d.note].path
+        before = path.read_bytes()
+        m, why = _write(root, m, item, d.key, value, [], on, {"drafted_from": from_})
+        if not why and drafts.source(d) not in (m.get(d.note, "drafted_from") or []):
+            path.write_bytes(before)                            # the answer went in and the line that says it was drafted did not
+            m, why = model.load(root), "the line that says where the answer was drafted from could not be read back"
+        if why:
+            say(f"  Not written. The map could not read that. {why[:1].upper() + why[1:]}.")
+            rec.drafts_refused.append(f"{_line(c)}. The map could not read it. {why}")
+            continue
+        rec.drafts_accepted.append((d.note, d.key, _line(c)))
+        rec.undo[(d.note, d.key)] = (before, path.read_bytes())
+        rec.new_today.add((d.note, d.key))
+        say(f"  Written into {d.note} as taken from a draft. The team has not confirmed it.")
+    rec.drafts_over = [_line(c) for c in queue]
+    if queue:
+        say(f"\n{many(len(queue), 'draft waits', 'drafts wait')} for the next session.")
+    return m
+
+
+def _take_back(root: Path, m: Model, on: str, ask, say, rec: Record) -> Model:
+    """Before anything is read back, any draft accepted in this session can be taken out of its note again."""
+    while rec.drafts_accepted:
+        say(f"\n{many(len(rec.drafts_accepted), 'draft was', 'drafts were')} accepted in this session.")
+        for number, (_, _, line) in enumerate(rec.drafts_accepted, 1):
+            say(f"  {number}. {line}")
+        typed = " ".join(ask("  The number of one to take it back, or nothing to keep them > ").split())
+        if not typed.isdigit() or not 1 <= int(typed) <= len(rec.drafts_accepted):
+            break
+        note, key, line = rec.drafts_accepted[int(typed) - 1]
+        path = root / m.notes[note].path
+        rest = [entry for entry in m.get(note, "drafted_from") or [] if not str(entry).startswith(f"{key} from ")]
+        before, after = rec.undo[(note, key)]
+        if path.read_bytes() == after:                          # nothing else was typed into the note since, so it goes back whole
+            why = _safely(path, lambda path=path, before=before: path.write_bytes(before))
+        else:
+            why = _safely(path, lambda path=path, key=key, rest=rest: write.set_keys(path, {key: None, "drafted_from": rest or None, "changed_on": on}))
+        if why:
+            say(f"  Nothing was changed. {why[:1].upper() + why[1:]}.")
+            break
+        rec.drafts_accepted.pop(int(typed) - 1)
+        rec.drafts_back.append(line)
+        rec.new_today.discard((note, key))
+        m = model.load(root)
+        rec.left += [(q.node, q.question) for q in walk.opens(m) if q.node == note and key in q.keys and (q.node, q.question) not in rec.left]
+        say(f"  Taken out of {note}. The question is open again.")
+    return m
+
+
+def run(root: Path, team: str | None, on: str | None, ask, say, documents: Path | None = None) -> Record:
+    """Hold a session on one map. `ask` takes a prompt and gives back the line a person typed. `say` shows them a line.
+
+    With a folder of documents named, the drafts under Drafts/ are checked against it and shown before the questions.
+    """
     root = Path(root)
     m = model.load(root)
     if m.fatal:
@@ -453,6 +572,8 @@ def run(root: Path, team: str | None, on: str | None, ask, say) -> Record:
     if m.unread or m.dropped:
         say(f"{many(len(m.unread), 'written answer')} and {many(len(m.dropped), 'whole note')} in this map could not be read. "
             "What is a question of the walk is asked again here, and `check` lists them all.")
+    if documents is not None:
+        m = _drafts(root, m, team, on, Path(documents), ask, say, rec)
     done: set[tuple[str, tuple[str, ...]]] = set()
     again = True
     try:
@@ -473,13 +594,15 @@ def run(root: Path, team: str | None, on: str | None, ask, say) -> Record:
         m = model.load(root)
         rec.left += [(i.node, i.question) for i in items(m, team) if (i.node, i.keys) not in done and not i.extra
                      and (i.node, i.question) not in rec.left]
+    m = _take_back(root, m, on, ask, say, rec)
     if team:
         _read_back(root, m, team, on, ask, say, rec)
     else:
         say("\nNo team was named, so nothing is read back and nothing is confirmed. A confirmation is a team's to give.")
     (root / rec.path).parent.mkdir(exist_ok=True)
     (root / rec.path).write_text(record(rec), encoding="utf-8")
-    say(f"\n{len(rec.answered)} answered, {len(rec.left)} left open, {many(len(rec.confirmed), 'note')} confirmed, "
+    took = f", {many(len(rec.drafts_accepted), 'draft')} accepted" if documents is not None else ""
+    say(f"\n{len(rec.answered)} answered{took}, {len(rec.left)} left open, {many(len(rec.confirmed), 'note')} confirmed, "
         f"{len(rec.disputed)} disputed{f', {len(rec.unwritten)} could not be written' if rec.unwritten else ''}. Kept in {rec.path}.")
     return rec
 
@@ -497,6 +620,9 @@ def record(rec: Record) -> str:
     """The note kept of a session. It is not part of the map, and the walk does not read it."""
     out = [f"# Session with {rec.team or 'no team named'} on {rec.on}", "",
            "Written by `python -m permeable session` from what was typed at the terminal. No model wrote this."]
+    if rec.drafts_accepted or rec.drafts_back:
+        out.append("An answer under Drafts accepted was not typed. It was taken from a draft when the person holding the "
+                   "session typed accept in full, and its note says so until the team confirms or disputes it.")
     if rec.moved_from:
         out.append(f"The map described {rec.moved_from} before this session and describes {rec.on} after it.")
 
@@ -515,6 +641,13 @@ def record(rec: Record) -> str:
     part("Read back and left", list(rec.put))
     part("Read back, and what the team said could not be written", [f"{name}. {why}" for name, why in rec.unwritten])
     part("Not reached in the read back", list(rec.not_reached))
+    part("Drafts shown", list(rec.drafts_shown))
+    part("Drafts accepted", [line for _, _, line in rec.drafts_accepted])
+    part("Drafts taken back", list(rec.drafts_back))
+    part("Drafts refused by code", list(rec.drafts_refused))
+    part("Drafts not shown, over the limit for one session", list(rec.drafts_over))
+    part("Drafts not shown, because the person stopped", list(rec.drafts_stopped))
+    part("Files under Drafts that could not be read", list(rec.drafts_unread))
     return "\n".join(out) + "\n"
 
 

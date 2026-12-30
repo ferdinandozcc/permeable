@@ -16,7 +16,7 @@ from pathlib import Path
 
 PROTECTED = ("CLAUDE.md", "tools/guard.py", ".claude/settings.json", "sessions.json")
 BUILT = ("docs/index.html", "docs/peldry/index.html", "/Canvases/", "FIRST_SESSION.md")
-CONFIRMS = re.compile(r"^\s*(?:confirmed_(?:by|on)|disputed_(?:by|on)|dispute)\s*:[ \t]*\S.*$", re.MULTILINE)
+CONFIRMS = re.compile(r"^\s*(?:confirmed_(?:by|on)|disputed_(?:by|on)|dispute|drafted_from)\s*:[ \t]*\S.*$", re.MULTILINE)
 WRITES = re.compile(r"(^|\s|;|&)(rm|mv|cp|tee|dd|truncate|touch|sed\s+-i|perl\s+-pi|python3?\s+-c)\b|>>?|git\s+(checkout|restore)\s+--?\s")
 NOT_YOURS = "is not changed by a coding agent (CLAUDE.md). Propose the change in the pull request text."
 
@@ -48,7 +48,7 @@ def check(call: dict) -> str | None:
         hit = next((x for x in BUILT if x in cmd), None)
         if hit and writes:
             return f"Refused: {hit} is built by `python -m permeable build`, never by hand (CLAUDE.md)."
-        if writes and re.search(r"confirmed_(by|on)|disputed_(by|on)|\bdispute\s*:", cmd):
+        if writes and re.search(r"confirmed_(by|on)|disputed_(by|on)|\bdispute\s*:|\bdrafted_from\s*:", cmd):
             return "Refused: a confirmation or a dispute is the team's to give, a coding agent does not write one (CLAUDE.md)."
         if re.search(r"-m\s+permeable\b.*\ssession(\s|$)", cmd):
             return "Refused: a session is held by a person with the team in the room, never by a coding agent (CLAUDE.md)."

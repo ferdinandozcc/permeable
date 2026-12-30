@@ -1,0 +1,30 @@
+{
+  "draft_id": "83aeaf97e201ce37",
+  "note": "Listing accuracy checks",
+  "note_kind": "work",
+  "key": "measured_by",
+  "value": [
+    "Share of listings corrected after a complaint"
+  ],
+  "value_type": "links",
+  "quote": "Listing accuracy checks are measured by the share of listings corrected after a customer complaint.",
+  "quote_start": 98,
+  "quote_end": 197,
+  "quote_sha256": "1edead2b5b3b2d5e0168f44786ba6a497172a961ebddb98bd2c3f167bec30f3a",
+  "document": "Catalogue handbook.md",
+  "document_date": "2026-08-01",
+  "section_heading": "Checks",
+  "made_from": {
+    "Catalogue handbook.md": "ee07573d1575a5e5ab5e5bc9ad22a7e5eca8d4aba7b74d2c393dab57f0201a1a"
+  },
+  "note_sha256": "5a6bd8c889fb8121c0c96772f611f0e9855da8478507a08712f7ff4e0c0a7159",
+  "map_as_of": "2026-11-02",
+  "provider": "example",
+  "model": "",
+  "model_version": "",
+  "prompt_version": "",
+  "run_id": "",
+  "attempt": 1,
+  "tokens_in": 0,
+  "tokens_out": 0
+}

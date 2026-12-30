@@ -46,7 +46,7 @@ def test_it_proposes_nothing_and_writes_nothing():
     assert (_tree(MAP), _tree(DOCS)) == before
     assert set(find.Hit.__dataclass_fields__) == {"node", "key", "document", "on", "heading", "start", "end", "text", "old"}   # no value, no answer
     assert out.endswith("Nothing was proposed and nothing was written. A sentence here is a place to look, and it may be about something else.")
-    assert not (MAP / "Drafts").exists()
+    assert not [p for p in (MAP / "Drafts").iterdir() if p.suffix != ".json"]        # the example's drafts were written out, and `find` adds none
 
 
 def test_it_never_looks_for_what_only_a_team_can_say():
@@ -130,7 +130,7 @@ def test_the_notes_name_in_the_heading_counts_and_the_best_sentence_comes_first(
 def test_a_drafts_folder_inside_a_map_is_not_read_as_notes(tmp_path):
     copy = tmp_path / "peldry"
     shutil.copytree(MAP, copy)
-    (copy / "Drafts").mkdir()
+    (copy / "Drafts").mkdir(exist_ok=True)
     (copy / "Drafts" / "Contact reason coding.md").write_text('---\ntype: work\ndone_by:\n  - "[[Customer Service]]"\n---\nA draft.\n', encoding="utf-8")
     (copy / "Drafts" / "loose.md").write_text("no properties at all\n", encoding="utf-8")
     again = model.load(copy)

@@ -1,0 +1,30 @@
+{
+  "draft_id": "6d176a40a0f7ada0",
+  "note": "Sending each contact reason to the team that owns it",
+  "note_kind": "work",
+  "key": "measured_by",
+  "value": [
+    "Contacts with a reason code"
+  ],
+  "value_type": "links",
+  "quote": "Sending each contact reason to the team that owns it is not written down anywhere and is measured by nothing.",
+  "quote_start": 419,
+  "quote_end": 528,
+  "quote_sha256": "a93c081679d22ff004e58e33860f37a42b3e2ee03466f49ae534d13847c99e36",
+  "document": "Weekly service review.md",
+  "document_date": "2026-10-26",
+  "section_heading": "Contact reasons",
+  "made_from": {
+    "Weekly service review.md": "0a7732bfd7ac8a50612ee0169f9b6bf67ab3bc4a4399a45e7190006d518d751e"
+  },
+  "note_sha256": "efd01f6ead0e59da75706636157acc9e61c4359b2403d11ab0f4980327a235d2",
+  "map_as_of": "2026-11-02",
+  "provider": "example",
+  "model": "",
+  "model_version": "",
+  "prompt_version": "",
+  "run_id": "",
+  "attempt": 1,
+  "tokens_in": 0,
+  "tokens_out": 0
+}

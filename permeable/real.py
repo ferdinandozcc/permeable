@@ -16,7 +16,9 @@ from .model import day
 
 TITLES = {"Answered": "answered", "Answered in part": "answered_in_part", "Left open": "left_open",
           "Closed as not applying": "closed", "Notes added": "notes_added", "Confirmed": "confirmed", "Disputed": "disputed",
-          "Read back and left": "read_back_and_left", "Not reached in the read back": "not_reached"}
+          "Read back and left": "read_back_and_left", "Not reached in the read back": "not_reached",
+          "Drafts shown": "drafts_shown", "Drafts accepted": "drafts_accepted", "Drafts refused by code": "drafts_refused",
+          "Drafts taken back": "drafts_taken_back"}
 KEYS = tuple(TITLES.values())
 EMPTY = ("No session has been held with a real person yet. This section stays empty until one has been. When it has, it "
          "will show the day and counts and nothing else, because the map of a real company and the record of a session "
