@@ -23,6 +23,14 @@ python -m permeable new ../first-map --company "The company" --as-of 2027-01-12 
 
 Use the real day. `new` leaves one empty note for the number and nothing else.
 
+## If they share documents beforehand
+
+Put them in a folder outside the map, each with a line `Date: 2027-01-05` at its top. Once the map has a few notes, this shows the sentences that name a note and its open question together. It proposes no answer and writes nothing.
+
+```
+python -m permeable --map ../first-map find --in ../their-documents
+```
+
 ## In the room
 
 1. Ask and type. With no team named, the session asks every open question and confirms nothing. Type what the person says, in their words. Press Enter on a question they cannot answer, and it stays open.

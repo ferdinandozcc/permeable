@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import brief, canvas, demo, findings, model, page, real, schema, session, walk, write
+from . import brief, canvas, demo, find, findings, model, page, real, schema, session, walk, write
 
 DOCS = model.ROOT / "docs"
 README = model.ROOT / "README.md"
@@ -275,6 +275,16 @@ def new(args: argparse.Namespace) -> int:
     return 0
 
 
+def find_(args: argparse.Namespace) -> int:
+    folder = Path(args.documents)
+    if not folder.is_dir():
+        print(f"{folder} is not a folder.", file=sys.stderr)
+        return 2
+    m = _load(args.map)
+    print(find.text(m, find.find(m, folder)))
+    return 0
+
+
 def counts(args: argparse.Namespace) -> int:
     if not args.map:
         print("`counts` is for a map of your own. Say which with --map.", file=sys.stderr)
@@ -375,6 +385,9 @@ def main(argv: list[str] | None = None) -> int:
     six.add_argument("--team", required=True)
     six.add_argument("--number", help="only what is on this number's walk")
     six.set_defaults(run=sheet)
+    look = sub.add_parser("find", help="sentences in a folder of documents that may answer an open question. It proposes nothing")
+    look.add_argument("--in", dest="documents", required=True, help="the folder of documents, kept outside the map")
+    look.set_defaults(run=find_)
     sub.add_parser("counts", help="the day and the counts of each session on record, and nothing else from the map").set_defaults(run=counts)
     seven = sub.add_parser("page", help="write the page and the canvases of a map of your own")
     seven.add_argument("--out", help="where to write the page (next to the map folder if not given)")
