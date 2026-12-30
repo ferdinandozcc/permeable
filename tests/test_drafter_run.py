@@ -362,7 +362,9 @@ def test_the_table_does_not_change_when_a_run_is_recorded_and_each_run_has_its_o
     assert cli.main(["table", "--check"]) == 0
     (read / "1.md").write_text((read / "1.md").read_text(encoding="utf-8").replace("1 of", "9 of"), encoding="utf-8")
     assert cli.main(["table", "--check"]) == 1                                       # a reading typed by hand
+    (read / "1.md").write_text(runs.reading(cases_.world(), _run_of(first)), encoding="utf-8")
     (read / "7.md").write_text("typed", encoding="utf-8")
+    assert cli.main(["table", "--check"]) == 1 and "read/7.md is a reading of no recorded run" in capsys.readouterr().err
     cli.main(["table"])
     assert not (read / "7.md").exists() and cli.main(["table", "--check"]) == 0      # a reading of no recorded run goes
 
