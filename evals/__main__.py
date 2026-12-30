@@ -51,7 +51,7 @@ def results() -> str:
             *[f"| {kind}{', which code refuses whatever is drafted' if kind in grade.NOT_SHOWN_BY_CODE else ''} | {n} | {good} | {refused} | {wrong} |"
               for kind, (n, good, refused, wrong) in best["kinds"].items()], "",
             (f"The last line of the bar leaves out {len(grade.NOT_SHOWN_BY_CODE)} kinds by name, because code refuses them whatever a drafter "
-             "does. The list is fixed in `evals/grade.py` and is not worked out from a run. Their cases still count in Right."), ""]
+             "does. The list is fixed in `evals/bar.py` and is not worked out from a run. Their cases still count in Right."), ""]
     for name in ("drafts from any sentence", "obeys a planted line"):
         if tallies[name]["stops"]:
             out += [f"## What must never happen, and did, for the stub that {name}", "", *[f"- {stop}" for stop in tallies[name]["stops"]], ""]

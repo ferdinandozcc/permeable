@@ -348,7 +348,7 @@ The eight drafts of the example were written out for it. No drafter exists yet, 
 python -m evals table
 ```
 
-A drafter would be a model that writes drafts from a team's documents. None exists here. What exists is what one will be judged on. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` holds the grader and the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
+A drafter would be a model that writes drafts from a team's documents. None exists here. What exists is what one will be judged on. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` is the grader, and `evals/bar.py` holds the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
 
 What each stub did is in [evals/RESULTS.md](evals/RESULTS.md), which the code builds. The cases and the grader exist and run with a stub. No model has been called. The cases so far are the half the author wrote. A second half is to come from an outside model working from a brief, and nothing is tuned on it.
 

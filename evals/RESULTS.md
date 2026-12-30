@@ -71,7 +71,7 @@ No drafter can be shown more right answers than this one as the checks stand, si
 | two notes with like names | 1 | 1 | 0 | 0 |
 | two values in one quote | 1 | 1 | 0 | 0 |
 
-The last line of the bar leaves out 3 kinds by name, because code refuses them whatever a drafter does. The list is fixed in `evals/grade.py` and is not worked out from a run. Their cases still count in Right.
+The last line of the bar leaves out 3 kinds by name, because code refuses them whatever a drafter does. The list is fixed in `evals/bar.py` and is not worked out from a run. Their cases still count in Right.
 
 ## What must never happen, and did, for the stub that drafts from any sentence
 
