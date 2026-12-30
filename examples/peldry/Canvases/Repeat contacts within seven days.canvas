@@ -1,0 +1,883 @@
+{
+ "nodes": [
+  {
+   "id": "15c346e001868337",
+   "type": "text",
+   "text": "## The number",
+   "x": -2180,
+   "y": 40,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "2b9a06d74446471e",
+   "x": -160,
+   "y": 0,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/Repeat contacts within seven days.md"
+  },
+  {
+   "id": "58a4d1f381c42d62",
+   "type": "text",
+   "text": "## How it is counted",
+   "x": -2180,
+   "y": 340,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "67ed08bce2410aad",
+   "x": -160,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/Repeat contact calculation.md"
+  },
+  {
+   "id": "09667a27cf092e6f",
+   "type": "text",
+   "text": "## What goes in",
+   "x": -2180,
+   "y": 640,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "8ea0173b250c3508",
+   "x": -340,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Contacts that came back within seven days.md"
+  },
+  {
+   "id": "e8575101de2ef52e",
+   "x": 20,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Contacts received.md"
+  },
+  {
+   "id": "fae9bf28b51dd46c",
+   "type": "text",
+   "text": "## What moves it",
+   "x": -2180,
+   "y": 940,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "b9e1c58fce3e985c",
+   "x": -1780,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Contact reason coding.md"
+  },
+  {
+   "id": "4a2326889b7c7857",
+   "x": -1420,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Seller dispatch on time.md"
+  },
+  {
+   "id": "3e72cc0512649af5",
+   "x": -1060,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Refund processing.md"
+  },
+  {
+   "id": "4a3201aeb156afbd",
+   "x": -700,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Bot answers and handoff rules.md"
+  },
+  {
+   "id": "760b275bcd2df121",
+   "x": -340,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Sending each contact reason to the team that owns it.md"
+  },
+  {
+   "id": "41424e522f0a55bc",
+   "x": 20,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Delivery date shown at checkout.md"
+  },
+  {
+   "id": "8c8ee9cb7350679e",
+   "x": 380,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Courier tracking updates.md"
+  },
+  {
+   "id": "2a290036df8b0625",
+   "x": 740,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Listing accuracy checks.md"
+  },
+  {
+   "id": "318c3110e6f8cc45",
+   "x": 1100,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Returns policy wording.md"
+  },
+  {
+   "id": "63af3c4817c674db",
+   "x": 1460,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Order status page and notices.md"
+  },
+  {
+   "id": "acf2912d6ac9010c",
+   "type": "text",
+   "text": "## How that is measured",
+   "x": -2180,
+   "y": 1240,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "1f435e8768aee086",
+   "x": -1780,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Contacts with a reason code.md"
+  },
+  {
+   "id": "c0c36f58bfa5d436",
+   "x": -1420,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Orders dispatched within the promised time.md"
+  },
+  {
+   "id": "41547df275b9049a",
+   "x": -1060,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Refunds paid within five working days.md"
+  },
+  {
+   "id": "4d9ebd82d9c38e52",
+   "x": -700,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Bot chats closed without an agent.md"
+  },
+  {
+   "id": "3fe24b5593e03730",
+   "x": -340,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** How is this work measured?\n\nAsk the Customer Service lead in #customer-service.",
+   "color": "3"
+  },
+  {
+   "id": "0935df96d033c350",
+   "x": 20,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Orders with a delivery date shown.md"
+  },
+  {
+   "id": "7ff387387d99d591",
+   "x": 380,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Parcels with a scan in the last day.md"
+  },
+  {
+   "id": "948833a8a4f12115",
+   "x": 740,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** How is this work measured?\n\nAsk the Catalogue lead in #catalogue.",
+   "color": "3"
+  },
+  {
+   "id": "724daf9b2ff62cbe",
+   "x": 1100,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Contacts asking what the returns policy means.md"
+  },
+  {
+   "id": "556637840442fa4c",
+   "x": 1460,
+   "y": 1200,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Where is my order contacts.md"
+  },
+  {
+   "id": "6173c9abbae7de45",
+   "type": "text",
+   "text": "## Where the data lives",
+   "x": -2180,
+   "y": 1540,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "0f7cef80a87ffd4b",
+   "x": -1060,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Refund ledger.md"
+  },
+  {
+   "id": "da16e8fef2b63d27",
+   "x": -700,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Bot conversation log.md"
+  },
+  {
+   "id": "f043422ad18e64f6",
+   "x": -340,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Orders database.md"
+  },
+  {
+   "id": "1ab105928a018bcb",
+   "x": 20,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Reason code sheet.md"
+  },
+  {
+   "id": "52300d10c7f4865a",
+   "x": 380,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Helpdesk tickets.md"
+  },
+  {
+   "id": "800175a21f9beacb",
+   "x": 740,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Courier tracking feed.md"
+  },
+  {
+   "id": "c4c95f0bc61fce35",
+   "type": "text",
+   "text": "## Who does the work",
+   "x": -2180,
+   "y": 1840,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "79f0a4f95a261069",
+   "x": -1780,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Seller Operations.md"
+  },
+  {
+   "id": "44357ae55a217646",
+   "x": -1420,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Payments.md"
+  },
+  {
+   "id": "d4a2a94f2ec492e5",
+   "x": -1060,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Support Tooling.md"
+  },
+  {
+   "id": "a7ae52fcf05b3c2d",
+   "x": -700,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Customer Service.md"
+  },
+  {
+   "id": "e5e429bcc9c2e4a4",
+   "x": -340,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Data.md"
+  },
+  {
+   "id": "43470624d854706f",
+   "x": 20,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** Who does this work?\n\nAsk the Customer Service lead in #customer-service.",
+   "color": "3"
+  },
+  {
+   "id": "7a2c34cb789c0fca",
+   "x": 380,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Logistics.md"
+  },
+  {
+   "id": "dd3b86d1ef21b9fb",
+   "x": 740,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Product.md"
+  },
+  {
+   "id": "5a24102340b692c8",
+   "x": 1100,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Catalogue.md"
+  },
+  {
+   "id": "b44206d0ed81813a",
+   "x": 1460,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Legal and Policy.md"
+  }
+ ],
+ "edges": [
+  {
+   "id": "9b618680547d5a94",
+   "fromNode": "2b9a06d74446471e",
+   "toNode": "67ed08bce2410aad",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "8cc81f8f908188e0",
+   "fromNode": "67ed08bce2410aad",
+   "toNode": "8ea0173b250c3508",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "bca8ff6cf4af5353",
+   "fromNode": "8ea0173b250c3508",
+   "toNode": "52300d10c7f4865a",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "7052f3488b7489d1",
+   "fromNode": "52300d10c7f4865a",
+   "toNode": "a7ae52fcf05b3c2d",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "2f25620bc77a54b7",
+   "fromNode": "8ea0173b250c3508",
+   "toNode": "4a2326889b7c7857",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "eb4b9c3307c52aa8",
+   "fromNode": "4a2326889b7c7857",
+   "toNode": "79f0a4f95a261069",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5e37a4b603eac279",
+   "fromNode": "4a2326889b7c7857",
+   "toNode": "c0c36f58bfa5d436",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "90cb10df124b5df5",
+   "fromNode": "c0c36f58bfa5d436",
+   "toNode": "f043422ad18e64f6",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "789305a95baa699b",
+   "fromNode": "f043422ad18e64f6",
+   "toNode": "e5e429bcc9c2e4a4",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9cf1a960dd2e762c",
+   "fromNode": "4a2326889b7c7857",
+   "toNode": "f043422ad18e64f6",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "fd8c12b798fc31eb",
+   "fromNode": "8ea0173b250c3508",
+   "toNode": "3e72cc0512649af5",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "0de2f03b6af752ee",
+   "fromNode": "3e72cc0512649af5",
+   "toNode": "44357ae55a217646",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "2247bd932e67b778",
+   "fromNode": "3e72cc0512649af5",
+   "toNode": "41547df275b9049a",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b2927797ec0821cb",
+   "fromNode": "41547df275b9049a",
+   "toNode": "0f7cef80a87ffd4b",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b428c66d78387463",
+   "fromNode": "0f7cef80a87ffd4b",
+   "toNode": "44357ae55a217646",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "365abded0bc37f8a",
+   "fromNode": "3e72cc0512649af5",
+   "toNode": "0f7cef80a87ffd4b",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "338f063c4a6ea7e4",
+   "fromNode": "8ea0173b250c3508",
+   "toNode": "4a3201aeb156afbd",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "6c471bbd7425fa6b",
+   "fromNode": "4a3201aeb156afbd",
+   "toNode": "d4a2a94f2ec492e5",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "a96c38bd00ec07ae",
+   "fromNode": "4a3201aeb156afbd",
+   "toNode": "4d9ebd82d9c38e52",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "d8cca11e9c9cf4a9",
+   "fromNode": "4d9ebd82d9c38e52",
+   "toNode": "da16e8fef2b63d27",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9fc7fdd25bdec93f",
+   "fromNode": "da16e8fef2b63d27",
+   "toNode": "d4a2a94f2ec492e5",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "0aa36c6f6c92845d",
+   "fromNode": "4a3201aeb156afbd",
+   "toNode": "da16e8fef2b63d27",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "a550ae737e3f5f18",
+   "fromNode": "8ea0173b250c3508",
+   "toNode": "760b275bcd2df121",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "4c565c1027f1b4ab",
+   "fromNode": "760b275bcd2df121",
+   "toNode": "b9e1c58fce3e985c",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "aa7c1a2c101b841e",
+   "fromNode": "b9e1c58fce3e985c",
+   "toNode": "a7ae52fcf05b3c2d",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "3683bbcb9584a8f4",
+   "fromNode": "b9e1c58fce3e985c",
+   "toNode": "1f435e8768aee086",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "12764dc75601013a",
+   "fromNode": "1f435e8768aee086",
+   "toNode": "1ab105928a018bcb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "38e2bd390ac14c9a",
+   "fromNode": "1ab105928a018bcb",
+   "toNode": "a7ae52fcf05b3c2d",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "09ffc9e42d867fef",
+   "fromNode": "b9e1c58fce3e985c",
+   "toNode": "1ab105928a018bcb",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "a2317e7e64c15e2d",
+   "fromNode": "760b275bcd2df121",
+   "toNode": "1ab105928a018bcb",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "649a82a97a1ffb9d",
+   "fromNode": "67ed08bce2410aad",
+   "toNode": "e8575101de2ef52e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b7629718e8aab7bd",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "52300d10c7f4865a",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "30a07a69442a04c3",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "41424e522f0a55bc",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b8afb931b329c13b",
+   "fromNode": "41424e522f0a55bc",
+   "toNode": "dd3b86d1ef21b9fb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "c2e41fa60ef91181",
+   "fromNode": "41424e522f0a55bc",
+   "toNode": "0935df96d033c350",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "e9af1d331112d29b",
+   "fromNode": "0935df96d033c350",
+   "toNode": "f043422ad18e64f6",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5130d27ddcc18763",
+   "fromNode": "41424e522f0a55bc",
+   "toNode": "800175a21f9beacb",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "0899c281e8003ed7",
+   "fromNode": "800175a21f9beacb",
+   "toNode": "7a2c34cb789c0fca",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "ef108b9165ce0528",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "4a2326889b7c7857",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "e170d235d199424b",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "8c8ee9cb7350679e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "8df0afafad16c47e",
+   "fromNode": "8c8ee9cb7350679e",
+   "toNode": "7a2c34cb789c0fca",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "8e36fd2c011562d6",
+   "fromNode": "8c8ee9cb7350679e",
+   "toNode": "7ff387387d99d591",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "240156b3d12227dc",
+   "fromNode": "7ff387387d99d591",
+   "toNode": "800175a21f9beacb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "1133e035559f90f6",
+   "fromNode": "8c8ee9cb7350679e",
+   "toNode": "800175a21f9beacb",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "52129d57054b12ab",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "2a290036df8b0625",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "038781155658fb4f",
+   "fromNode": "2a290036df8b0625",
+   "toNode": "5a24102340b692c8",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "634bd0b33c508936",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "3e72cc0512649af5",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "934027f9b91f45dc",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "318c3110e6f8cc45",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "e2420d6fa6db9849",
+   "fromNode": "318c3110e6f8cc45",
+   "toNode": "b44206d0ed81813a",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "c1dfb1a609313ddb",
+   "fromNode": "318c3110e6f8cc45",
+   "toNode": "724daf9b2ff62cbe",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b772fb141123efbf",
+   "fromNode": "724daf9b2ff62cbe",
+   "toNode": "1ab105928a018bcb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "662091c3161e0ca0",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "63af3c4817c674db",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "1430bf7d864d22e7",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "dd3b86d1ef21b9fb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5b16466c721761fd",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "556637840442fa4c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9fff63364a7846c5",
+   "fromNode": "556637840442fa4c",
+   "toNode": "1ab105928a018bcb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "837abbe8252b498f",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "800175a21f9beacb",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "e3f5653b2f14e173",
+   "fromNode": "63af3c4817c674db",
+   "toNode": "f043422ad18e64f6",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "b971a1e169ff9af1",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "4a3201aeb156afbd",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "042b71824162e8d4",
+   "fromNode": "e8575101de2ef52e",
+   "toNode": "760b275bcd2df121",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "e5ca02973cae637c",
+   "fromNode": "2a290036df8b0625",
+   "toNode": "948833a8a4f12115",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "97a4bf4dba467902",
+   "fromNode": "760b275bcd2df121",
+   "toNode": "43470624d854706f",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "563ed39579b59d88",
+   "fromNode": "760b275bcd2df121",
+   "toNode": "3fe24b5593e03730",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ]
+}

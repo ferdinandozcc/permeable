@@ -17,4 +17,5 @@ jobs:
       - run: ruff check .
       - run: python -m pytest -q
       - run: python -m permeable check
+      - run: python -m permeable --map examples/peldry check
       - run: python -m permeable build --check

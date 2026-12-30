@@ -174,7 +174,7 @@ def _guide(m: Model, found: list[findings.Finding], asked: list[walk.Open], demo
     return [*steps, {"t": "See the whole map", "map": True, "look": "#stage"}]
 
 
-def data(m: Model, demo: dict | None = None) -> dict:
+def data(m: Model, demo: dict | None = None, examples: list[dict] | None = None) -> dict:
     found, asked, on = findings.every(m), walk.opens(m), walk.rests(m)
     nodes = {}
     for name in sorted(m.notes):
@@ -215,7 +215,8 @@ def data(m: Model, demo: dict | None = None) -> dict:
         "meta": {"company": m.about["company"], "as_of": m.about["as_of"], "fictional": bool(m.about.get("fictional")),
                  "about": m.about.get("text", ""), "notes": len(m.notes), "kpis": m.kpis, "problems": len(m.problems), "purpose": m.about.get("purpose", ""),
                  "unread": len(m.unread), "dropped": len(m.dropped),
-                 "card": [walk.CARD_W, walk.CARD_H], "questions": [schema.QUESTIONS[step] for step in sorted(schema.QUESTIONS)]},
+                 "card": [walk.CARD_W, walk.CARD_H], "questions": [schema.QUESTIONS[step] for step in sorted(schema.QUESTIONS)],
+                 "examples": examples or []},
         "nodes": nodes, "walks": walks,
         "graph": {"nodes": sorted(m.notes), "edges": [[a, b, key] for a in sorted(m.notes) for key, b in m.down(a)]},
         "found": [{"kind": kind, "title": title, "what": what,
@@ -248,18 +249,27 @@ REAL = (
 )
 
 
-def render(m: Model, demo: dict | None = None) -> str:
+HOME = "https://ferdinandozcc.github.io/permeable/"
+
+
+def render(m: Model, demo: dict | None = None, examples: list[dict] | None = None, at: str = "") -> str:
     """The whole page as text. The same map always gives the same page.
 
-    `demo` is what the example's page adds, from `demo.build`. The page of a map of your own is given none.
+    `demo` is what the first example's page adds, from `demo.build`. The page of a map of your own is given none.
+    `examples` is every example this repository publishes, each with its company, a few words on it, where its page is
+    from this one, and whether it is this one. `at` is the folder this page is published in, under the site's address.
     """
-    payload = json.dumps(data(m, demo), ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
+    payload = json.dumps(data(m, demo, examples), ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     font = base64.b64encode(FONT.read_bytes()).decode("ascii")
     page = TEMPLATE.read_text(encoding="utf-8")
     if not m.about.get("fictional"):
         for old, new in REAL:
             assert old in page, old
             page = page.replace(old, new)
+    if at and m.about.get("fictional"):
+        url = f'<meta property="og:url" content="{HOME}">'
+        assert url in page, url
+        page = page.replace(url, f'<meta property="og:url" content="{HOME}{at}/">')
     company = str(m.about["company"]).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
     for token, value in (("{{company}}", company), ("/*FONT*/", font), ("/*DATA*/", payload)):     # the notes go in last, untouched
         assert token in page, token

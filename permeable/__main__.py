@@ -150,15 +150,39 @@ def summary(m: model.Model) -> str:
     return "\n".join([*lines, "", said])
 
 
+def examples() -> dict[str, model.Model]:
+    """Every other example this repository publishes: a folder under examples/ that holds a map. The first one is map/."""
+    home = model.ROOT / "examples"
+    folders = sorted(p for p in home.iterdir() if (p / "About this map.md").is_file()) if home.is_dir() else []
+    return {folder.name: model.load(folder) for folder in folders}
+
+
+def _offer(first: model.Model, others: dict[str, model.Model], here: str) -> list[dict]:
+    """What each example's page shows of the others: the company, a few words on it, and where its page is from here."""
+    if not others:
+        return []
+    up = "../" if here else ""
+    listed = [{"company": first.about["company"], "short": first.about.get("short", ""), "href": up or "./", "here": not here}]
+    listed += [{"company": m.about["company"], "short": m.about.get("short", ""), "href": f"{up}{slug}/", "here": slug == here}
+               for slug, m in others.items()]
+    return listed
+
+
 def built(m: model.Model) -> dict[Path, str]:
     """Every file the code writes, with what it should hold."""
-    files = {DOCS / "index.html": page.render(m, demo.build(m)), DOCS / ".nojekyll": ""}
+    others = examples() if m.root == model.MAP else {}
+    files = {DOCS / "index.html": page.render(m, demo.build(m), _offer(m, others, "")), DOCS / ".nojekyll": ""}
     for kpi in m.kpis:
         files[m.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(m, kpi)
     readme = README.read_text(encoding="utf-8") if README.exists() else ""
     walks = [walk.text(m, kpi) for kpi in m.kpis] or ["This map has no number to walk back from yet."]
     shortest = min(walks, key=lambda text: len(text.splitlines()))
     blocks = {"found": summary(m), "walk": "```\n" + shortest + "\n```"}
+    for slug, other in others.items():
+        files[DOCS / slug / "index.html"] = page.render(other, demo.other(), _offer(m, others, slug), at=slug)
+        for kpi in other.kpis:
+            files[other.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(other, kpi)
+        blocks[f"found-{slug}"] = summary(other)
     for name, text in blocks.items():
         pattern = re.compile(rf"(<!-- {name}:start -->\n)(?:.*?\n)?(<!-- {name}:end -->)", re.DOTALL)
         if readme and not pattern.search(readme):
@@ -178,6 +202,14 @@ def build(args: argparse.Namespace) -> int:
     if m.about.get("fictional") is not True:       # what this repository publishes is an invented company and says so
         print("The map in this repository does not say the company is fictional, so nothing is built from it.", file=sys.stderr)
         return 1
+    others = examples()
+    for slug, other in others.items():             # the same two conditions hold for every other example
+        if other.problems or other.fatal:
+            print(f"The map in examples/{slug} has problems, so nothing is built.", file=sys.stderr)
+            return 1
+        if other.about.get("fictional") is not True:
+            print(f"The map in examples/{slug} does not say the company is fictional, so nothing is built.", file=sys.stderr)
+            return 1
     stale = []
     for path, text in built(m).items():
         have = path.read_text(encoding="utf-8") if path.exists() else None
@@ -186,7 +218,7 @@ def build(args: argparse.Namespace) -> int:
             if not args.check:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
-    extra = [p for p in (m.root / "Canvases").glob("*.canvas") if p.stem not in m.kpis]
+    extra = [p for each in (m, *others.values()) for p in (each.root / "Canvases").glob("*.canvas") if p.stem not in each.kpis]
     for path in extra:
         stale.append(path.relative_to(model.ROOT).as_posix())
         if not args.check:

@@ -16,6 +16,11 @@ from .model import Model
 LIMITS = ("What this demo has not done. It shows one invented company on one day. No person has held a session with a "
           "real team, so the session further down was typed by a script and stops before any confirmation.")
 
+# What the first screen of any other example says about itself. It gets no scripted session, so the page says why.
+OTHER = ("What this example has not done. It shows one invented company on one day, written as one person would leave a map "
+         "after asking one team. One invented team has confirmed one note, and every other state here is a proposal. "
+         "No person has held a session with a real team. The first example shows a session a script typed.")
+
 # The script for the example. These lines are about Ombrel, the fictional company in `map/`, and about nothing else.
 # A note or a team the map no longer has is skipped, so a change to the map never breaks the build.
 TEAM = "Sales"
@@ -148,3 +153,8 @@ def build(m: Model) -> dict:
         out["sheet"] = sheet(m, TEAM)
         out["session"] = replay(m, TEAM)
     return out
+
+
+def other() -> dict:
+    """What the page of any other example adds: what it has not done, and nothing typed by a script."""
+    return {"limits": OTHER, "stand": [], "broken": None}

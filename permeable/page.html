@@ -23,6 +23,13 @@ header{padding:38px 0 6px}
 h1{font-size:52px;line-height:.95;letter-spacing:-.035em;font-weight:800;margin:0 0 14px;color:var(--pine)}
 header .lead{margin:0;max-width:34ch;font-size:25px;line-height:1.2;letter-spacing:-.01em;font-weight:500}
 header .fict{margin:14px 0 0;max-width:76ch;color:var(--muted)}
+header .ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 0}
+header .ex span{color:var(--muted);margin-right:4px}
+header .ex a{display:block;padding:7px 13px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-decoration:none}
+header .ex a b{font-weight:650}
+header .ex a[aria-current]{background:var(--pine);border-color:var(--pine);color:#fff}
+header .ex a:hover{border-color:var(--pine2)}
+header .ex a:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 .fz-guide{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px -28px 0;padding:10px 28px;position:sticky;top:0;z-index:15;background:var(--paper);border-bottom:1px solid var(--line)}
 .fz-guide[hidden]{display:none}
 .fz-guide-t{font-weight:700;color:var(--pine);margin-right:6px;font-size:14px}
@@ -183,6 +190,7 @@ dialog pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;font-family:inhe
 <header><div class="in">
 <h1>permeable</h1>
 <p class="lead">Start at a number. Walk back to the data, the work and the team behind it.</p>
+<nav class="ex" id="examples" aria-label="Examples" hidden></nav>
 <p class="fict" id="fict"></p>
 <p class="limit" id="limit" hidden></p>
 </div></header>
@@ -601,6 +609,15 @@ function lists() {
     h('p', {cls: 'sub', text: 'The team that answers for a number, and every other team the walk passes on the way down.'}),
     h('table', {}, [h('thead', {}, h('tr', {}, ['The number', 'Answered for by', 'Also rests on'].map(t => h('th', {text: t})))), h('tbody', {}, rows)]));
   document.getElementById('questions').replaceChildren(...D.meta.questions.map(q => h('li', {text: q})));
+  if (D.meta.examples.length > 1) {
+    const nav = document.getElementById('examples');
+    nav.replaceChildren(h('span', {text: 'Examples, each an invented company.'}), ...D.meta.examples.map(e => {
+      const a = h('a', {href: e.href}, [h('b', {text: e.company}), document.createTextNode(', ' + e.short)]);
+      if (e.here) a.setAttribute('aria-current', 'page');
+      return a;
+    }));
+    nav.hidden = false;
+  }
   document.getElementById('fict').textContent = (D.meta.fictional ? D.meta.company + ' is a fictional company. Every team, figure and link here is invented. ' : '')
     + 'The map holds ' + D.meta.notes + ' notes and describes ' + D.meta.company + ' as of ' + D.meta.as_of + '.'
     + (D.meta.purpose ? ' What it is for. ' + D.meta.purpose : '')
@@ -667,6 +684,7 @@ function demo() {
        h('p', {text: 'What that moved. All ' + B.notes + ' notes are still read, and ' + (B.dropped ? B.dropped + ' were left out whole.' : 'none was left out whole.')}), movedTable(B.moved, 'With the mistakes'),
        ...B.knock.map(k => h('p', {text: 'What follows one step up. ' + k}))]));
   }
+  if (!parts.length) return;
   el.replaceChildren(h('h2', {cls: 't', text: 'How the map gets filled in'}),
     h('p', {cls: 'sub', text: 'A session asks the open questions, writes what is typed and reads each note back to its team, which confirms it or disputes it. Nobody has held one with a real team yet. What follows was run by code on copies of this map that were thrown away.'}),
     ...parts);

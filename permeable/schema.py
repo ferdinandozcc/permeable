@@ -77,7 +77,8 @@ NEEDS = {"kind": "What kind of link is it?", "url": "What is its address?", "uni
          "expression": "How is it worked out? Write it with those short names."}
 ABOUT = {"type": "text", "company": "text", "fictional": "flag", "as_of": "date", "stale_after_days": "number"}
 # `objectives` is the order to show them in, when the alphabet is not it. `purpose` is what the map is for, in a sentence.
-ABOUT_OPTIONAL = {"objectives": "links", "purpose": "text"}
+# `short` is a few words on what the company does, for a page that offers more than one example.
+ABOUT_OPTIONAL = {"objectives": "links", "purpose": "text", "short": "text"}
 
 # A map describes teams and roles. A key that would hold one person's name or a figure about one person is refused.
 FORBIDDEN = ("person", "people", "employee", "assignee", "individual", "email", "phone", "manager_name", "name",
