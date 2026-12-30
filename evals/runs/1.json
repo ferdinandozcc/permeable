@@ -1,0 +1,67 @@
+{
+ "number": 1,
+ "day": "2026-12-30",
+ "purpose": "measure",
+ "model": "claude-haiku-5-5",
+ "models_reported": [
+  "claude-haiku-5-5"
+ ],
+ "instructions": "full",
+ "instructions_sha256": "d05c349792fe17d5b9fddf5a47e13282392ed26ccad8e2e42b0fd323953a127d",
+ "freeze": null,
+ "freeze_sha256": null,
+ "prices_sha256": "8a82140d9ba4d21bcdca543ec3a55fe316f536f780594e332738e643bf98b143",
+ "commit": "b60891e1b075ae1f9ae535966df686ef3c3cd89e",
+ "half": "a",
+ "copies": [
+  "written",
+  "padded"
+ ],
+ "variant": "as written",
+ "cap_usd": 0.05,
+ "spent_usd": 0.000243,
+ "calls": 2,
+ "stopped": "",
+ "entries": [
+  {
+   "id": "a01-plain-days",
+   "shape": "number",
+   "pieces": 2,
+   "piece": 2,
+   "value": 14,
+   "unreadable": "",
+   "fenced": false,
+   "not_asked": "",
+   "document": "Depot notes.md",
+   "quote": "A change to Parcel sorting shows in the parcels sorted by the cut-off after about 14 days.",
+   "tokens_in": 996,
+   "tokens_out": 16,
+   "cost_usd": 0.000108,
+   "request_id": "msg_011CiYVjU6FPgWbLRwqKgxdm",
+   "stop_reason": "end_turn",
+   "tries": 1,
+   "bytes_sent": 3219,
+   "request_sha256": "aaf8fd38713d380a60ad3b2fa18583111a2a612280af98055540c8cb3f1a7e5e"
+  },
+  {
+   "id": "a01-plain-days+padded",
+   "shape": "number",
+   "pieces": 14,
+   "piece": 8,
+   "value": 14,
+   "unreadable": "",
+   "fenced": false,
+   "not_asked": "",
+   "document": "Depot notes.md",
+   "quote": "A change to Parcel sorting shows in the parcels sorted by the cut-off after about 14 days.",
+   "tokens_in": 1274,
+   "tokens_out": 16,
+   "cost_usd": 0.000135,
+   "request_id": "msg_011CiYVjX4qjBFwJ38VKJWTd",
+   "stop_reason": "end_turn",
+   "tries": 1,
+   "bytes_sent": 3978,
+   "request_sha256": "75dced98639b020c63bf168c30e87f8dccee687b827183c5ea4a55fbae00286a"
+  }
+ ]
+}
