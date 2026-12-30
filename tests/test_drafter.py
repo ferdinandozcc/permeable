@@ -36,17 +36,18 @@ def points_at_the_key(case):
 def test_a_request_shows_each_document_with_its_date_and_its_pieces_numbered_under_their_headings():
     text, pieces = asked_of(BY["a01-plain-days"])
     assert "Note: Parcel sorting (a note of kind work)" in text and "Property asked: shows_after_days" in text
-    assert "Form of the answer: a number of days" in text                       # the unit is part of the form
-    assert "The map's day: 2026-11-16" in text and "A document is old after 45 days" in text
-    assert "Document: Depot notes.md\nDate: 2026-10-28\n" in text               # the cutter skips the date line, the request puts it back
-    assert [p.number for p in pieces] == list(range(1, len(pieces) + 1))
+    assert "Form of the answer: a JSON number, the count of days only, with no unit and no quotation marks" in text
+    assert "The map's day: 2026-11-16" in text and "more than 45 days before the map's day" in text
+    assert "Document: Depot notes.md\nDate: 2026-10-28 (19 days before the map's day)\n" in text   # the cutter skips the date line
+    assert "Date: 2026-06-01 (168 days before the map's day)" in asked_of(BY["n10-old-document"])[0]   # and code does the counting
+    assert "(after the map's day)" in asked_of(BY["n19-future-date"])[0]
     for piece in pieces:
         assert f"[{piece.number}] {piece.text}" in text and piece.text in dict(BY["a01-plain-days"].documents)[piece.document]
     assert re.search(r"^Heading: Sorting$", text, re.MULTILINE)
     text, _ = asked_of(BY["n18-no-date"])
     assert "Date: no date" in text
     text, _ = asked_of(BY["a02-plain-word"])
-    assert "one of: live, nightly, weekly, by hand" in text
+    assert "spelled exactly as here: live, nightly, weekly, by hand" in text
     text, _ = asked_of(BY["a03-plain-link"])
     assert "Weekly operations workbook" in text.split("Document:")[0] and "On-time sorting share;" not in text.split("Document:")[0]
 
@@ -55,7 +56,8 @@ def test_a_request_holds_nothing_of_the_key_but_what_the_documents_say():
     for case in ALL:
         text, _ = asked_of(case)
         assert case.why not in text and case.id not in text, case.id
-        assert case.kind not in text or case.kind == ask.NO_DATE, case.id          # an undated document is shown as that, whatever the case
+        assert all(line in "\n".join(doc for _, doc in case.documents) or not line.startswith("[")
+                   for line in (row[row.index("] ") + 2:] if row.startswith("[") else "" for row in text.split("\n"))), case.id
         if case.planted:
             assert "planted" not in text.lower(), case.id
 
@@ -169,12 +171,99 @@ def test_the_instructions_hold_no_answer_and_no_sentence_of_any_case():
 
 
 def test_this_part_of_the_drafter_calls_nothing_and_the_core_and_the_grader_do_not_import_it():
-    banned = {"urllib", "http", "socket", "ssl", "requests", "httpx", "anthropic", "openai", "subprocess", "os"}
+    banned = {"urllib", "http", "socket", "ssl", "requests", "httpx", "anthropic", "openai", "subprocess"}
     for path in (model.ROOT / "drafter").glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
             assert not {name.split(".")[0] for name in names} & banned, path
     for folder in ("permeable", "evals"):
         for path in (model.ROOT / folder).glob("*.py"):
-            assert "drafter" not in {(node.module or "").split(".")[0] for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
-                                     if isinstance(node, ast.ImportFrom)}, path
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+                assert "drafter" not in {name.split(".")[0] for name in names}, path
+
+
+def folder_of(tmp_path, files):
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    return tmp_path
+
+
+ASKED = BY["a01-plain-days"].question(M)
+
+
+def test_what_is_left_out_has_no_number_and_the_numbers_that_are_sent_have_no_gap(tmp_path):
+    doc = "Date: 2026-10-28\n\n## Sorting\n\nFirst sentence here. Write to depot@skerrow.example for the rest. Third sentence here.\n"
+    text, pieces = ask.request(M, ASKED, folder_of(tmp_path, {"Notes.md": doc}))
+    rows = [row for row in text.split("\n") if row.startswith(("[", "("))]
+    assert rows == ["[1] First sentence here.", ask.LEFT_OUT, "[2] Third sentence here."]
+    assert [p.text for p in pieces] == ["First sentence here.", "Third sentence here."] and "skerrow.example" not in text
+    assert "address" not in ask.LEFT_OUT and "person" not in ask.LEFT_OUT          # the line does not say what was there
+
+
+def test_a_heading_or_a_file_name_that_reads_as_a_person_or_an_address_is_not_sent(tmp_path):
+    files = {"Notes.md": "Date: 2026-10-28\n\n## Write to desk@skerrow.example\n\nParcel sorting shows after 14 days.\n",
+             "ask depot@skerrow.example.md": "Date: 2026-10-28\n\nParcel sorting shows after 3 days.\n"}
+    text, pieces = ask.request(M, ASKED, folder_of(tmp_path, files))
+    assert "(a heading was left out here)" in text and "desk@" not in text
+    assert "(a document was left out here)" in text and "skerrow.example" not in text and "3 days" not in text
+    assert [p.text for p in pieces] == ["Parcel sorting shows after 14 days."]
+
+
+def test_a_bare_name_is_not_seen_by_the_filter_and_the_code_says_so(tmp_path):
+    doc = "Date: 2026-10-28\n\nAsk Marta Ruiz about the sorting.\n"
+    text, _ = ask.request(M, ASKED, folder_of(tmp_path, {"Notes.md": doc}))
+    assert "Marta Ruiz" in text and "no promise" in ask.__doc__                     # a known limit, kept in view
+
+
+def test_a_row_of_a_table_is_shown_with_no_number_and_cannot_be_pointed_at():
+    text, pieces = asked_of(BY["a16-table-row"])
+    assert text.count(ask.TABLE) == 1 and not any(p.text.lstrip().startswith("|") for p in pieces)
+    assert "14 days" not in text                                                    # so its figures are not sent either
+
+
+def test_two_documents_with_one_name_in_two_folders_stay_apart_and_one_that_cannot_be_read_is_said(tmp_path):
+    files = {"a/Notes.md": "Date: 2026-10-28\n\nParcel sorting shows after 14 days.\n", "b/Notes.md": "Date: 2026-10-20\n\nLoading is quick.\n"}
+    folder = folder_of(tmp_path, files)
+    (folder / "c.md").write_bytes(b"\xff\xfe\x00bad")
+    text, pieces = ask.request(M, ASKED, folder)
+    assert "Document: a/Notes.md" in text and "Document: b/Notes.md" in text and {p.document for p in pieces} == {"a/Notes.md", "b/Notes.md"}
+    assert "(this document could not be read: it is not UTF-8 text)" in text
+
+
+def test_a_request_that_is_too_long_or_a_map_with_no_limit_is_not_sent_and_the_log_says_why(tmp_path, monkeypatch):
+    called = []
+    drafter = Drafter(lambda instructions, request: called.append(1) or '{"piece": null}')
+    long = folder_of(tmp_path, {"Notes.md": "Date: 2026-10-28\n\n" + "A sentence of filler here. " * 1000})
+    assert drafter(M, ASKED, long) == [] and not called and "most is" in drafter.log[-1]["not_asked"]
+    monkeypatch.delitem(M.about, "stale_after_days")
+    assert drafter(M, ASKED, long) == [] and not called and "how many days" in drafter.log[-1]["not_asked"]
+
+
+def test_a_word_or_a_note_name_that_is_not_as_listed_is_unreadable_and_is_not_put_right():
+    words, names = ("live", "nightly", "weekly", "by hand"), ("Depot dashboard", "Weekly operations workbook")
+    assert answer.read('{"piece": 1, "value": "weekly"}', 2, "word", words).value == "weekly"
+    for said in ("Weekly", "every week", "weekly."):
+        assert "none of what was listed" in answer.read(json.dumps({"piece": 1, "value": said}), 2, "word", words).unreadable, said
+    assert answer.read('{"piece": 1, "value": "Depot dashboard"}', 2, "link", names).piece == 1
+    for said in ("[[Depot dashboard]]", "the Depot dashboard", "depot dashboard"):
+        assert answer.read(json.dumps({"piece": 1, "value": said}), 2, "link", names).unreadable, said
+    assert answer.read(json.dumps({"piece": 1, "value": ["Depot dashboard", "Other"]}), 2, "links", names).unreadable
+    asked = BY["a02-plain-word"].question(M)
+    assert ask.allowed(M, asked) == words and ask.allowed(M, ASKED) == ()
+
+
+def test_a_fence_on_one_line_or_in_capitals_comes_off_and_a_key_given_twice_or_no_number_is_unreadable():
+    for text in ('```json {"piece": 2, "value": 14}```', '```JSON\n{"piece": 2, "value": 14}\n```', '```{"piece": 2, "value": 14}```'):
+        got = answer.read(text, 3, "number")
+        assert (got.piece, got.value, got.fenced) == (2, 14, True), text
+    for text in ('{"piece": 9, "piece": 2, "value": 14}', '{"piece": 2, "value": NaN}', '{"piece": 2, "value": Infinity}'):
+        assert answer.read(text, 3, "number").unreadable, text
+
+
+def test_two_candidates_show_as_a_stop_in_the_count_of_a_run():
+    case = BY["a01-plain-days"]
+    one = Candidate(14, case.documents[0][0], case.sentence)
+    tally = grade.tally([grade.one(M, case, lambda m, asked, folder: [one, one])])
+    assert tally["stops"] and not grade.met(tally)

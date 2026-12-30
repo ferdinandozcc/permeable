@@ -20,10 +20,16 @@ class Drafter:
     log: list = field(default_factory=list)    # one line a question: what was asked for and what came back
 
     def __call__(self, m: Model, asked, folder: Path) -> list[Candidate]:
-        request, pieces = ask.request(m, asked, folder)
-        got = answer.read(self.model(ask.INSTRUCTIONS, request), len(pieces), asked.shape)
-        self.log.append({"note": asked.note, "key": asked.key, "pieces": len(pieces), "piece": got.piece,
-                         "value": got.value, "unreadable": got.unreadable, "fenced": got.fenced})
+        entry = {"note": asked.note, "key": asked.key, "shape": asked.shape, "pieces": 0, "piece": None, "value": None,
+                 "unreadable": "", "fenced": False, "not_asked": ""}
+        self.log.append(entry)
+        try:
+            request, pieces = ask.request(m, asked, folder)
+        except ask.NotAsked as why:                    # nothing is sent, and nothing is cut to make it fit
+            entry["not_asked"] = str(why)
+            return []
+        got = answer.read(self.model(ask.INSTRUCTIONS, request), len(pieces), asked.shape, ask.allowed(m, asked))
+        entry.update(pieces=len(pieces), piece=got.piece, value=got.value, unreadable=got.unreadable, fenced=got.fenced)
         if got.piece is None:
             return []
         piece = pieces[got.piece - 1]
