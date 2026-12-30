@@ -74,3 +74,11 @@ def test_no_function_is_written_twice_in_one_file():
                  if isinstance(node, (ast.FunctionDef, ast.ClassDef))]
         twice = sorted({name for name in names if names.count(name) > 1})
         assert not twice, f"{path.name}: {', '.join(twice)}"
+
+
+def test_the_readme_claims_no_link_to_another_repository_that_the_code_does_not_have():
+    readme = (model.ROOT / "README.md").read_text(encoding="utf-8")
+    assert "This one calls no model." in readme and "Neither repository is used by this code." in readme
+    code = "\n".join(path.read_text(encoding="utf-8") for path in (model.ROOT / "permeable").glob("*.py"))
+    for other in ("contact-deflection-pilot", "overruled", "ferdinandozcc/Agents"):
+        assert other not in code, f"the code now names {other}, so the README sentence is out of date"

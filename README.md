@@ -8,6 +8,8 @@
 
 > Ombrel is a fictional company. Every team, figure, system and link in this repository is invented.
 
+**Related repositories.** This one calls no model. [contact-deflection-pilot](https://github.com/ferdinandozcc/contact-deflection-pilot) is where a model reads support tickets, under a gate set before the first run. A map like this one says which team could remove the reason for a contact, and the pilot answers the contact that still comes. [overruled](https://github.com/ferdinandozcc/overruled) measures what a check on a model's answer lets through, which is why `find` here shows a sentence and proposes no answer. Neither repository is used by this code.
+
 A number is permeable when you can walk through it to what is behind it. A tree of numbers stops at the formula. A lineage tool stops at the table. Process mining sees only what a system logged. The questions that hold up a decision sit one layer further on, with the work that moves the number, the team that does it and what nobody has written down.
 
 permeable asks the same eight questions backwards from each number. What the map answers is drawn as layers under the number. What nobody has answered is drawn as a gap, counted, and put under the role that can answer it. Nothing is guessed, and what is written about a team stays unconfirmed until that team confirms it.
