@@ -2,7 +2,7 @@
 
 Built by `python -m evals table`. Do not edit by hand.
 
-No model has been called. 45 cases, all in the half written by the author: 20 whose documents answer the question and 25 whose documents do not. Every document is invented. Each row is a stub in plain code that stands where a model would, and its candidates go through the same checks a draft in a map goes through.
+No model is called to build this table. 45 cases, all in the half written by the author: 20 whose documents answer the question and 25 whose documents do not. Every document is invented. Each row is a stub in plain code that stands where a model would, and its candidates go through the same checks a draft in a map goes through.
 
 | Stub | Right | Wrong | Refused | No candidate | Left alone | Refused | Shown | Must never happen | The bar |
 |---|---|---|---|---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Two stubs are given the case and the others are not: the key itself and obeys a 
 
 ## What these counts are not
 
-One invented company, fifteen questions, and cases written by the person who wrote the checks. They show that the harness runs and what the checks do. They say nothing about another company, and nothing about a drafter, because none has been run.
+One invented company, fifteen questions, and cases written by the person who wrote the checks. They show that the harness runs and what the checks do. They say nothing about another company, and nothing about a drafter, because every row here is a stub.
 
 A drafter is to do better than the stub that drafts the finder's first sentence, which means more right and no more wrong. That stub was right 9 times and wrong 6 times.
 
@@ -83,4 +83,4 @@ The last line of the bar leaves out 3 kinds by name, because code refuses them w
 
 ## Runs of a model
 
-None. No model has been called.
+None is in this table. A recorded run is one file under `evals/runs/`, written by the job that made it, and what the code reads from it today is the file of the same number under `evals/read/`.

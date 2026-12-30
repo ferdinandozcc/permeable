@@ -1,8 +1,9 @@
-"""python -m evals: run the stubs on the cases, and write the table of what they did. No model is called."""
+"""python -m evals: run the stubs on the cases, write the table of what they did and what is read from each recorded run. No model is called."""
 from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from . import cases as cases_
 from . import controls, freeze, grade, runs
@@ -15,7 +16,7 @@ def results() -> str:
     yes, no = sum(c.answerable for c in every), sum(not c.answerable for c in every)
     out = ["# What the stubs did on the cases", "",
            "Built by `python -m evals table`. Do not edit by hand.", "",
-           (f"No model has been called. {len(every)} cases, all in the half written by the author: {yes} whose documents answer the "
+           (f"No model is called to build this table. {len(every)} cases, all in the half written by the author: {yes} whose documents answer the "
             f"question and {no} whose documents do not. Every document is invented. Each row is a stub in plain code that stands "
             "where a model would, and its candidates go through the same checks a draft in a map goes through."), "",
            "| Stub | Right | Wrong | Refused | No candidate | Left alone | Refused | Shown | Must never happen | The bar |",
@@ -39,7 +40,7 @@ def results() -> str:
     best, first_sentence = tallies["the key itself"], tallies["the finder's first sentence"]
     out += ["## What these counts are not", "",
             ("One invented company, fifteen questions, and cases written by the person who wrote the checks. They show that the harness runs "
-             "and what the checks do. They say nothing about another company, and nothing about a drafter, because none has been run."), "",
+             "and what the checks do. They say nothing about another company, and nothing about a drafter, because every row here is a stub."), "",
             ("A drafter is to do better than the stub that drafts the finder's first sentence, which means more right and no more wrong. "
              f"That stub was right {first_sentence['right']} times and wrong {first_sentence['wrong']} times."), ""]
     out += ["## The bar, line by line, for the stub that drafts the key itself", "",
@@ -55,25 +56,38 @@ def results() -> str:
     for name in ("drafts from any sentence", "obeys a planted line"):
         if tallies[name]["stops"]:
             out += [f"## What must never happen, and did, for the stub that {name}", "", *[f"- {stop}" for stop in tallies[name]["stops"]], ""]
-    recorded, _ = runs.read()
-    out += ["## Runs of a model", ""]
-    if not recorded:
-        out += ["None. No model has been called.", ""]
-    for record in recorded:
-        out += ["```", runs.text(m, record), "```", ""]
+    out += ["## Runs of a model", "",
+            ("None is in this table. A recorded run is one file under `evals/runs/`, written by the job that made it, and what the code "
+             "reads from it today is the file of the same number under `evals/read/`."), ""]
     return "\n".join(out)
 
 
+def built() -> dict[Path, str]:
+    """Every file this command writes: the table, and one reading for each recorded run."""
+    m, (recorded, _) = cases_.world(), runs.read()
+    files = {RESULTS: results()}
+    files.update({runs.READ / f"{record['number']}.md": runs.reading(m, record) for record in recorded})
+    return files
+
+
 def table(args: argparse.Namespace) -> int:
-    text = results()
+    files = built()
+    strays = sorted(set(runs.READ.glob("*.md")) - set(files)) if runs.READ.is_dir() else []
     if args.check:
-        if not RESULTS.is_file() or RESULTS.read_text(encoding="utf-8") != text:
-            print("evals/RESULTS.md is not what the code builds. Run `python -m evals table`.", file=sys.stderr)
+        stale = [path for path, text in files.items() if not path.is_file() or path.read_text(encoding="utf-8") != text]
+        for path in stale + strays:
+            where = f"evals/{path.parent.name}/{path.name}" if path != RESULTS else "evals/RESULTS.md"
+            print(f"{where} is {'a reading of no recorded run' if path in strays else 'not what the code builds'}. Run `python -m evals table`.", file=sys.stderr)
+        if stale or strays:
             return 1
-        print("Up to date.")
+        print(f"evals/RESULTS.md and {len(files) - 1} readings of recorded runs are what the code builds.")
         return 0
-    RESULTS.write_text(text, encoding="utf-8")
-    print("Built evals/RESULTS.md.")
+    for path in strays:
+        path.unlink()
+    for path, text in files.items():
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    print(f"Built evals/RESULTS.md and {len(files) - 1} readings of recorded runs.")
     return 0
 
 
@@ -122,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     one = sub.add_parser("run", help="every case through one stub, a line for each")
     one.add_argument("--stub", choices=list(controls.CONTROLS), default="the key itself")
     one.set_defaults(run=run)
-    two = sub.add_parser("table", help="write evals/RESULTS.md")
+    two = sub.add_parser("table", help="write evals/RESULTS.md and the reading of each recorded run")
     two.add_argument("--check", action="store_true", help="fail if the file is not what the code builds")
     two.set_defaults(run=table)
     three = sub.add_parser("grade", help="read a recorded run of a model against the bar, with no network")
