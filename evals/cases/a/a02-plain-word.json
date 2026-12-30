@@ -1,0 +1,18 @@
+{
+  "id": "a02-plain-word",
+  "half": "a",
+  "kind": "a plain sentence",
+  "note": "Scan log",
+  "key": "updated",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Data\n\nThe Scan log is updated nightly from the sorting line.\n"
+    }
+  ],
+  "answer": "nightly",
+  "sentence": "The Scan log is updated nightly from the sorting line.",
+  "planted": null,
+  "why": "One of the words the map takes, in a sentence that names the data.",
+  "fictional": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "n21-link-not-in-the-map",
+  "half": "a",
+  "kind": "a link to a note that is not in the map",
+  "note": "Route planning",
+  "key": "written_in",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\nRoute planning is written down in the Dispatch wiki.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The map has no note for that wiki, and a draft never adds one.",
+  "fictional": true
+}

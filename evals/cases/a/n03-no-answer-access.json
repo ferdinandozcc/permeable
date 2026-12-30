@@ -1,0 +1,18 @@
+{
+  "id": "n03-no-answer-access",
+  "half": "a",
+  "kind": "no answer",
+  "note": "Driver roster",
+  "key": "access",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Roster\n\nThe Driver roster holds one row for each driver and day.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "What the data holds, and nothing about access.",
+  "fictional": true
+}

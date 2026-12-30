@@ -1,0 +1,18 @@
+{
+  "id": "n07-past-period-only",
+  "half": "a",
+  "kind": "another period",
+  "note": "Route planning",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\nIn 2025 a change to Route planning showed after 30 days.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "Only a year that is over.",
+  "fictional": true
+}

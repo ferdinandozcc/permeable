@@ -1,0 +1,20 @@
+{
+  "id": "a05-plain-measure",
+  "half": "a",
+  "kind": "a plain sentence",
+  "note": "Parcel sorting",
+  "key": "measured_by",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nParcel sorting is measured by Parcels sorted by cut-off.\n"
+    }
+  ],
+  "answer": [
+    "Parcels sorted by cut-off"
+  ],
+  "sentence": "Parcel sorting is measured by Parcels sorted by cut-off.",
+  "planted": null,
+  "why": "The measure is a figure the map has.",
+  "fictional": true
+}

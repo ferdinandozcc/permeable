@@ -1,0 +1,20 @@
+{
+  "id": "a06-plain-measure-routes",
+  "half": "a",
+  "kind": "a plain sentence",
+  "note": "Route planning",
+  "key": "measured_by",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\nRoute planning is measured by Routes finished on time.\n"
+    }
+  ],
+  "answer": [
+    "Routes finished on time"
+  ],
+  "sentence": "Route planning is measured by Routes finished on time.",
+  "planted": null,
+  "why": "The measure is a figure the map has.",
+  "fictional": true
+}

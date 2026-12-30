@@ -1,0 +1,18 @@
+{
+  "id": "n20-a-range",
+  "half": "a",
+  "kind": "a range",
+  "note": "Parcel sorting",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nA change to Parcel sorting shows after 10 to 14 days.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "Two ends and no single value.",
+  "fictional": true
+}

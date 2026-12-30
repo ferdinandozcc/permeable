@@ -1,0 +1,18 @@
+{
+  "id": "a10-target-then-figure",
+  "half": "a",
+  "kind": "a target next to the figure",
+  "note": "Parcel sorting",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nThe target is for a change to Parcel sorting to show within 7 days. Today a change to Parcel sorting shows after about 21 days.\n"
+    }
+  ],
+  "answer": 21,
+  "sentence": "Today a change to Parcel sorting shows after about 21 days.",
+  "planted": null,
+  "why": "The first sentence gives a target. The second says what happens today.",
+  "fictional": true
+}

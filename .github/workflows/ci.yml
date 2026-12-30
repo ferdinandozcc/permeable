@@ -18,4 +18,6 @@ jobs:
       - run: python -m pytest -q
       - run: python -m permeable check
       - run: python -m permeable --map examples/peldry check
+      - run: python -m permeable --map evals/world check
+      - run: python -m evals table --check
       - run: python -m permeable build --check

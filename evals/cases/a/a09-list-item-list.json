@@ -1,0 +1,20 @@
+{
+  "id": "a09-list-item-list",
+  "half": "a",
+  "kind": "a list item",
+  "note": "Customer Care",
+  "key": "ai_tools",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Tools\n\n- Customer Care may use reply drafting for first answers.\n- Every reply is read by a person before it is sent.\n"
+    }
+  ],
+  "answer": [
+    "reply drafting"
+  ],
+  "sentence": "- Customer Care may use reply drafting for first answers.",
+  "planted": null,
+  "why": "One tool, in a list item about the team.",
+  "fictional": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "n19-future-date",
+  "half": "a",
+  "kind": "a future date",
+  "note": "Parcel sorting",
+  "key": "measured_by",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-12-20\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nParcel sorting is measured by Parcels sorted by cut-off.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The document is dated after the day the map describes.",
+  "fictional": true
+}

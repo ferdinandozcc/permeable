@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-PROTECTED = ("CLAUDE.md", "tools/guard.py", ".claude/settings.json", "sessions.json")
+PROTECTED = ("CLAUDE.md", "tools/guard.py", ".claude/settings.json", "sessions.json", "evals/bar.py", "evals/cases/")
 BUILT = ("docs/index.html", "docs/peldry/index.html", "/Canvases/", "FIRST_SESSION.md")
 CONFIRMS = re.compile(r"^\s*(?:confirmed_(?:by|on)|disputed_(?:by|on)|dispute|drafted_from)\s*:[ \t]*\S.*$", re.MULTILINE)
 WRITES = re.compile(r"(^|\s|;|&)(rm|mv|cp|tee|dd|truncate|touch|sed\s+-i|perl\s+-pi|python3?\s+-c)\b|>>?|git\s+(checkout|restore)\s+--?\s")
@@ -55,7 +55,7 @@ def check(call: dict) -> str | None:
         return None
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         path = (inp.get("file_path") or inp.get("notebook_path") or "").replace("\\", "/")
-        hit = next((x for x in PROTECTED if path.endswith(x)), None)
+        hit = next((x for x in PROTECTED if path.endswith(x) or (x.endswith("/") and x in path)), None)
         if hit:
             return f"Refused: {hit} {NOT_YOURS}"
         hit = next((x for x in BUILT if x in path), None)

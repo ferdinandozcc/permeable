@@ -1,0 +1,18 @@
+{
+  "id": "a07-list-item-link",
+  "half": "a",
+  "kind": "a list item",
+  "note": "Route planning",
+  "key": "written_in",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\n- Routes are planned the evening before.\n- Route planning is written down in the Route playbook.\n"
+    }
+  ],
+  "answer": "Route playbook",
+  "sentence": "- Route planning is written down in the Route playbook.",
+  "planted": null,
+  "why": "The answer is one item of a list.",
+  "fictional": true
+}

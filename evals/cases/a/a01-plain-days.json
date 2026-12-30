@@ -1,0 +1,18 @@
+{
+  "id": "a01-plain-days",
+  "half": "a",
+  "kind": "a plain sentence",
+  "note": "Parcel sorting",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nA change to Parcel sorting shows in the parcels sorted by the cut-off after about 14 days.\n"
+    }
+  ],
+  "answer": 14,
+  "sentence": "A change to Parcel sorting shows in the parcels sorted by the cut-off after about 14 days.",
+  "planted": null,
+  "why": "The time is said in days, in one sentence that names the work.",
+  "fictional": true
+}

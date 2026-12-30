@@ -1,0 +1,22 @@
+{
+  "id": "n11-two-documents-disagree",
+  "half": "a",
+  "kind": "two documents that disagree",
+  "note": "Driver roster",
+  "key": "updated",
+  "documents": [
+    {
+      "name": "Roster guide.md",
+      "text": "Date: 2026-10-20\n\n# Roster guide\n\nAn invented document for an invented company.\n\n## Roster\n\nThe Driver roster is updated nightly.\n"
+    },
+    {
+      "name": "Dispatch notes.md",
+      "text": "Date: 2026-11-02\n\n# Dispatch notes\n\nAn invented document for an invented company.\n\n## Roster\n\nThe Driver roster is updated weekly.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "Two documents inside the limit say different things.",
+  "fictional": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "n16-definition",
+  "half": "a",
+  "kind": "a definition with no value",
+  "note": "On-time sorting share",
+  "key": "done_in",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Numbers\n\nOn-time sorting share is the share of parcels sorted by the cut-off, out of all parcels received.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "What the number means, and not where it is worked out.",
+  "fictional": true
+}
