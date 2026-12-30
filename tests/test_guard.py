@@ -117,3 +117,17 @@ def test_the_second_example_the_session_page_and_the_counts_file_are_not_changed
     note = "examples/peldry/Work/Refund processing.md"                         # a note of the second example is a note of a map
     assert call("Edit", file_path=note, old_string="rag: green", new_string="rag: amber") is None
     assert call("Edit", file_path=note, old_string="rag: green", new_string="rag: green\nconfirmed_by: Payments lead")
+
+
+def test_the_line_that_says_an_answer_was_drafted_is_not_written_by_a_coding_agent(tmp_path):
+    """Only a session writes it, when a person types accept. An empty line of a template says nothing and is let through."""
+    path = tmp_path / "map" / "Work" / "Selling.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(NOTE, encoding="utf-8")
+    line = "drafted_from: [written_in from Guide.md of 2026-10-01]"
+    assert call("Edit", file_path=str(path), old_string="rag: amber", new_string=f"rag: amber\n{line}") is not None
+    assert call("Write", file_path=str(path.with_name("New.md")), content=NOTE.replace("rag: amber", f"rag: amber\n{line}")) is not None
+    assert call("Bash", command=f"echo '{line}' >> '{path}'") is not None
+    assert call("Write", file_path=str(path.with_name("Empty.md")), content="---\ntype: work\ndrafted_from:\n---\nA new note.\n") is None
+    assert call("Edit", file_path=str(path), old_string="rag: amber", new_string="rag: amber\ncosts: Nothing was drafted from it.") is None
+    assert call("Bash", command="grep -rn drafted_from permeable/") is None        # reading is no writing
