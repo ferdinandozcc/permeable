@@ -642,3 +642,14 @@ def test_where_a_draft_came_from_is_said_without_a_day_the_document_does_not_hav
     assert drafts.source(made) == "shows_after_days from Selling guide.md of 2026-10-01"
     assert drafts.source(drafts.Draft(**{**made.__dict__, "document_date": ""})) == "shows_after_days from Selling guide.md"
     assert drafts.author(made) == "The file says it was written out by hand with the `draft` command."
+
+
+def test_an_answer_never_goes_in_without_the_line_that_says_it_was_drafted(tmp_path):
+    """The map refuses an address anywhere in a note, and a document can be named like one. Then nothing is written."""
+    named = "notes@testco.example.md"
+    root, docs = world(tmp_path, more={named: "Date: 2026-10-02\n\n# Notes\n\nTeam A may use the chat assistant.\n"})
+    put(root, docs, "Team A", "ai_tools", ["chat assistant"], "Team A may use the chat assistant.", named)
+    before = (root / "Team A.md").read_bytes()
+    rec, said = hold(root, docs, team=None, to={TAKE: "accept"})
+    assert (root / "Team A.md").read_bytes() == before and not rec.drafts_accepted and len(rec.drafts_refused) == 1
+    assert "Not written. The map could not read that." in said

@@ -483,6 +483,9 @@ def _drafts(root: Path, m: Model, team: str | None, on: str, folder: Path, ask, 
         path = root / m.notes[d.note].path
         before = path.read_bytes()
         m, why = _write(root, m, item, d.key, value, [], on, {"drafted_from": from_})
+        if not why and drafts.source(d) not in (m.get(d.note, "drafted_from") or []):
+            path.write_bytes(before)                            # the answer went in and the line that says it was drafted did not
+            m, why = model.load(root), "the line that says where the answer was drafted from could not be read back"
         if why:
             say(f"  Not written. The map could not read that. {why[:1].upper() + why[1:]}.")
             rec.drafts_refused.append(f"{_line(c)}. The map could not read it. {why}")
