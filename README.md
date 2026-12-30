@@ -121,7 +121,7 @@ Repairs within 24 hours
 
 Peldry is a marketplace where sellers ship goods to customers. The number at the top is contacts for every 100 orders. The walk goes back from it to the work that gives a customer a reason to write, and most of that work belongs to teams outside customer service. One piece of it, taking each reason to the team that could remove it, belongs to nobody the map can name.
 
-The map is written as one person would leave it after walking the numbers alone, before the first session with any team. So no team has confirmed a note, and every state in it is a proposal. That is why the table below counts every note a team could confirm as not confirmed.
+The map is written as one person would leave it after walking the numbers alone and asking one team. Seller Operations has confirmed that seller dispatch is red, and that is the only note with a team's word. Every other state is a proposal, which is why the table below counts nearly every note as not confirmed.
 
 To read the same at a terminal, run `python -m permeable --map examples/peldry found`.
 
@@ -132,19 +132,19 @@ A map of 63 notes about Peldry, a fictional company, as of 2026-11-02.
 |---|---|
 | Nobody has answered | 16 |
 | Written and could not be read | 0 |
-| Not confirmed by the team | 49 |
+| Not confirmed by the team | 48 |
 | Disputed by the team | 0 |
 | Counted more than one way | 1 |
 | Published value does not follow | 0 |
-| Possible bottlenecks | 1 |
-| A state no team has confirmed | 11 |
+| Possible bottlenecks | 2 |
+| A state no team has confirmed | 10 |
 | Kept by hand or in a sheet | 2 |
 | Out of date | 1 |
 
 Two of them, in the words the code gives them.
 
 - Bot deflection rate is counted 2 ways. Deflection as Support Tooling counts it gives 58.0 % and Deflection as Customer Service counts it gives 42.0 %. They part in 1 place. One reads Bot chats closed without an agent where the other reads Bot chats with no contact again in seven days. The published value, 58.0 %, is the one Deflection as Support Tooling counts it gives.
-- 2 of 4 numbers rest on Sending each contact reason to the team that owns it, and nobody is named as doing it and nobody has said what state it is in.
+- 4 of 4 numbers rest on Seller dispatch on time, and it is red.
 
 2 more questions were closed as not applying, 2 of them on a note no team has confirmed.
 

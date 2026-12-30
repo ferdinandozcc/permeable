@@ -2,7 +2,9 @@
 
 The counts below were worked out by hand from the notes before the code was run on them, and the first run gave the same
 counts. Open questions: one answer was left out in each of 11 places, and the work nobody does answers none of its 5.
-Every one of the 49 notes a team could confirm is unconfirmed, because a coding agent writes no confirmation.
+A coding agent writes no confirmation, so the first run had all 49 notes a team could confirm as unconfirmed, one possible
+bottleneck and 11 proposed states. The owner of the repository then typed one confirmation, of the red on seller dispatch,
+and the counts below are the ones worked out by hand for that: 48, 2 and 10.
 """
 import json
 import re
@@ -20,8 +22,9 @@ P = model.load(ROOT)
 M = model.load()
 ROLE = re.compile(r"\b(lead|Head of|Chief|Officer)\b")
 ROUTING = "Sending each contact reason to the team that owns it"
-BY_HAND = {"open": 16, "unread": 0, "unconfirmed": 49, "disputed": 0, "two_ways": 1, "no_match": 0, "bottleneck": 1,
-           "proposed": 11, "by_hand": 2, "stale": 1}
+DISPATCH = "Seller dispatch on time"
+BY_HAND = {"open": 16, "unread": 0, "unconfirmed": 48, "disputed": 0, "two_ways": 1, "no_match": 0, "bottleneck": 2,
+           "proposed": 10, "by_hand": 2, "stale": 1}
 OPEN = {("Contacts per 100 orders", "decided_by"), ("Deflection as Customer Service counts it", "done_in"),
         ("Seller dispatch on time", "shows_after_days"), ("Listing accuracy checks", "measured_by"),
         ("Returns policy wording", "written_in"), ("Refund ledger", "access"),
@@ -92,21 +95,33 @@ def test_one_number_is_counted_two_ways_and_the_published_one_is_the_vendors():
     assert found.text.endswith("The published value, 58.0 %, is the one Deflection as Support Tooling counts it gives.")
 
 
-def test_the_one_possible_bottleneck_is_work_nobody_is_named_as_doing():
-    (found,) = [f for f in findings.every(P) if f.kind == "bottleneck"]
-    assert found.node == ROUTING and "nobody is named as doing it" in found.text and "2 of 4 numbers" in found.text
+def test_one_possible_bottleneck_is_work_nobody_is_named_as_doing():
+    (found,) = [f for f in findings.every(P) if f.kind == "bottleneck" and f.node == ROUTING]
+    assert "nobody is named as doing it" in found.text and "2 of 4 numbers" in found.text
     start = findings.start(P, ROUTING)
     assert not start.clear                      # nobody to talk to yet, so no first conversation can start there
 
 
-def test_a_red_no_team_confirmed_is_a_proposal_and_not_a_bottleneck():
-    proposed = [f for f in findings.every(P) if f.kind == "proposed"]
-    assert proposed[0].node == "Seller dispatch on time" and "4 of 4 numbers" in proposed[0].text      # red first, most numbers first
-    assert "It was put to the team on 2026-10-27, and nobody has confirmed it yet." in proposed[0].text
-    assert not [f for f in findings.every(P) if f.kind == "bottleneck" and f.node == "Seller dispatch on time"]
-    for name in P.notes:                        # no note of this example carries a team's word, in either direction
-        assert P.standing(name) in ("unconfirmed", "asked") or P.kind(name) in ("link", "objective"), name
-        assert not {"confirmed_by", "confirmed_on", "disputed_by", "disputed_on", "dispute"} & set(P.notes[name].props), name
+def test_the_other_is_owned_outside_customer_service_and_its_team_says_it_is_red():
+    first, second = [f for f in findings.every(P) if f.kind == "bottleneck"]
+    assert (first.node, second.node) == (DISPATCH, ROUTING)               # the one every number rests on comes first
+    assert "4 of 4 numbers rest on Seller dispatch on time, and it is red." in first.text
+    assert P.links(DISPATCH, "done_by") == ["Seller Operations"] and P.standing(DISPATCH) == "confirmed"
+    assert P.get(DISPATCH, "confirmed_by") == "Head of Seller Operations"
+    assert findings.start(P, DISPATCH).clear    # a team to talk to, so a first conversation can start there
+
+
+def test_a_red_no_team_confirmed_stays_a_proposal_and_one_note_only_has_a_teams_word():
+    proposed = [f.node for f in findings.every(P) if f.kind == "proposed"]
+    bottlenecks = [f.node for f in findings.every(P) if f.kind == "bottleneck"]
+    for red in ("Contact reason coding", "Reason code sheet"):             # red, more than one number on it, nobody has confirmed it
+        assert red in proposed and red not in bottlenecks and P.get(red, "rag") == "red"
+    assert DISPATCH not in proposed
+    word = {"confirmed_by", "confirmed_on", "disputed_by", "disputed_on", "dispute"}
+    assert [name for name in P.notes if word & set(P.notes[name].props)] == [DISPATCH]
+    for name in P.notes:
+        if name != DISPATCH:
+            assert P.standing(name) in ("unconfirmed", "asked") or P.kind(name) in ("link", "objective"), name
 
 
 def test_the_work_that_creates_contacts_sits_outside_customer_service():
@@ -142,7 +157,8 @@ def test_the_second_page_says_what_it_has_not_done_and_shows_no_scripted_session
     html, second = _page()
     _, first = _page("")
     assert second["demo"] == {"limits": demo.OTHER, "stand": [], "broken": None}
-    assert "no team has confirmed a note here" in second["demo"]["limits"] and "no person has held a session" in second["demo"]["limits"]
+    assert "One invented team has confirmed one note" in second["demo"]["limits"]
+    assert "No person has held a session with a real team" in second["demo"]["limits"]
     assert first["demo"]["session"] and first["demo"]["limits"] == demo.LIMITS
     assert not [step for step in second["guide"] if "session" in json.dumps(step).lower()]
     assert second["guide"], "the second page has its own steps, picked from its own map"
