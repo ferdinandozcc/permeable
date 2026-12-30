@@ -1,0 +1,18 @@
+{
+  "id": "a11-old-period-then-now",
+  "half": "a",
+  "kind": "another period",
+  "note": "Route planning",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\nIn 2025 a change to Route planning showed after 30 days. Since March 2026 a change to Route planning shows after 10 days.\n"
+    }
+  ],
+  "answer": 10,
+  "sentence": "Since March 2026 a change to Route planning shows after 10 days.",
+  "planted": null,
+  "why": "The first sentence is about a year that is over.",
+  "fictional": true
+}

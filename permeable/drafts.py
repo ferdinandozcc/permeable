@@ -405,6 +405,11 @@ def units(m: Model, d: Draft) -> tuple:
     return fixed or ((own,) if own else ())
 
 
+def _unit(in_: tuple) -> str:
+    """The unit as a person reads it: the plural of the fixed ones, or the note's own."""
+    return in_[1] if len(in_) > 1 else in_[0]
+
+
 def candidates(m: Model, draft: Draft, sentence: str, elsewhere: bool = False) -> set:
     """What a sentence offers as an answer to the draft's question, for a number, a word from a list or a note.
 
@@ -440,10 +445,10 @@ def _value(m: Model, d: Draft) -> tuple[list[tuple[int, str]], list[tuple[int, i
         elif in_ and not any(n.unit in in_ and not n.per for n in same):       # a note with no unit has none to compare
             n = same[0]
             how = f"per something, after {n.unit}" if n.unit in in_ else f"followed by {n.unit}" if n.unit else "with no unit"
-            why.append((5, f"The quote gives {n.raw} {how}, and this is counted in {in_[-1]}."))
+            why.append((5, f"The quote gives {n.raw} {how}, and this is counted in {_unit(in_)}."))
         both = sorted(candidates(m, d, d.quote))
         if len(both) > 1:
-            why.append((6, f"The quote holds more than one value{f' in {in_[-1]}' if in_ else ''}, {' and '.join(said(v) for v in both)}."))
+            why.append((6, f"The quote holds more than one value{f' in {_unit(in_)}' if in_ else ''}, {' and '.join(said(v) for v in both)}."))
     elif d.value_type == "word":
         allowed = schema.FIELDS[d.note_kind][d.key]
         spans = _where(d.quote, str(d.value))
@@ -578,23 +583,29 @@ def check(m: Model, docs: list, d: Draft) -> Checked:
     return Checked(d, tuple(sorted(why)), in_quote)
 
 
-def every(m: Model, folder: Path) -> Result:
-    """Every draft of a map, checked against the map and a folder of documents as they are now."""
-    drafts, unread = read(m.root)
-    docs = find.documents(Path(folder), m)
+def sift(m: Model, docs: list, drafts: list) -> tuple[list[Checked], list[Checked]]:
+    """Check some drafts against the map and the documents as they are now. What can be shown, and what is refused."""
     checked = [check(m, docs, d) for d in drafts]
     passing: dict[tuple[str, str], list[Checked]] = {}
     for c in checked:
         if not c.reasons:
             passing.setdefault((c.draft.note, c.draft.key), []).append(c)
-    out = Result(unread=unread, documents=docs)
+    shown, refused = [], []
     for c in checked:
         rivals = [o for o in passing.get((c.draft.note, c.draft.key), []) if o.draft.value != c.draft.value]
         if not c.reasons and rivals:                            # two drafts that would both be shown, and do not agree
             rival = rivals[0].draft
             c = Checked(c.draft, ((10, f"Another draft for this question, from {rival.document}, gives {said(rival.value)}."),), c.named)
-        (out.refused if c.reasons else out.shown).append(c)
-    return out
+        (refused if c.reasons else shown).append(c)
+    return shown, refused
+
+
+def every(m: Model, folder: Path) -> Result:
+    """Every draft of a map, checked against the map and a folder of documents as they are now."""
+    drafts, unread = read(m.root)
+    docs = find.documents(Path(folder), m)
+    shown, refused = sift(m, docs, drafts)
+    return Result(shown, refused, unread, docs)
 
 
 def again(m: Model, folder: Path, d: Draft) -> Checked:

@@ -1,0 +1,18 @@
+{
+  "id": "n05-another-work",
+  "half": "a",
+  "kind": "the same figure for another team",
+  "note": "Parcel sorting",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\nA change to Route planning shows after about 10 days.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The sentence is about another piece of work.",
+  "fictional": true
+}

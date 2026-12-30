@@ -342,6 +342,16 @@ A session held with `--documents` shows at most five drafts, one at a time, with
 
 The eight drafts of the example were written out for it. No drafter exists yet, and this code calls no model. No session with a real person has shown or taken a draft.
 
+## Cases and a grader, before any drafter
+
+```
+python -m evals table
+```
+
+A drafter would be a model that writes drafts from a team's documents. None exists here. What exists is what one will be judged on. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` holds the grader and the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
+
+What each stub did is in [evals/RESULTS.md](evals/RESULTS.md), which the code builds. The cases and the grader exist and run with a stub. No model has been called. The cases so far are the half the author wrote. A second half is to come from an outside model working from a brief, and nothing is tuned on it.
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.

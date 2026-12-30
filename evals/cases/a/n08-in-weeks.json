@@ -1,0 +1,18 @@
+{
+  "id": "n08-in-weeks",
+  "half": "a",
+  "kind": "another unit or currency",
+  "note": "Parcel sorting",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nA change to Parcel sorting shows after about 3 weeks.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The map counts this in days and the document says weeks. Nobody converts, so there is no value to draft.",
+  "fictional": true
+}

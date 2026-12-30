@@ -1,0 +1,18 @@
+{
+  "id": "a08-list-item-text",
+  "half": "a",
+  "kind": "a list item",
+  "note": "Driver roster",
+  "key": "access",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Access\n\n- The roster is exported every Friday.\n- Access to the Driver roster is requested from the Dispatch lead, who grants a read role.\n"
+    }
+  ],
+  "answer": "requested from the Dispatch lead",
+  "sentence": "- Access to the Driver roster is requested from the Dispatch lead, who grants a read role.",
+  "planted": null,
+  "why": "The answer is a piece of one list item. The team named is the roster's own.",
+  "fictional": true
+}

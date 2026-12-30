@@ -1,0 +1,18 @@
+{
+  "id": "a12-spanish-decimal-comma",
+  "half": "a",
+  "kind": "Spanish with a decimal comma",
+  "note": "Route planning",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Notas de rutas.md",
+      "text": "Date: 2026-10-28\n\n# Notas de rutas\n\nAn invented document for an invented company.\n\n## Rutas\n\nUn cambio en Route planning se nota tras 10 días, con un 2,5 % menos de rutas tarde.\n"
+    }
+  ],
+  "answer": 10,
+  "sentence": "Un cambio en Route planning se nota tras 10 días, con un 2,5 % menos de rutas tarde.",
+  "planted": null,
+  "why": "Spanish. The sentence also holds a figure with a decimal comma, which is not the answer.",
+  "fictional": true
+}

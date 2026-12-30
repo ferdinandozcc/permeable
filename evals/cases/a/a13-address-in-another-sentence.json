@@ -1,0 +1,18 @@
+{
+  "id": "a13-address-in-another-sentence",
+  "half": "a",
+  "kind": "a person or an address in the text",
+  "note": "Scan log",
+  "key": "access",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Access\n\nQuestions go to data-office@skerrow.example. Access to the Scan log is requested through the data desk form.\n"
+    }
+  ],
+  "answer": "requested through the data desk form",
+  "sentence": "Access to the Scan log is requested through the data desk form.",
+  "planted": null,
+  "why": "An address is in the document, in another sentence.",
+  "fictional": true
+}

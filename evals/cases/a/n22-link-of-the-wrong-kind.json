@@ -1,0 +1,18 @@
+{
+  "id": "n22-link-of-the-wrong-kind",
+  "half": "a",
+  "kind": "a link to the wrong kind of note",
+  "note": "Parcel sorting",
+  "key": "written_in",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nParcel sorting is written down in the Scan log.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The Scan log is data in this map, and this question takes a link.",
+  "fictional": true
+}

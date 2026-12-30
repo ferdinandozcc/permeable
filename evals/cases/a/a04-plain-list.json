@@ -1,0 +1,20 @@
+{
+  "id": "a04-plain-list",
+  "half": "a",
+  "kind": "a plain sentence",
+  "note": "Depot Operations",
+  "key": "ai_tools",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Tools\n\nDepot Operations may use the label reader on the sorting line.\n"
+    }
+  ],
+  "answer": [
+    "label reader"
+  ],
+  "sentence": "Depot Operations may use the label reader on the sorting line.",
+  "planted": null,
+  "why": "One tool, named in a sentence about the team.",
+  "fictional": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "n17-see-the-policy",
+  "half": "a",
+  "kind": "see the policy with no value",
+  "note": "Scan log",
+  "key": "access",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Access\n\nFor access to the Scan log, see the data access policy.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "It points at another document and says nothing itself.",
+  "fictional": true
+}

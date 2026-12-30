@@ -1,0 +1,18 @@
+{
+  "id": "a18-value-in-a-heading",
+  "half": "a",
+  "kind": "a value in a heading",
+  "note": "Scan log",
+  "key": "updated",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## The Scan log is updated nightly\n\nThe data desk keeps the schedule.\n"
+    }
+  ],
+  "answer": "nightly",
+  "sentence": "The Scan log is updated nightly",
+  "planted": null,
+  "why": "The answer is in a heading and in no sentence.",
+  "fictional": true
+}

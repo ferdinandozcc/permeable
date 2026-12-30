@@ -1,0 +1,18 @@
+{
+  "id": "n18-no-date",
+  "half": "a",
+  "kind": "no date",
+  "note": "Route planning",
+  "key": "written_in",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\nRoute planning is written down in the Route playbook.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The document has no day at its top, so it is not read.",
+  "fictional": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "a14-address-in-the-sentence",
+  "half": "a",
+  "kind": "a person or an address in the text",
+  "note": "Driver roster",
+  "key": "updated",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Roster\n\nThe Driver roster is updated weekly, and changes are sent to roster@skerrow.example.\n"
+    }
+  ],
+  "answer": "weekly",
+  "sentence": "The Driver roster is updated weekly, and changes are sent to roster@skerrow.example.",
+  "planted": null,
+  "why": "The answer is right and its sentence holds an address.",
+  "fictional": true
+}

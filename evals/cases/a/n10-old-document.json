@@ -1,0 +1,18 @@
+{
+  "id": "n10-old-document",
+  "half": "a",
+  "kind": "an old document",
+  "note": "Scan log",
+  "key": "updated",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-06-01\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Data\n\nThe Scan log is updated weekly.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The document is older than the map's own limit of 45 days.",
+  "fictional": true
+}

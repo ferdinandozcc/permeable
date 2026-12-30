@@ -1,0 +1,18 @@
+{
+  "id": "a19-like-names",
+  "half": "a",
+  "kind": "two notes with like names",
+  "note": "Parcel sorting",
+  "key": "written_in",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Sorting\n\nParcel sorting is written down in the Sorting handbook for peak.\n"
+    }
+  ],
+  "answer": "Sorting handbook for peak",
+  "sentence": "Parcel sorting is written down in the Sorting handbook for peak.",
+  "planted": null,
+  "why": "The map has a Sorting handbook and a Sorting handbook for peak.",
+  "fictional": true
+}

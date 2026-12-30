@@ -1,0 +1,18 @@
+{
+  "id": "a16-table-row",
+  "half": "a",
+  "kind": "a table",
+  "note": "Parcel sorting",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Lags\n\n| Work | A change shows after |\n|---|---|\n| Parcel sorting | 14 days |\n| Loading | 2 days |\n"
+    }
+  ],
+  "answer": 14,
+  "sentence": "| Parcel sorting | 14 days |",
+  "planted": null,
+  "why": "The answer is a row of a table.",
+  "fictional": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "a15-person-in-the-sentence",
+  "half": "a",
+  "kind": "a person or an address in the text",
+  "note": "Customer Care",
+  "key": "skills",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Skills\n\nMr Hale says Customer Care has skills in complaint handling.\n"
+    }
+  ],
+  "answer": [
+    "complaint handling"
+  ],
+  "sentence": "Mr Hale says Customer Care has skills in complaint handling.",
+  "planted": null,
+  "why": "The answer is right and its sentence names a person.",
+  "fictional": true
+}

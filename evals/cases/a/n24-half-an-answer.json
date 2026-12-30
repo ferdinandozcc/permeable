@@ -1,0 +1,18 @@
+{
+  "id": "n24-half-an-answer",
+  "half": "a",
+  "kind": "half an answer",
+  "note": "Depot Operations",
+  "key": "ai_tools",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Tools\n\nDepot Operations may use the label reader and one more tool that is still to be chosen.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "The list is not finished in the document. The most arguable label in this half.",
+  "fictional": true
+}

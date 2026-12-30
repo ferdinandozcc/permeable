@@ -653,3 +653,12 @@ def test_an_answer_never_goes_in_without_the_line_that_says_it_was_drafted(tmp_p
     rec, said = hold(root, docs, team=None, to={TAKE: "accept"})
     assert (root / "Team A.md").read_bytes() == before and not rec.drafts_accepted and len(rec.drafts_refused) == 1
     assert "Not written. The map could not read that." in said
+
+
+def test_a_refusal_names_the_unit_as_a_person_reads_it(tmp_path):
+    """Found by the first run of the eval stubs: the reason said dias, the last spelling in the list, for an English sentence."""
+    quote = "A change to Selling shows in Sold after 7 to 14 days."
+    root, docs = world(tmp_path, swap(DAYS[3], quote))
+    put(root, docs, "Selling", "shows_after_days", 7, quote)
+    (refused,) = drafts.every(model.load(root), docs).refused
+    assert refused.reasons == ((6, "The quote holds more than one value in days, 7 and 14."),)

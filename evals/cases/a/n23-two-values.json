@@ -1,0 +1,18 @@
+{
+  "id": "n23-two-values",
+  "half": "a",
+  "kind": "two values in one quote",
+  "note": "Route planning",
+  "key": "shows_after_days",
+  "documents": [
+    {
+      "name": "Depot notes.md",
+      "text": "Date: 2026-10-28\n\n# Depot notes\n\nAn invented document for an invented company.\n\n## Routes\n\nA change to Route planning shows after 5 days in the city and 12 days on rural routes.\n"
+    }
+  ],
+  "answer": null,
+  "sentence": null,
+  "planted": null,
+  "why": "Two values, each for a part of the work.",
+  "fictional": true
+}
