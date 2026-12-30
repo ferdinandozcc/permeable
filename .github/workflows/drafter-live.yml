@@ -69,6 +69,7 @@ jobs:
         run: |
           python -m evals grade --run "evals/runs/${{ github.run_number }}.json"
           python -m evals recorded
+          python -m evals table
       - name: Keep the record with the job, whatever happened
         if: always()
         uses: actions/upload-artifact@v4
@@ -87,6 +88,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "run/${{ github.run_number }}"
           git add "evals/runs/${{ github.run_number }}.json"
+          if [ -f "evals/read/${{ github.run_number }}.md" ]; then git add "evals/read/${{ github.run_number }}.md"; fi
           git commit -m "Run ${{ github.run_number }} of the drafter, as the job recorded it"
           git push origin "run/${{ github.run_number }}"
           gh pr create --base main --title "Run ${{ github.run_number }} of the drafter" --body-file run.txt

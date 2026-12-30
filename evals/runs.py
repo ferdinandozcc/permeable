@@ -12,6 +12,7 @@ from . import cases, grade, padded
 from .grade import Candidate
 
 RUNS = Path(__file__).resolve().parent / "runs"
+READ = RUNS.parent / "read"                    # what the code reads from each run today, built and never typed
 GAPS = RUNS / "gaps.json"                      # run numbers with no file, each with the reason, written by the owner
 PURPOSES = ("measure", "calibrate", "bar", "control")
 FIELDS = {"number", "day", "purpose", "model", "models_reported", "instructions", "instructions_sha256", "freeze", "freeze_sha256", "prices_sha256",
@@ -111,9 +112,22 @@ def text(m, run: dict) -> str:
         if not outcomes:
             continue
         t = grade.tally(outcomes)
-        whole = run["half"] == "all" and not run["stopped"] and len(outcomes) == sum((copy == "padded") == key.endswith(padded.MARK) for key in the_cases(m, run))
+        could = sum((copy == "padded") == key.endswith(padded.MARK) for key in the_cases(m, run))
+        whole = run["half"] == "all" and not run["stopped"] and len(outcomes) == could
         out += ["", f"The cases {'as written' if copy == 'written' else 'padded (a diagnostic, and no gate)'}: {len(outcomes)}",
                 f"  unreadable {form['unreadable']}, a code fence taken off {form['fenced']}, not asked {form['not_asked']}, not reached {form['not_run']}, cut short or declined by the provider {form['ended_early']}"]
-        out += [f"  {'met    ' if ok else 'NOT MET'} {name}: {count}" for name, ok, count in lines_of_bar(t, whole)]
+        if len(outcomes) < could:
+            out.append(f"  A part of the cases, {len(outcomes)} of {could}, so no line of the bar is read. The counts follow.")
+            out += [f"  {name}: {count}" for name, _, count in lines_of_bar(t, whole)]
+        else:
+            out += [f"  {'met    ' if ok else 'NOT MET'} {name}: {count}" for name, ok, count in lines_of_bar(t, whole)]
         out += [f"  must never happen: {stop}" for stop in t["stops"]]
     return "\n".join(out)
+
+
+def reading(m, run: dict) -> str:
+    """The file kept beside a recorded run. It is rebuilt whenever the cases or the checks change, so a change in how a run reads is seen."""
+    return "\n".join([f"# Run {run['number']}, as the code reads it today", "",
+                      (f"Built by `python -m evals table` from `evals/runs/{run['number']}.json`. Do not edit by hand. The run file is the record "
+                       "and is never changed. This reading is worked out again when the cases or the checks change."), "",
+                      "```", text(m, run), "```", ""])

@@ -350,15 +350,15 @@ python -m evals table
 
 A drafter would be a model that writes drafts from a team's documents. None exists here. What exists is what one will be judged on. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` is the grader, and `evals/bar.py` holds the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
 
-What each stub did is in [evals/RESULTS.md](evals/RESULTS.md), which the code builds. The cases and the grader exist and run with a stub. No model has been called. The cases so far are the half the author wrote. A second half is to come from an outside model working from a brief, and nothing is tuned on it.
+What each stub did is in [evals/RESULTS.md](evals/RESULTS.md), which the code builds. The cases and the grader exist and run with a stub, and no model is called to build that table. A run of a model is recorded as one file under `evals/runs/`, and what the code reads from it is the file of the same number under `evals/read/`. No line of the bar is read on a run that asked a part of the cases. The cases so far are the half the author wrote. A second half is to come from an outside model working from a brief, and nothing is tuned on it.
 
-### The drafter, built and never run
+### The drafter
 
-`drafter/` is the one package that can call a model. It has been run with a made-up provider in tests and never with a real one. For one open question it sends the note, the property, the form of the answer and the documents cut into numbered pieces. The model points at one piece by its number and gives a value, and code takes the piece as the quote. Anything else it says is unreadable and counts as no answer.
+`drafter/` is the one package that can call a model. Tests run it with a made-up provider, and a real one is called only from the workflow described below. For one open question it sends the note, the property, the form of the answer and the documents cut into numbered pieces. The model points at one piece by its number and gives a value, and code takes the piece as the quote. Anything else it says is unreadable and counts as no answer.
 
 A sentence, a heading or a file name that holds an address, a phone number or what reads as a person is left out before anything is sent. That is a filter by pattern and no promise. A bare name with no title in front of it is not seen.
 
-A run is started by a person from one workflow, under a cap in dollars that has no default in the code. Before each request the worst it could cost is added to what was spent, and a request that could pass the cap is not sent. The job reads the record once more with no network and opens a pull request with the run file, and merging it is what records the run. `python -m evals grade --run <file>` reads any recorded run against the bar. A padded copy of every case is run beside the cases as written. It is a diagnostic and no gate, because its filler tests length and holds no near miss.
+A run is started by a person from one workflow, under a cap in dollars that has no default in the code. Before each request the worst it could cost is added to what was spent, and a request that could pass the cap is not sent. The job reads the record once more with no network and opens a pull request with the run file and its reading, and merging it is what records the run. `python -m evals grade --run <file>` reads any recorded run against the bar. A padded copy of every case is run beside the cases as written. It is a diagnostic and no gate, because its filler tests length and holds no near miss.
 
 ```
 python -m drafter run --help
