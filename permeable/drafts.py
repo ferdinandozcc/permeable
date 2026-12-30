@@ -24,7 +24,11 @@ from .model import ADDRESS, Model, day
 # What may be drafted, as (kind of note, property). Anything else is refused. No owner, no contact, no channel, no
 # state, no confirmation, no dispute and no description of a note is here, because a document is no place to take
 # those from.
-MAY = frozenset(find.CUES)
+# A value a team reports (what a number or a figure is today) is left out too: nobody asks for it on the walk, and a
+# figure copied from a document is the mistake this map exists to find. The list is written out here on purpose. A test
+# keeps it to what the finder looks for.
+MAY = frozenset({("calculation", "done_in"), ("work", "measured_by"), ("work", "written_in"), ("work", "shows_after_days"),
+                 ("data", "access"), ("data", "updated"), ("team", "ai_tools"), ("team", "skills")})
 LIMIT = 5                                      # drafts shown in one session
 ACCEPT = "accept"                              # typed in full. Anything else, Enter included, leaves the draft
 HAND = "hand"                                  # the provider of a draft a person wrote out with the `draft` command
@@ -38,6 +42,9 @@ WHOLE = ("quote_start", "quote_end", "attempt", "tokens_in", "tokens_out")
 SHAPES = ("number", "word", "text", "list", "link", "links")
 # The unit a number must carry in the quote, for a property whose unit the schema fixes.
 UNITS = {("work", "shows_after_days"): ("day", "days", "día", "días", "dia", "dias")}
+# The same kind of quantity in another unit. Code converts nothing, so in another document this counts as another value.
+RIVALS = {("work", "shows_after_days"): ("hour", "hours", "week", "weeks", "month", "months", "year", "years", "hora", "horas",
+                                         "semana", "semanas", "mes", "meses", "año", "años")}
 PER = re.compile(r"\s*(?:per|each|every|por|cada)\b|\s*/", re.IGNORECASE)
 RANGE = re.compile(r"\s*(?:[-–—]|to|and|or|a|y|o|hasta)\s*", re.IGNORECASE)
 # One number as written. A sign counts only when nothing is written right before it, so the 10 in 2026-10-26 is no -10.
@@ -93,8 +100,8 @@ class Draft:
     document: str
     document_date: str
     section_heading: str
-    made_from: dict                            # every document the draft was made from, with the hash of its bytes
-    note_sha256: str                           # of the note's bytes when the draft was made
+    made_from: dict                            # every document the draft was made from, with the hash of its text
+    note_sha256: str                           # of what the note said when the draft was made. See `state`
     map_as_of: str
     provider: str
     model: str
@@ -162,6 +169,28 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def state(m: Model, name: str) -> str:
+    """A hash of what a note says: its properties, what could not be read in it, and its text.
+
+    It is taken from the note as read and not from its bytes, so line ends, spacing and the order of the properties
+    change nothing. Any answer written into the note does.
+    """
+    note = m.notes[name]
+
+    def plain(value: object) -> object:
+        if isinstance(value, list):
+            return [plain(item) for item in value]
+        return ["link", value.name] if hasattr(value, "name") and not isinstance(value, str) else value
+
+    what = [name, sorted((key, plain(value)) for key, value in note.props.items()), sorted(note.bad), " ".join(note.body.split())]
+    return sha(json.dumps(what, ensure_ascii=False, default=str).encode("utf-8"))
+
+
+def text_sha(doc) -> str:
+    """A hash of a document's text as it is read, so the same document with other line ends is the same document."""
+    return sha(doc.text.encode("utf-8"))
+
+
 # ---- reading and writing a draft file --------------------------------------------------------------------------------
 
 def parse(text: str, stem: str) -> Draft:
@@ -188,6 +217,8 @@ def parse(text: str, stem: str) -> Draft:
         raise Unreadable("its made_from does not name each document with the hash of its bytes")
     if raw["document"] not in made:
         raise Unreadable("its made_from leaves out the document it quotes")
+    if raw["value"] == []:                                     # "none" is a team's to say: no sentence can be searched for nothing
+        raise Unreadable("its value is an empty list, and a draft has to hold something its sentence holds")
     if raw["value_type"] not in SHAPES or not _fits(raw["value"], raw["value_type"]):
         raise Unreadable("its value is not of the kind it says")
     if raw["draft_id"] != stem:
@@ -198,7 +229,11 @@ def parse(text: str, stem: str) -> Draft:
 def read(root: Path) -> tuple[list[Draft], list[tuple[str, str]]]:
     """Every draft under Drafts/ of a map, and every file there that could not be read as one, with why."""
     drafts, unread = [], []
-    for path in sorted((Path(root) / "Drafts").glob("*.json")):
+    folder = Path(root) / "Drafts"
+    for path in sorted(p for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")) if folder.is_dir() else []:
+        if path.suffix != ".json":
+            unread.append((path.name, "it is not a .json file"))
+            continue
         try:
             drafts.append(parse(path.read_bytes().decode("utf-8"), path.stem))
         except (Unreadable, UnicodeDecodeError) as why:
@@ -226,10 +261,10 @@ def make(m: Model, folder: Path, note: str, key: str, value: object, document: s
     draft = {"note": note, "note_kind": kind, "key": key, "value": value, "value_type": shape(kind, key), "quote": quote,
              "quote_start": start, "quote_end": start + len(quote), "quote_sha256": sha(quote.encode("utf-8")),
              "document": document, "document_date": doc.on, "section_heading": (above(doc.text, start) or ("",))[-1],
-             "made_from": {document: doc.sha256}, "note_sha256": sha((m.root / m.notes[note].path).read_bytes()), "map_as_of": m.about["as_of"],
+             "made_from": {document: text_sha(doc)}, "note_sha256": state(m, note), "map_as_of": m.about["as_of"],
              "provider": provider, "model": "", "model_version": "", "prompt_version": "", "run_id": "", "attempt": 1,
              "tokens_in": 0, "tokens_out": 0, **more}
-    identity = json.dumps([note, key, value, document, doc.sha256, start, start + len(quote), provider, draft["run_id"], draft["attempt"]],
+    identity = json.dumps([note, key, value, document, text_sha(doc), start, start + len(quote), provider, draft["run_id"], draft["attempt"]],
                           ensure_ascii=False, sort_keys=True)
     return {"draft_id": sha(identity.encode("utf-8"))[:16], **draft}
 
@@ -363,12 +398,24 @@ def _phone(text: str) -> bool:
     return any(sum(c.isdigit() for c in match.group(0)) >= 9 for match in PHONE.finditer(text))
 
 
-def candidates(m: Model, draft: Draft, sentence: str) -> set:
-    """What a sentence offers as an answer to the draft's question, for a number, a word from a list or a note."""
+def units(m: Model, d: Draft) -> tuple:
+    """The unit a number of this property is counted in: fixed by the schema, or the note's own. Empty when there is none."""
+    fixed = UNITS.get((d.note_kind, d.key))
+    own = str(m.get(d.note, "unit") or "").strip().lower() if d.note in m.notes else ""
+    return fixed or ((own,) if own else ())
+
+
+def candidates(m: Model, draft: Draft, sentence: str, elsewhere: bool = False) -> set:
+    """What a sentence offers as an answer to the draft's question, for a number, a word from a list or a note.
+
+    In another document, the same quantity in another unit is offered too, as written, since code converts nothing.
+    """
     kind, key, shape_ = draft.note_kind, draft.key, draft.value_type
     if shape_ == "number":
-        units = UNITS.get((kind, key))
-        return {n.value for n in numbers(sentence) if n.value is not None and units and n.unit in units and not n.per}
+        in_, found = units(m, draft), numbers(sentence)
+        same = {n.value for n in found if n.value is not None and (not in_ or n.unit in in_) and not n.per}
+        other = {f"{n.raw} {n.unit}" for n in found if n.unit in RIVALS.get((kind, key), ())} if elsewhere else set()
+        return same | other
     if shape_ == "word":
         return {word for word in schema.FIELDS[kind][key] if _where(sentence, word)}
     if shape_ in ("link", "links"):
@@ -383,22 +430,20 @@ def _value(m: Model, d: Draft) -> tuple[list[tuple[int, str]], list[tuple[int, i
     spans: list[tuple[int, int]] = []
     if d.value_type == "number":
         found = numbers(d.quote)
-        units = UNITS.get((d.note_kind, d.key), ())
+        in_ = units(m, d)
         if any(n.value is None for n in found):
             why.append((4, f"The quote writes a number, {next(n.raw for n in found if n.value is None)}, that reads two ways."))
         same = [n for n in found if n.value is not None and n.value == float(d.value)]
         spans = [(n.start, n.end) for n in same]
         if not same:
             why.append((4, f"The quote does not hold the number {said(d.value)}."))
-        elif not units:
-            why.append((5, "Code knows no unit for this property, so it cannot tell what the number counts."))
-        elif not any(n.unit in units and not n.per for n in same):
+        elif in_ and not any(n.unit in in_ and not n.per for n in same):       # a note with no unit has none to compare
             n = same[0]
-            how = f"per something, after {n.unit}" if n.unit in units else f"followed by {n.unit}" if n.unit else "with no unit"
-            why.append((5, f"The quote gives {n.raw} {how}, and this is counted in {units[1]}."))
+            how = f"per something, after {n.unit}" if n.unit in in_ else f"followed by {n.unit}" if n.unit else "with no unit"
+            why.append((5, f"The quote gives {n.raw} {how}, and this is counted in {in_[-1]}."))
         both = sorted(candidates(m, d, d.quote))
         if len(both) > 1:
-            why.append((6, f"The quote holds more than one value in {units[1]}, {' and '.join(said(v) for v in both)}."))
+            why.append((6, f"The quote holds more than one value{f' in {in_[-1]}' if in_ else ''}, {' and '.join(said(v) for v in both)}."))
     elif d.value_type == "word":
         allowed = schema.FIELDS[d.note_kind][d.key]
         spans = _where(d.quote, str(d.value))
@@ -415,7 +460,8 @@ def _value(m: Model, d: Draft) -> tuple[list[tuple[int, str]], list[tuple[int, i
         there = names(m, d.quote, _loose(d))
         for name in asked:
             if name not in m.notes:
-                why.append((4, f"{name} is not a note in the map, and accepting a draft never adds one."))
+                why.append((4, (f"{name} is not a note in the map, and accepting a draft never adds one. "
+                                "Name it in a session first, and a new draft can point at it.")))
             elif m.kind(name) not in kinds:
                 takes = " or a ".join(schema.WORDS[k].lower() for k in kinds)
                 why.append((4, f"{name} is a {schema.WORDS[m.kind(name)].lower()} in this map, and this takes a {takes}."))
@@ -435,12 +481,11 @@ def _value(m: Model, d: Draft) -> tuple[list[tuple[int, str]], list[tuple[int, i
             if not here:
                 why.append((4, f"The quote does not hold {item}."))
     else:
-        squeezed = " ".join(str(d.value).split())
-        if squeezed not in " ".join(d.quote.split()):
+        there = re.search(r"\s+".join(re.escape(word) for word in str(d.value).split()), d.quote)      # spacing may differ, words may not
+        if not there:
             why.append((4, "The value is not a piece of the quote, word for word."))
         else:
-            start = d.quote.find(str(d.value))
-            spans = [(start, start + len(str(d.value)))] if start >= 0 else [(0, len(d.quote))]
+            spans = [there.span()]
     if spans and _negated(d.quote, spans):
         why.append((6, "A negation stands in the same clause as the value."))
     return why, spans
@@ -467,14 +512,14 @@ def check(m: Model, docs: list, d: Draft) -> Checked:
         why.append((2, "The note carries a dispute, and that is settled with the team first."))
     if any(note == d.note for note, _ in m.unread):
         why.append((2, "An answer in the note could not be read, and that is put right first."))
-    if sha((m.root / m.notes[d.note].path).read_bytes()) != d.note_sha256:
+    if state(m, d.note) != d.note_sha256:
         why.append((2, "The note changed since the draft was made."))
 
     by_name = {doc.name: doc for doc in docs}
     doc = by_name.get(d.document)
     if doc is None:
         return Checked(d, (*why, (3, f"{d.document} is not among the documents given.")))
-    changed = sorted(name for name, was in d.made_from.items() if name not in by_name or by_name[name].sha256 != was)
+    changed = sorted(name for name, was in d.made_from.items() if name not in by_name or text_sha(by_name[name]) != was)
     if changed:
         why.append((3, f"{changed[0]} changed, or is gone, since the draft was made."))
     whole = {(start, end) for _, start, end, _ in find.sentences(doc.text)}
@@ -522,7 +567,7 @@ def check(m: Model, docs: list, d: Draft) -> Checked:
     for other in docs:
         if other.name == d.document or other.why_not or _old(m, other):
             continue
-        says = set().union(*[candidates(m, d, sentence) for _, _, _, sentence in find.sentences(other.text)
+        says = set().union(*[candidates(m, d, sentence, elsewhere=True) for _, _, _, sentence in find.sentences(other.text)
                              if find._names(sentence, d.note)] or [set()])
         if says - mine_:
             why.append((10, f"{other.name} names {d.note} and gives {said(min(says - mine_, key=str))}."))
@@ -563,13 +608,15 @@ def again(m: Model, folder: Path, d: Draft) -> Checked:
 
 def source(d: Draft) -> str:
     """Where a draft was taken from, as it is kept in the note until the team confirms or disputes it."""
-    return f"{d.key} from {d.document} of {d.document_date}"
+    return f"{d.key} from {d.document}" + (f" of {d.document_date}" if d.document_date else "")
 
 
 def author(d: Draft) -> str:
     if d.provider == EXAMPLE:
         return "Written out for this example. No drafter exists yet."
-    return "Written out by hand with the `draft` command." if d.provider == HAND else f"Drafted by {d.model or 'a model'} through {d.provider}."
+    if d.provider == HAND:
+        return "The file says it was written out by hand with the `draft` command."
+    return f"The file says it was drafted by {d.model or 'a model'} through {d.provider}. Code cannot check that."
 
 
 def lines(m: Model, c: Checked) -> list[str]:

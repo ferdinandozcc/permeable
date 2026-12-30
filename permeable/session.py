@@ -81,6 +81,7 @@ class Record:
     drafts_refused: list[str] = field(default_factory=list)                # a draft code refused, with why
     drafts_back: list[str] = field(default_factory=list)                   # accepted, then taken back in the same session
     drafts_over: list[str] = field(default_factory=list)                   # not shown, because a session shows only so many
+    drafts_stopped: list[str] = field(default_factory=list)                # not shown, because the person typed stop
     drafts_unread: list[str] = field(default_factory=list)                 # a file under Drafts that could not be read
     undo: dict = field(default_factory=dict)                               # (note, property) -> the note before and after a draft went in
     path: str = ""
@@ -431,7 +432,7 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
 
 def _line(c: drafts.Checked) -> str:
     d = c.draft
-    return f"{d.note}. {d.key}. {drafts.said(d.value)}, from {d.document} of {d.document_date or 'no day'}"
+    return f"{d.note}. {d.key}. {drafts.said(d.value)}, from {d.document}" + (f" of {d.document_date}" if d.document_date else ", which has no day")
 
 
 def _drafts(root: Path, m: Model, team: str | None, on: str, folder: Path, ask, say, rec: Record) -> Model:
@@ -441,22 +442,30 @@ def _drafts(root: Path, m: Model, team: str | None, on: str, folder: Path, ask, 
     rec.drafts_refused = [f"{_line(c)}. {' '.join(why for _, why in c.reasons)}" for c in found.refused
                           if c.draft.note not in m.notes or belongs(m, c.draft.note, team, also_nobodys=True)]
     order = {(item.node, key): place for place, item in enumerate(items(m, team)) for key in item.keys}
-    mine = sorted((c for c in found.shown if (c.draft.note, c.draft.key) in order),
-                  key=lambda c: (order[(c.draft.note, c.draft.key)], c.draft.draft_id))
-    rec.drafts_over = [_line(c) for c in mine[drafts.LIMIT:]]
-    say(f"\n{many(len(mine), 'draft')} from {folder.name} can be shown, and {many(len(rec.drafts_refused), 'draft was', 'drafts were')} refused by code."
+    queue = sorted((c for c in found.shown if (c.draft.note, c.draft.key) in order),
+                   key=lambda c: (order[(c.draft.note, c.draft.key)], c.draft.draft_id))
+    say(f"\n{many(len(queue), 'draft')} from {folder.name} can be shown, and {many(len(rec.drafts_refused), 'draft was', 'drafts were')} refused by code."
         + (f" {many(len(rec.drafts_unread), 'file')} under Drafts could not be read." if rec.drafts_unread else "")
-        + (f" A session shows {drafts.LIMIT}, so {len(rec.drafts_over)} wait for the next one." if rec.drafts_over else ""))
-    if mine:
+        + (f" A session shows {drafts.LIMIT} at most." if len(queue) > drafts.LIMIT else ""))
+    if queue:
         say(f"Read the document and the sentence before the value. Type {drafts.ACCEPT} in full to take a draft. Anything else "
             f"leaves it, and the question is asked as usual. {STOP} leaves the rest.")
-    for count, c in enumerate(mine[:drafts.LIMIT]):
+    while queue and len(rec.drafts_shown) < drafts.LIMIT:
+        c = queue.pop(0)
         d = c.draft
+        c = drafts.again(m, folder, d)                          # a draft taken a moment ago may have changed the note this one is for
+        if c.reasons:
+            why = " ".join(reason for _, reason in c.reasons)
+            say(f"\n{d.note}. A draft for {d.key} is no longer shown. {why}")
+            rec.drafts_refused.append(f"{_line(c)}. Before it was shown. {why}")
+            continue
         say("\n" + "\n".join(drafts.lines(m, c)))
         rec.drafts_shown.append(_line(c))
         typed = " ".join(ask(f"  {drafts.ACCEPT}, or nothing to leave it > ").split()).lower()
         if typed == STOP:
-            say(f"  {many(len(mine[:drafts.LIMIT]) - count - 1, 'draft')} not shown.")
+            rec.drafts_stopped = [_line(left) for left in queue]
+            say(f"  {many(len(queue), 'draft')} not shown.")
+            queue = []
             break
         if typed != drafts.ACCEPT:
             say("  Left. Nothing was written.")
@@ -482,6 +491,9 @@ def _drafts(root: Path, m: Model, team: str | None, on: str, folder: Path, ask, 
         rec.undo[(d.note, d.key)] = (before, path.read_bytes())
         rec.new_today.add((d.note, d.key))
         say(f"  Written into {d.note} as taken from a draft. The team has not confirmed it.")
+    rec.drafts_over = [_line(c) for c in queue]
+    if queue:
+        say(f"\n{many(len(queue), 'draft waits', 'drafts wait')} for the next session.")
     return m
 
 
@@ -631,6 +643,7 @@ def record(rec: Record) -> str:
     part("Drafts taken back", list(rec.drafts_back))
     part("Drafts refused by code", list(rec.drafts_refused))
     part("Drafts not shown, over the limit for one session", list(rec.drafts_over))
+    part("Drafts not shown, because the person stopped", list(rec.drafts_stopped))
     part("Files under Drafts that could not be read", list(rec.drafts_unread))
     return "\n".join(out) + "\n"
 

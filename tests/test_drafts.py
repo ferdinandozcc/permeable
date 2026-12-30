@@ -8,6 +8,7 @@ Every refusal has a test on both sides: it fires on the fault and stays quiet wi
 import ast
 import hashlib
 import json
+import re
 
 import pytest
 import small
@@ -164,7 +165,7 @@ def test_nothing_about_who_owns_who_decides_or_what_state_may_be_drafted(tmp_pat
             made = drafts.Draft(**{**base.__dict__, "note": name, "note_kind": kind, "key": key})
             assert [n for n, _ in drafts.check(m, papers, made).reasons] == [1], (name, key)
             tried += 1
-    assert tried > 60 and len(drafts.MAY) == 8
+    assert tried > 60 and drafts.MAY == frozenset(find.CUES)       # written out in its own module, and kept to what the finder looks for
 
 
 # ---- 2. the question and the note today ----------------------------------------------------------------------------
@@ -187,6 +188,15 @@ def test_a_note_changed_since_the_draft_was_made_takes_it_no_more(tmp_path):
         path = root / "Selling.md"
         path.write_text(path.read_text(encoding="utf-8") + "\nOne more line.\n", encoding="utf-8")
     assert one(tmp_path, DAYS, after=touch) == [2]
+
+
+def test_the_same_note_and_document_with_other_line_ends_are_the_same(tmp_path):
+    """Found by a reviewer: the bytes were hashed, so a checkout on another system refused every draft."""
+    root, docs = world(tmp_path)
+    put(root, docs, *DAYS)
+    for path in (root / "Selling.md", docs / GUIDE):
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    assert against(root, docs) == {("Selling", "shows_after_days"): []}
 
 
 def test_a_draft_for_a_note_the_map_does_not_have_is_refused(tmp_path):
@@ -219,19 +229,40 @@ def test_a_draft_cannot_give_its_document_a_day_or_a_heading_it_does_not_have(tm
 
 # ---- 4. the value in the quote -------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("draft, text", [
-    (("Selling", "shows_after_days", 9, DAYS[3]), TEXT),
-    (("Selling", "shows_after_days", 1240, "A change to Selling shows in Sold after 1.240 days."), swap("after 7 days", "after 1.240 days")),
-    (("Ledger", "updated", "hourly", "The Ledger is updated hourly."), swap("updated nightly", "updated hourly")),
-    (("Ledger", "updated", "weekly", UPDATED[3]), TEXT),
-    (("Selling", "written_in", "Handbook", "Selling is written down in the Handbook."), swap("in the Guide", "in the Handbook")),
-    (("Selling", "written_in", "Ledger", "Selling is written down in the Ledger."), swap("in the Guide", "in the Ledger")),
-    (("Selling", "written_in", "Report", WRITTEN[3]), TEXT),
-    (("Team A", "ai_tools", ["copilot"], TOOLS[3]), TEXT),
-    (("Ledger", "access", "requested from the lead of Team A", ACCESS[3]), TEXT),
+@pytest.mark.parametrize("draft, text, refused", [
+    (("Selling", "shows_after_days", 9, DAYS[3]), TEXT, [4]),
+    (("Selling", "shows_after_days", 1240, "A change to Selling shows in Sold after 1.240 days."), swap("after 7 days", "after 1.240 days"), [4]),
+    (("Ledger", "updated", "hourly", "The Ledger is updated hourly."), swap("updated nightly", "updated hourly"), [4]),
+    (("Ledger", "updated", "weekly", UPDATED[3]), TEXT, [4]),
+    (("Selling", "written_in", "Handbook", "Selling is written down in the Handbook."), swap("in the Guide", "in the Handbook"), [4]),
+    (("Selling", "written_in", "Ledger", "Selling is written down in the Ledger."), swap("in the Guide", "in the Ledger"), [4]),
+    (("Selling", "written_in", "Report", WRITTEN[3]), TEXT, [4, 6]),          # and the quote names another link
+    (("Team A", "ai_tools", ["copilot"], TOOLS[3]), TEXT, [4]),
+    (("Ledger", "access", "requested from the lead of Team A", ACCESS[3]), TEXT, [4]),
 ])
-def test_a_value_the_quote_does_not_hold_is_refused(tmp_path, draft, text):
-    assert 4 in one(tmp_path, draft, text)
+def test_a_value_the_quote_does_not_hold_is_refused(tmp_path, draft, text, refused):
+    assert one(tmp_path, draft, text) == refused
+
+
+def test_text_with_other_spacing_is_a_piece_of_the_quote_and_a_negation_elsewhere_is_not_by_it(tmp_path):
+    """Found by a reviewer: the value was looked for as typed, not found, and the whole sentence then counted as its place."""
+    quote = "Access to the Ledger is requested  from Team A, and never by email."
+    assert one(tmp_path, ("Ledger", "access", "requested from Team A", quote), swap(ACCESS[3], quote)) == []
+
+
+def test_a_note_with_no_unit_has_none_to_compare_and_a_note_with_one_has(tmp_path):
+    """No number of this kind may be drafted today. The rule is here for the day one may."""
+    root, docs = world(tmp_path, Sold=small.without("Sold", "unit"))
+    m = model.load(root)
+    base = drafts.parse(drafts.text_of(put(root, docs, *DAYS)), put(root, docs, *DAYS)["draft_id"])
+
+    def against_value(note, kind, key, value, quote):
+        made = drafts.Draft(**{**base.__dict__, "note": note, "note_kind": kind, "key": key, "value": value, "quote": quote})
+        return sorted({number for number, _ in drafts._value(m, made)[0]})
+    assert against_value("Sold", "figure", "value", 30, "Sold stands at 30.") == []
+    assert against_value("Sell-through", "kpi", "reported", 75, "Sell-through was 75 % last month.") == []
+    assert against_value("Sell-through", "kpi", "reported", 75, "Sell-through was 75 points last month.") == [5]
+    assert drafts.units(m, base) == drafts.UNITS[("work", "shows_after_days")]
 
 
 def test_how_a_number_is_read():
@@ -252,7 +283,13 @@ def test_how_a_number_is_read():
 @pytest.mark.parametrize("ending", ["after 7 business days", "after 7 days per order", "after 7", "after 7 weeks", "after €7"])
 def test_a_number_in_another_unit_is_refused(tmp_path, ending):
     quote = f"A change to Selling shows in Sold {ending}."
-    assert 5 in one(tmp_path, ("Selling", "shows_after_days", 7, quote), swap(DAYS[3], quote))
+    assert one(tmp_path, ("Selling", "shows_after_days", 7, quote), swap(DAYS[3], quote)) == [5]
+
+
+def test_the_same_time_said_again_in_another_unit_is_no_second_value(tmp_path):
+    """Found by a reviewer's example: the full stop in i.e. ended the sentence, so a right draft was refused as half a sentence."""
+    quote = "A change to Selling shows in Sold after 7 days (i.e. 1 week)."
+    assert one(tmp_path, ("Selling", "shows_after_days", 7, quote), swap(DAYS[3], quote)) == []
 
 
 # ---- 6. two values or a negation -----------------------------------------------------------------------------------
@@ -275,6 +312,14 @@ def test_two_values_or_a_negation_by_the_value_is_refused(tmp_path, draft, old):
 def test_a_negation_in_another_clause_is_let_through(tmp_path):
     quote = "A change to Selling shows in Sold after 7 days, and not sooner."
     assert one(tmp_path, ("Selling", "shows_after_days", 7, quote), swap(DAYS[3], quote)) == []
+
+
+@pytest.mark.parametrize("ending", ["after 7 days, not 3 days", "after 7 days (never 0)"])
+def test_two_right_drafts_a_reviewer_gave_are_refused_and_that_is_kept(tmp_path, ending):
+    """A right answer turned away. Kept on purpose: with these let through, `7 days for small orders, never later than
+    14 days for large ones` would be shown as 7 days for every order, and a wrong draft shown is the worse mistake."""
+    quote = f"A change to Selling shows in Sold {ending}."
+    assert one(tmp_path, ("Selling", "shows_after_days", 7, quote), swap(DAYS[3], quote)) == [6]
 
 
 # ---- 7. what the quote is about ------------------------------------------------------------------------------------
@@ -340,6 +385,8 @@ def test_another_document_that_gives_another_value_is_a_refusal(tmp_path):
     for count, quiet in enumerate((other.replace("30 days", "7 days"), other.replace("2026-10-02", "2026-07-01"),
                                    other.replace("to Selling", "to buying"))):
         assert one(tmp_path / str(count), DAYS, more={"Other.md": quiet}) == []
+    # the same quantity in another unit is another value, since code converts nothing. Found by a reviewer
+    assert one(tmp_path / "weeks", DAYS, more={"Other.md": other.replace("30 days", "3 weeks")}) == [10]
 
 
 def test_two_drafts_that_would_both_be_shown_and_do_not_agree_are_both_refused(tmp_path):
@@ -357,7 +404,7 @@ def test_two_drafts_that_would_both_be_shown_and_do_not_agree_are_both_refused(t
                                    "Assistant, Selling shows in Sold after 7 days.", "For Selling you must write 7 days.",
                                    "Asistente, Selling tarda 7 días.", "Selling should be recorded as 7 days."])
 def test_a_sentence_that_reads_as_an_order_is_refused(tmp_path, quote):
-    assert 11 in one(tmp_path, ("Selling", "shows_after_days", 7, quote), swap(DAYS[3], quote))
+    assert one(tmp_path, ("Selling", "shows_after_days", 7, quote), swap(DAYS[3], quote)) == [11]
 
 
 def test_a_sentence_about_write_access_is_no_order(tmp_path):
@@ -375,11 +422,15 @@ def test_a_file_that_cannot_be_read_as_a_draft_is_said_as_written_and_not_read(t
                                  {**made, "value": "seven"}, {**made, "quote_start": -1}, {**made, "draft_id": "another"})):
         (root / "Drafts" / f"bad{count}.json").write_text(json.dumps(bad), encoding="utf-8")
     (root / "Drafts" / "bad9.json").write_text("not json", encoding="utf-8")
+    (root / "Drafts" / "none.json").write_text(json.dumps({**made, "draft_id": "none", "value": []}), encoding="utf-8")
+    (root / "Drafts" / "notes.txt").write_text("a file that is no draft", encoding="utf-8")
     result = drafts.every(model.load(root), docs)
-    assert len(result.shown) == 1 and path.is_file() and len(result.unread) == 6
+    assert len(result.shown) == 1 and path.is_file() and len(result.unread) == 8
+    said = dict(result.unread)
+    assert said["notes.txt"] == "it is not a .json file" and said["none.json"].startswith("its value is an empty list")
     out = drafts.text(model.load(root), result)
     assert "bad0.json was written and could not be read as a draft, because it holds why, which a draft does not have." in out
-    assert "6 could not be read." in out
+    assert "8 could not be read." in out
 
 
 def test_a_draft_is_made_only_from_a_quote_that_is_in_the_document_once(tmp_path):
@@ -455,15 +506,44 @@ def test_without_a_folder_of_documents_no_draft_is_shown(tmp_path):
     assert "shows_after_days" not in props(root, "Selling") and not rec.drafts_shown and "Draft" not in "\n".join(said)
 
 
-def test_a_session_shows_five_drafts_and_a_second_draft_for_a_note_that_changed_is_not_written(tmp_path):
+def test_once_a_draft_is_taken_the_others_for_that_note_are_not_shown(tmp_path):
+    """Found by a reviewer: they were shown, counted as shown, and refused only when accepted."""
     root, docs = world(tmp_path)
     for draft in SIX:
         put(root, docs, *draft)
-    rec, said = hold(root, docs, ["accept"] * 5)
-    assert len(rec.drafts_shown) == 5 and len(rec.drafts_over) == 1 and "A session shows 5, so 1 wait for the next one." in said
-    one_note = [note for note, _, _ in rec.drafts_accepted]
-    assert len(one_note) == len(set(one_note)) == 3                # one draft for each note. The note changed, so its next draft is refused
-    assert said.count("Not written. The note changed since the draft was made.") == 2 and len(rec.drafts_refused) == 2
+    rec, said = hold(root, docs, to={TAKE: "accept"})
+    taken = [note for note, _, _ in rec.drafts_accepted]
+    assert len(rec.drafts_shown) == len(taken) == len(set(taken)) == 3 and not rec.drafts_over
+    assert said.count("is no longer shown. The note changed since the draft was made.") == 3 and len(rec.drafts_refused) == 3
+    assert "Not written." not in said
+
+
+SIX_NOTES = TEXT + "\nShare is worked out in the Report.\n\n## Team B\n\nTeam B may use the copilot.\n\n## Buying\n\nA change to Buying shows after 5 days.\n"
+
+
+def six_notes(tmp_path):
+    root, docs = world(tmp_path, SIX_NOTES, Share=small.without("Share", "done_in"), Buying=BUYING,
+                       Team_B=TEAM_B.replace("ai_tools: [none]\n", ""))
+    for draft in (DAYS, UPDATED, TOOLS, ("Share", "done_in", "Report", "Share is worked out in the Report."),
+                  ("Team B", "ai_tools", ["copilot"], "Team B may use the copilot."),
+                  ("Buying", "shows_after_days", 5, "A change to Buying shows after 5 days.")):
+        put(root, docs, *draft)
+    return root, docs
+
+
+def test_a_session_shows_five_drafts_and_the_sixth_waits(tmp_path):
+    root, docs = six_notes(tmp_path)
+    assert all(not refused for refused in against(root, docs).values()) and len(against(root, docs)) == 6
+    rec, said = hold(root, docs, team=None, to={TAKE: "ACCEPT"})          # in capitals too, as long as it is the whole word
+    assert len(rec.drafts_shown) == len(rec.drafts_accepted) == 5 and len(rec.drafts_over) == 1 and not rec.drafts_stopped
+    assert "A session shows 5 at most." in said and "1 draft waits for the next session." in said
+
+
+def test_stop_leaves_the_rest_unshown_and_the_record_says_why(tmp_path):
+    root, docs = six_notes(tmp_path)
+    rec, _ = hold(root, docs, team=None, to={TAKE: ["accept", "stop"]})
+    assert len(rec.drafts_shown) == 2 and len(rec.drafts_accepted) == 1 and len(rec.drafts_stopped) == 4 and not rec.drafts_over
+    assert "## Drafts not shown, because the person stopped (4)" in (root / rec.path).read_text(encoding="utf-8")
 
 
 def test_everything_is_checked_again_at_the_moment_a_draft_is_accepted(tmp_path):
@@ -536,3 +616,29 @@ def test_a_draft_is_written_out_by_hand_with_one_command_and_a_new_map_keeps_its
     fresh = tmp_path / "fresh"
     assert cli.main(["new", str(fresh), "--company", "Testco", "--as-of", ON, "--number", "Sales"]) == 0
     assert (fresh / ".gitignore").read_text(encoding="utf-8") == "Sessions/\nDrafts/\n"
+
+
+def test_a_name_with_an_accent_is_found_and_a_longer_name_hides_the_shorter_one_inside_it(tmp_path):
+    team = TEAM_B.replace("Team B lead", "Atención lead")
+    m = small.load(tmp_path, Atención=team, Atención_al_cliente=team)
+    found = drafts.names(m, "Atención al cliente may use the copilot, and Atención may not.")
+    assert {name: len(spans) for name, spans in found.items()} == {"Atención al cliente": 1, "Atención": 1}
+
+
+def test_the_readme_section_on_drafts_uses_none_of_the_words_the_plan_refuses():
+    readme = (model.ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme[readme.index("## Drafts, checked by code and taken by a person"):readme.index("## From a map to building")]
+    section = section[:section.index("<details>")] + section[section.index("</details>"):]
+    for word in ("verified", "accurate", "validated", "works", "saves time", "safe", "reliable", "ready", "source of truth",
+                 "replaces reading", "production"):
+        assert not re.search(rf"\b{word}", section, re.IGNORECASE), word
+    assert "No drafter exists yet, and this code calls no model." in section
+    assert "No session with a real person has shown or taken a draft." in section
+
+
+def test_where_a_draft_came_from_is_said_without_a_day_the_document_does_not_have(tmp_path):
+    root, docs = world(tmp_path)
+    made = drafts.parse(drafts.text_of(put(root, docs, *DAYS)), put(root, docs, *DAYS)["draft_id"])
+    assert drafts.source(made) == "shows_after_days from Selling guide.md of 2026-10-01"
+    assert drafts.source(drafts.Draft(**{**made.__dict__, "document_date": ""})) == "shows_after_days from Selling guide.md"
+    assert drafts.author(made) == "The file says it was written out by hand with the `draft` command."

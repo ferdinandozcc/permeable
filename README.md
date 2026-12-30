@@ -314,7 +314,7 @@ Legal and Policy. ai_tools. Draft: Assistant, from Support tooling notes.md
 
 Listing accuracy checks. measured_by. Draft: Share of listings corrected after a complaint, from Catalogue handbook.md
     Refused, and not shown in a session.
-    Refusal 4, the value in the quote. Share of listings corrected after a complaint is not a note in the map, and accepting a draft never adds one.
+    Refusal 4, the value in the quote. Share of listings corrected after a complaint is not a note in the map, and accepting a draft never adds one. Name it in a session first, and a new draft can point at it.
     Refusal 9, the day of the document. The document is dated 2026-08-01, which is old by the map's own limit of 45 days.
 
 Refund ledger. access. Draft: requested from the Payments lead, who grants a read role, from Payments access.md
@@ -323,7 +323,7 @@ Refund ledger. access. Draft: requested from the Payments lead, who grants a rea
 
 Returns policy wording. written_in. Draft: Policy page, from Policy page export.md
     Refused, and not shown in a session.
-    Refusal 4, the value in the quote. Policy page is not a note in the map, and accepting a draft never adds one.
+    Refusal 4, the value in the quote. Policy page is not a note in the map, and accepting a draft never adds one. Name it in a session first, and a new draft can point at it.
     Refusal 8, an address, a phone number or a person. The quote or the value holds an address.
 
 Sending each contact reason to the team that owns it. measured_by. Draft: Contacts with a reason code, from Weekly service review.md

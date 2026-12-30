@@ -31,8 +31,8 @@ CUES: dict[tuple[str, str], str] = {
 SHOWN = 3                                      # sentences shown for one question, the best first
 DATE = re.compile(r"^date:\s*(\S.*?)\s*$", re.IGNORECASE)
 # A sentence ends at . ! or ? when a space and then a capital, a digit or an opening mark follows. So 12.5, an address and
-# "p. ej." end nothing. "Dr. Lee" does, and the sentence is then shown in two parts.
-END = re.compile(r"[.!?]+(?=\s+[A-ZÁÉÍÓÚÑÜ0-9¿¡\"'(\[])\s*")
+# "p. ej." end nothing, and neither does "i.e. 1 week". "Dr. Lee" does, and the sentence is then shown in two parts.
+END = re.compile(r"(?<!\bi\.e)(?<!\be\.g)(?<!\bapprox)(?<!\bp\. ej)[.!?]+(?=\s+[A-ZÁÉÍÓÚÑÜ0-9¿¡\"'(\[])\s*")
 REMOVED = "[address removed]"
 
 
