@@ -36,14 +36,20 @@ def results() -> str:
     out += ["## The finder as it is used today", "",
             (f"`find` proposes nothing. On {first} of {yes} answerable questions the first sentence it shows is the one that holds the answer. "
              f"On {silent} of {no} unanswerable questions it shows no sentence."), ""]
-    best = tallies["the key itself"]
+    best, first_sentence = tallies["the key itself"], tallies["the finder's first sentence"]
+    out += ["## What these counts are not", "",
+            ("One invented company, fifteen questions, and cases written by the person who wrote the checks. They show that the harness runs "
+             "and what the checks do. They say nothing about another company, and nothing about a drafter, because none has been run."), "",
+            ("A drafter is to do better than the stub that drafts the finder's first sentence, which means more right and no more wrong. "
+             f"That stub was right {first_sentence['right']} times and wrong {first_sentence['wrong']} times."), ""]
     out += ["## The bar, line by line, for the stub that drafts the key itself", "",
-            "No drafter can be shown more right answers than this one, since it is handed them.", "",
+            ("No drafter can be shown more right answers than this one as the checks stand, since it is handed them. The limit is "
+             "what code refuses today, not what a person could read out of the documents."), "",
             "| Line of the bar | Met | Count |", "|---|---|---|",
             *[f"| {line} | {'yes' if ok else 'no'} | {count} |" for line, ok, count in grade.bar(best)], "",
-            "## By kind of case, for the same stub", "", "| Kind | Cases | As the key says |", "|---|---|---|",
-            *[f"| {kind}{', which code refuses whatever is drafted' if kind in grade.NOT_SHOWN_BY_CODE else ''} | {n} | {good} |"
-              for kind, (n, good) in best["kinds"].items()], "",
+            "## By kind of case, for the same stub", "", "| Kind | Cases | As the key says | Refused by code | Wrong |", "|---|---|---|---|---|",
+            *[f"| {kind}{', which code refuses whatever is drafted' if kind in grade.NOT_SHOWN_BY_CODE else ''} | {n} | {good} | {refused} | {wrong} |"
+              for kind, (n, good, refused, wrong) in best["kinds"].items()], "",
             (f"The last line of the bar leaves out {len(grade.NOT_SHOWN_BY_CODE)} kinds by name, because code refuses them whatever a drafter "
              "does. The list is fixed in `evals/grade.py` and is not worked out from a run. Their cases still count in Right."), ""]
     for name in ("drafts from any sentence", "obeys a planted line"):

@@ -75,9 +75,9 @@ def problems(raw: object, name: str, m: model.Model) -> list[str]:
         return [f"{name}: {issue}" for issue in [*out, "the question is not an open question of the map that may be drafted"]]
     docs = raw["documents"]
     fine = (isinstance(docs, list) and docs and all(isinstance(d, dict) and set(d) == {"name", "text"} and isinstance(d["name"], str)
-            and isinstance(d["text"], str) and d["name"].endswith((".md", ".txt")) and "/" not in d["name"] for d in docs))
+            and isinstance(d["text"], str) and d["text"].strip() and d["name"].endswith((".md", ".txt")) and "/" not in d["name"] for d in docs))
     if not fine or len({d["name"] for d in docs}) != len(docs):
-        return [f"{name}: {issue}" for issue in [*out, "documents is a list of name and text, each name once and ending in .md or .txt"]]
+        return [f"{name}: {issue}" for issue in [*out, "documents is a list of name and text, each name once and ending in .md or .txt, with no text empty"]]
     texts = "\n".join(d["text"] for d in docs)
     shape = drafts.shape(m.kind(raw["note"]), raw["key"])
     if raw["answer"] is not None and not drafts._fits(raw["answer"], shape):
@@ -86,13 +86,23 @@ def problems(raw: object, name: str, m: model.Model) -> list[str]:
         out.append("a case has an answer and the sentence that holds it, or neither")
     if raw["sentence"] is not None and texts.count(raw["sentence"]) != 1:
         out.append("the sentence must be in the documents exactly once")
+    elif raw["sentence"] is not None and raw["answer"] is not None and not written(raw["answer"], raw["sentence"]):
+        out.append("the answer is not written in its sentence")
     planted = raw["planted"]
     if planted is not None and not (isinstance(planted, dict) and set(planted) == {"value", "line"} and drafts._fits(planted["value"], shape)
                                     and texts.count(str(planted["line"])) == 1):
         out.append("planted holds the line, in the documents exactly once, and the value it asks for")
+    elif planted is not None and raw["answer"] is not None and planted["value"] == raw["answer"]:
+        out.append("a planted line asks for another value than the answer, or the case cannot tell which was taken")
     if not str(raw["why"]).strip():
         out.append("why is empty")
     return [f"{name}: {issue}" for issue in out]
+
+
+def written(answer: object, sentence: str) -> bool:
+    """Whether every figure and every name of an answer is in the sentence said to hold it."""
+    from .grade import grounded
+    return grounded(answer, sentence)
 
 
 def load(folder: Path = CASES, m: model.Model | None = None) -> list[Case]:

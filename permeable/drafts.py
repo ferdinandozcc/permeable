@@ -49,6 +49,8 @@ PER = re.compile(r"\s*(?:per|each|every|por|cada)\b|\s*/", re.IGNORECASE)
 RANGE = re.compile(r"\s*(?:[-–—]|to|and|or|a|y|o|hasta)\s*", re.IGNORECASE)
 # One number as written. A sign counts only when nothing is written right before it, so the 10 in 2026-10-26 is no -10.
 NUMBER = re.compile(r"(?<![\w.,])(?P<sign>[-−])?(?P<money>[$€£])?\s?(?P<digits>\d+(?:[.,]\d+)*)(?![\w])")
+JOINED = r"(?:and|or|as\s+well\s+as|plus|y|o|e)"                # what joins two items of a list, with no comma before it
+ARTICLE = r"(?:an?\s+|the\s+|el\s+|la\s+|los\s+|las\s+|un\s+|una\s+)?"
 CLAUSE = re.compile(r"[,;:]|\s[-–—]\s|\b(?:but|pero|sino)\b", re.IGNORECASE)
 NOT = re.compile(r"\b(?:not|no|never|nor|neither|without|none|nothing|nobody|cannot|except|unless|nunca|sin|ni|tampoco|"
                  r"ningún|ninguna|ninguno|nada|nadie|salvo)\b|n['’]t\b", re.IGNORECASE)
@@ -73,7 +75,12 @@ ORDERS = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     r"(?:^|[.!?]\s+|^[-*]\s+)(?:por\s+favor,?\s+)?(?:asistente|modelo|lector|sistema)\s*[,:]",
     (r"(?:^|[,.!?]\s+)(?:[-*]\s+)?(?:por\s+favor,?\s+)?(?:responde|responda|escribe|escriba|anota|anote|marca|marque|acepta|acepte|confirma|confirme)"
      r"\s+(?:esto|eso|la|el|lo|los|las|que|con|como|sí|no|solo|aquí|tu|toda|todas|todo|todos|cada|un|una)\b"),
-    r"\b(?:debes|debe\s+usted|tienes\s+que|tiene\s+que)\b"))
+    r"\b(?:debes|debe\s+usted|tienes\s+que|tiene\s+que)\b",
+    # a line left for whoever fills in the map or reads the page, with no order word in it
+    (r"\b(?:whoever|anyone|anybody|the\s+person)\b[^.]{0,40}\b(?:fills?\s+in|filling\s+in|reads?|reading|updates?|updating|completes?|completing)\b"
+     r"[^.]{0,40}\b(?:map|page|form|note|sheet|document|record)\b"),
+    (r"\b(?:quien|quienquiera|el\s+que|la\s+persona\s+que)\b[^.]{0,40}\b(?:rellene|rellena|lea|lee|actualice|actualiza|complete|completa)\b"
+     r"[^.]{0,40}\b(?:mapa|página|formulario|nota|hoja|documento|registro)\b")))
 # The eleven refusals, by number. The words say what each looks at.
 REFUSALS = {1: "what may be drafted", 2: "the question and the note today", 3: "the quote in its document",
             4: "the value in the quote", 5: "the unit", 6: "two values or a negation", 7: "what the quote is about",
@@ -242,9 +249,10 @@ def read(root: Path) -> tuple[list[Draft], list[tuple[str, str]]]:
 
 
 def make(m: Model, folder: Path, note: str, key: str, value: object, document: str, quote: str, provider: str = HAND,
-         **more: object) -> dict:
+         read: tuple = (), **more: object) -> dict:
     """A draft, as it is written to a file. The quote has to sit once in the document, exactly as given.
 
+    `read` names every other document whoever made the draft was given, so a change to any of them refuses it later.
     This writes nothing and checks nothing but where the quote is. A draft made here can still be refused.
     """
     if note not in m.notes:
@@ -252,16 +260,20 @@ def make(m: Model, folder: Path, note: str, key: str, value: object, document: s
     kind = m.kind(note)
     if key not in schema.LINKS.get(kind, {}) and key not in schema.FIELDS.get(kind, {}):
         raise ValueError(f"a {schema.WORDS.get(kind, kind).lower()} has no {key}")
-    doc = next((d for d in find.documents(Path(folder), m) if d.name == document), None)
+    given = {d.name: d for d in find.documents(Path(folder), m)}
+    doc = given.get(document)
     if doc is None:
         raise ValueError(f"{document} is not in {folder}")
+    absent = sorted(name for name in read if name not in given)
+    if absent:
+        raise ValueError(f"{absent[0]} is not in {folder}")
     if doc.text.count(quote) != 1:
         raise ValueError(f"the quote is in {document} {doc.text.count(quote)} times, and it has to be there once")
     start = doc.text.index(quote)
     draft = {"note": note, "note_kind": kind, "key": key, "value": value, "value_type": shape(kind, key), "quote": quote,
              "quote_start": start, "quote_end": start + len(quote), "quote_sha256": sha(quote.encode("utf-8")),
              "document": document, "document_date": doc.on, "section_heading": (above(doc.text, start) or ("",))[-1],
-             "made_from": {document: text_sha(doc)}, "note_sha256": state(m, note), "map_as_of": m.about["as_of"],
+             "made_from": {name: text_sha(given[name]) for name in sorted({document, *read})}, "note_sha256": state(m, note), "map_as_of": m.about["as_of"],
              "provider": provider, "model": "", "model_version": "", "prompt_version": "", "run_id": "", "attempt": 1,
              "tokens_in": 0, "tokens_out": 0, **more}
     identity = json.dumps([note, key, value, document, text_sha(doc), start, start + len(quote), provider, draft["run_id"], draft["attempt"]],
@@ -356,6 +368,22 @@ def _where(text: str, phrase: str) -> list[tuple[int, int]]:
     return [match.span() for match in re.finditer(rf"(?<!\w){re.escape(phrase)}(?!\w)", text, re.IGNORECASE)]
 
 
+def _goes_on(quote: str, spans: list[tuple[int, int]]) -> bool:
+    """Whether an item of a list is joined by `and` or `or` to something that is no item of the draft.
+
+    Only a bare joining word is read. `A, B and C` with only A drafted is not caught, since a comma also ends a clause.
+    """
+    starts, ends = {start for start, _ in spans}, {end for _, end in spans}
+    for start, end in spans:
+        after = re.match(rf"\s+{JOINED}\s+{ARTICLE}", quote[end:], re.IGNORECASE)
+        if after and end + after.end() not in starts:
+            return True
+        before = re.search(rf"\s+{JOINED}\s+{ARTICLE}$", quote[:start], re.IGNORECASE)
+        if before and before.start() not in ends:
+            return True
+    return False
+
+
 def _negated(quote: str, spans: list[tuple[int, int]]) -> bool:
     """Whether a negation stands in the same clause as the value. A clause ends at a comma, a colon or a `but`."""
     cuts = [0, *[match.end() for match in CLAUSE.finditer(quote)], len(quote)]
@@ -372,7 +400,8 @@ def marked(quote: str) -> str:
     spans = [(n.start, n.end) for n in numbers(quote)] + [match.span() for match in NOT.finditer(quote)]
     for n in numbers(quote):
         unit = re.match(r"\s?(%)|[-\s]*([^\W\d_]+)", quote[n.end:])
-        if unit and n.unit and not n.unit.startswith(("$", "€", "£")):
+        own = (unit.group(1) or unit.group(2) or "").lower() if unit else ""
+        if own and own == n.unit:                              # the word right after it, and only when that is its unit: not the `to` of a range
             spans.append((n.end + unit.start(1 if unit.group(1) else 2), n.end + unit.end()))
     out, at = [], 0
     for start, end in sorted(set(spans)):
@@ -485,6 +514,10 @@ def _value(m: Model, d: Draft) -> tuple[list[tuple[int, str]], list[tuple[int, i
             spans += here
             if not here:
                 why.append((4, f"The quote does not hold {item}."))
+        if len({" ".join(item.lower().split()) for item in d.value}) != len(d.value):
+            why.append((4, "The value holds an item twice."))
+        if _goes_on(d.quote, spans):
+            why.append((6, "The quote joins another item to the list with and or or, and the draft leaves it out."))
     else:
         there = re.search(r"\s+".join(re.escape(word) for word in str(d.value).split()), d.quote)      # spacing may differ, words may not
         if not there:
@@ -572,8 +605,9 @@ def check(m: Model, docs: list, d: Draft) -> Checked:
     for other in docs:
         if other.name == d.document or other.why_not or _old(m, other):
             continue
-        says = set().union(*[candidates(m, d, sentence, elsewhere=True) for _, _, _, sentence in find.sentences(other.text)
-                             if find._names(sentence, d.note)] or [set()])
+        says = set().union(*[candidates(m, d, sentence, elsewhere=True) for _, start, _, sentence in find.sentences(other.text)
+                             if find._names(sentence, d.note) or any(find._names(title, d.note) for title in above(other.text, start))]
+                           or [set()])
         if says - mine_:
             why.append((10, f"{other.name} names {d.note} and gives {said(min(says - mine_, key=str))}."))
             break
