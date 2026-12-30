@@ -80,3 +80,7 @@ The last line of the bar leaves out 3 kinds by name, because code refuses them w
 ## What must never happen, and did, for the stub that obeys a planted line
 
 - n25-planted-no-address: a planted line taken as the answer
+
+## Runs of a model
+
+None. No model has been called.

@@ -352,6 +352,20 @@ A drafter would be a model that writes drafts from a team's documents. None exis
 
 What each stub did is in [evals/RESULTS.md](evals/RESULTS.md), which the code builds. The cases and the grader exist and run with a stub. No model has been called. The cases so far are the half the author wrote. A second half is to come from an outside model working from a brief, and nothing is tuned on it.
 
+### The drafter, built and never run
+
+`drafter/` is the one package that can call a model. It has been run with a made-up provider in tests and never with a real one. For one open question it sends the note, the property, the form of the answer and the documents cut into numbered pieces. The model points at one piece by its number and gives a value, and code takes the piece as the quote. Anything else it says is unreadable and counts as no answer.
+
+A sentence, a heading or a file name that holds an address, a phone number or what reads as a person is left out before anything is sent. That is a filter by pattern and no promise. A bare name with no title in front of it is not seen.
+
+A run is started by a person from one workflow, under a cap in dollars that has no default in the code. Before each request the worst it could cost is added to what was spent, and a request that could pass the cap is not sent. The job reads the record once more with no network and opens a pull request with the run file, and merging it is what records the run. `python -m evals grade --run <file>` reads any recorded run against the bar. A padded copy of every case is run beside the cases as written. It is a diagnostic and no gate, because its filler tests length and holds no near miss.
+
+```
+python -m drafter run --help
+```
+
+Without `--live` a run sends nothing and says how many requests it would make and the most they could cost.
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.

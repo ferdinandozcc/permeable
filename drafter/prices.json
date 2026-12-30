@@ -1,0 +1,11 @@
+{
+ "read_on": "2026-12-30",
+ "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+ "currency": "USD",
+ "per": "one million tokens",
+ "models": {
+  "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "valid_from": "2026-09-28", "note": "one rate for any length of prompt"},
+  "claude-haiku-5-5": {"input": 0.1, "output": 0.5, "valid_from": "2026-10-07", "most_prompt_tokens": 100000,
+                       "note": "these rates hold for prompts up to 100,000 tokens. A longer prompt is refused here"}
+ }
+}
