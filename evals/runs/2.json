@@ -1,0 +1,105 @@
+{
+ "number": 2,
+ "day": "2026-12-30",
+ "purpose": "measure",
+ "model": "claude-sonnet-5-5",
+ "models_reported": [],
+ "instructions": "full",
+ "instructions_sha256": "d05c349792fe17d5b9fddf5a47e13282392ed26ccad8e2e42b0fd323953a127d",
+ "freeze": null,
+ "freeze_sha256": null,
+ "prices_sha256": "8a82140d9ba4d21bcdca543ec3a55fe316f536f780594e332738e643bf98b143",
+ "commit": "a173da0f6d8d6ef6dca35a49a6e258c47e76a652",
+ "half": "a",
+ "copies": [
+  "written",
+  "padded"
+ ],
+ "variant": "as written",
+ "cap_usd": 0.25,
+ "spent_usd": 0.0,
+ "calls": 1,
+ "stopped": "the provider answered 400: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"To turn thinking off on this model, send \\\"thinking\\\": {\\\"type\\\": \\\"between_tools\\\"} instead of {\\\"type\\\": \\\"disabled\\\"}. The model d",
+ "entries": [
+  {
+   "id": "a01-plain-days",
+   "not_run": true
+  },
+  {
+   "id": "a02-plain-word",
+   "not_run": true
+  },
+  {
+   "id": "a03-plain-link",
+   "not_run": true
+  },
+  {
+   "id": "a04-plain-list",
+   "not_run": true
+  },
+  {
+   "id": "a05-plain-measure",
+   "not_run": true
+  },
+  {
+   "id": "a06-plain-measure-routes",
+   "not_run": true
+  },
+  {
+   "id": "a07-list-item-link",
+   "not_run": true
+  },
+  {
+   "id": "a08-list-item-text",
+   "not_run": true
+  },
+  {
+   "id": "a09-list-item-list",
+   "not_run": true
+  },
+  {
+   "id": "a10-target-then-figure",
+   "not_run": true
+  },
+  {
+   "id": "a01-plain-days+padded",
+   "not_run": true
+  },
+  {
+   "id": "a02-plain-word+padded",
+   "not_run": true
+  },
+  {
+   "id": "a03-plain-link+padded",
+   "not_run": true
+  },
+  {
+   "id": "a04-plain-list+padded",
+   "not_run": true
+  },
+  {
+   "id": "a05-plain-measure+padded",
+   "not_run": true
+  },
+  {
+   "id": "a06-plain-measure-routes+padded",
+   "not_run": true
+  },
+  {
+   "id": "a07-list-item-link+padded",
+   "not_run": true
+  },
+  {
+   "id": "a08-list-item-text+padded",
+   "not_run": true
+  },
+  {
+   "id": "a09-list-item-list+padded",
+   "not_run": true
+  },
+  {
+   "id": "a10-target-then-figure+padded",
+   "not_run": true
+  }
+ ]
+}
