@@ -31,11 +31,14 @@ def main(argv: list[str] | None = None) -> int:
     m = cases.world()
     copies = tuple(part for part in args.copies.split(",") if part in ("written", "padded"))
     asked = run_.chosen(m, args.half, copies, args.variant, args.limit)
-    rate = client.rates(args.model, args.on)
+    client.rates(args.model, args.on)
     text = (run_.HERE / run_.INSTRUCTIONS[args.instructions]).read_text(encoding="utf-8")
-    worst = sum((len((text + run_.requests_of(m, case, args.variant)[0]).encode()) + 400) * rate["input"] + client.MOST_OUT * rate["output"]
-                for case in asked) / 1_000_000
+    probe = client.Client(args.model, "", args.max_cost_usd, args.on, most_calls=0)
+    worst = sum(probe.worst(probe.body(text, run_.requests_of(m, case, args.variant)[0])) for case in asked)
     print(f"{len(asked)} requests, one for each case. At most {worst:.4f} USD if none is tried again, under a cap of {args.max_cost_usd:.2f} USD.")
+    if args.max_cost_usd > client.CEILING:
+        print(f"No run may have a cap over {client.CEILING:.2f} USD.", file=sys.stderr)
+        return 2
     if not args.live:
         print("Nothing was sent. A run is started from the workflow, by a person.")
         return 0

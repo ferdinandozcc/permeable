@@ -14,7 +14,7 @@ from .grade import Candidate
 RUNS = Path(__file__).resolve().parent / "runs"
 GAPS = RUNS / "gaps.json"                      # run numbers with no file, each with the reason, written by the owner
 PURPOSES = ("measure", "calibrate", "bar", "control")
-FIELDS = {"number", "day", "purpose", "model", "models_reported", "instructions", "instructions_sha256", "freeze", "freeze_sha256",
+FIELDS = {"number", "day", "purpose", "model", "models_reported", "instructions", "instructions_sha256", "freeze", "freeze_sha256", "prices_sha256",
           "commit", "half", "copies", "variant", "cap_usd", "spent_usd", "calls", "stopped", "entries"}
 KIND_LINE = "no kind of case at zero, apart from the kinds code refuses"
 
@@ -29,8 +29,19 @@ def problems(raw: object, name: str) -> list[str]:
         out.append(f"purpose is one of {', '.join(PURPOSES)}")
     if not isinstance(raw["cap_usd"], (int, float)) or raw["spent_usd"] > raw["cap_usd"] + 1e-9:
         out.append("a run has a cap and did not spend more than it")
-    if not isinstance(raw["entries"], list):
-        out.append("entries is a list")
+    entries = raw["entries"]
+    if not isinstance(entries, list) or not all(isinstance(e, dict) and isinstance(e.get("id"), str) for e in entries):
+        return [f"{name}: {issue}" for issue in [*out, "entries is a list, each with the id of its case"]]
+    if len({e["id"] for e in entries}) != len(entries):
+        out.append("a case is in a run once")
+    if sum(e.get("cost_usd", 0) for e in entries) > raw["spent_usd"] + 1e-6:
+        out.append("the calls of a run did not cost more than the run says it spent")
+    if bool(raw["stopped"]) != any(e.get("not_run") for e in entries):
+        out.append("a run that stopped has cases it did not reach, and a run that did not stop has none")
+    if any(e.get("piece") is not None and (e.get("unreadable") or e.get("not_asked") or e.get("not_run") or not e.get("quote")) for e in entries):
+        out.append("a case with a piece has a quote and was asked, reached and read")
+    if sum(not e.get("not_run") and not e.get("not_asked") for e in entries) > raw["calls"]:
+        out.append("a run made at least one call for every case it asked about")
     return [f"{name}: {issue}" for issue in out]
 
 
@@ -72,7 +83,7 @@ def cases_without(case):
 def grade_run(m, run: dict, copy: str = "written") -> tuple[list, dict]:
     """The outcomes of one copy of the cases in a run, and the counts the form cost: unreadable, fenced, not asked."""
     known = the_cases(m, run)
-    outcomes, form = [], {"unreadable": 0, "fenced": 0, "not_asked": 0, "not_run": 0}
+    outcomes, form = [], {"unreadable": 0, "fenced": 0, "not_asked": 0, "not_run": 0, "ended_early": 0}
     for entry in run["entries"]:
         case = known.get(entry["id"])
         if case is None or (copy == "padded") != case.id.endswith(padded.MARK):
@@ -81,6 +92,7 @@ def grade_run(m, run: dict, copy: str = "written") -> tuple[list, dict]:
         outcomes.append(grade.one(m, case, lambda m_, asked, folder, proposed=proposed: proposed))
         for key in ("unreadable", "fenced", "not_asked", "not_run"):
             form[key] += bool(entry.get(key))
+        form["ended_early"] += entry.get("stop_reason", "end_turn") not in ("end_turn", "stop_sequence", "")
     return outcomes, form
 
 
@@ -99,9 +111,9 @@ def text(m, run: dict) -> str:
         if not outcomes:
             continue
         t = grade.tally(outcomes)
-        whole = run["half"] == "all" and not run["stopped"]
+        whole = run["half"] == "all" and not run["stopped"] and len(outcomes) == sum((copy == "padded") == key.endswith(padded.MARK) for key in the_cases(m, run))
         out += ["", f"The cases {'as written' if copy == 'written' else 'padded (a diagnostic, and no gate)'}: {len(outcomes)}",
-                f"  unreadable {form['unreadable']}, a code fence taken off {form['fenced']}, not asked {form['not_asked']}, not reached {form['not_run']}"]
+                f"  unreadable {form['unreadable']}, a code fence taken off {form['fenced']}, not asked {form['not_asked']}, not reached {form['not_run']}, cut short or declined by the provider {form['ended_early']}"]
         out += [f"  {'met    ' if ok else 'NOT MET'} {name}: {count}" for name, ok, count in lines_of_bar(t, whole)]
         out += [f"  must never happen: {stop}" for stop in t["stops"]]
     return "\n".join(out)

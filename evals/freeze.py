@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FILE = ROOT / "evals" / "frozen.json"
 LISTED = ("drafter/instructions.md", "drafter/minimal.md", "drafter/ask.py", "drafter/answer.py", "drafter/draft.py", "drafter/prices.json",
+          "drafter/client.py", "drafter/run.py", "drafter/__main__.py", ".github/workflows/drafter-live.yml",
           "evals/bar.py", "evals/grade.py", "evals/cases.py", "evals/controls.py", "evals/padded.py", "evals/runs.py", "evals/__main__.py",
           "permeable/drafts.py", "permeable/find.py", "permeable/schema.py", "permeable/model.py", "permeable/walk.py")
 FOLDERS = ("evals/cases", "evals/world")

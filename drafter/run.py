@@ -59,6 +59,9 @@ def run(m, model, *, number: int, day: str, purpose: str, name: str, instruction
             except Stop as why:
                 stopped, entry["not_run"] = str(why), True
                 continue
+            except Exception as error:  # noqa: BLE001  whatever breaks, the run ends with a record of what was spent
+                stopped, entry["not_run"] = f"the run broke on this case: {type(error).__name__}", True
+                continue
         entry.update({k: v for k, v in drafter.log[0].items() if k not in ("note", "key")})
         if client is not None and not entry["not_asked"]:
             entry.update(client.last)
@@ -66,6 +69,7 @@ def run(m, model, *, number: int, day: str, purpose: str, name: str, instruction
             "models_reported": sorted(client.reported) if client is not None else [],
             "instructions": instructions, "instructions_sha256": hashlib.sha256(text.encode()).hexdigest(),
             "freeze": frozen["number"] if frozen else None, "freeze_sha256": freeze.sha(frozen) if frozen else None,
+            "prices_sha256": hashlib.sha256((HERE / "prices.json").read_bytes()).hexdigest(),
             "commit": commit, "half": half, "copies": list(copies), "variant": variant, "cap_usd": cap,
             "spent_usd": round(client.spent, 6) if client is not None else 0.0, "calls": client.calls if client is not None else 0,
             "stopped": stopped, "entries": entries}

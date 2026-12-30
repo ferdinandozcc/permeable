@@ -69,7 +69,17 @@ jobs:
         run: |
           python -m evals grade --run "evals/runs/${{ github.run_number }}.json"
           python -m evals recorded
+      - name: Keep the record with the job, whatever happened
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_number }}
+          path: |
+            evals/runs/${{ github.run_number }}.json
+            run.txt
+          if-no-files-found: ignore
       - name: A pull request with the run file, for the owner to merge
+        if: always() && hashFiles(format('evals/runs/{0}.json', github.run_number)) != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
