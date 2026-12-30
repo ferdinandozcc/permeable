@@ -104,12 +104,14 @@ class Model:
         get = self.notes[name].props.get
         stands = self.standing(name)
         kept = f" Typed in a session, and the record is kept in {get('said_in')}." if get("said_in") else ""
+        drafted = [str(entry) for entry in get("drafted_from") or []] if isinstance(get("drafted_from"), list) else []
+        taken = (f" Taken from a draft and typed by nobody, {', '.join(drafted)}." if drafted else "")
         if stands == "confirmed":
             return f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}.{kept}"
         if stands == "changed":
             when = f"on {get('changed_on')}" if get("changed_on") else "on a day that could not be read"
             return (f"Confirmed by the {get('confirmed_by')} on {get('confirmed_on')}, then changed {when}. "
-                    "The team has not confirmed the change.")
+                    "The team has not confirmed the change." + taken)
         if stands == "disputed":
             who, when, words = get("disputed_by"), get("disputed_on"), " ".join(str(get("dispute") or "").split())
             said = [f"Disputed{f' by the {who}' if who else ''}{f' on {when}' if when else ''}."]
@@ -128,8 +130,8 @@ class Model:
         if any((name, key) in self.unread for key in ("confirmed_by", "confirmed_on")):
             return "A confirmation was written in this note and could not be read, so the note counts as not confirmed."
         if stands == "asked":
-            return f"Put to the team on {get('asked_on')}. Nobody has confirmed it yet."
-        return "Nobody on the team has confirmed this note."
+            return f"Put to the team on {get('asked_on')}. Nobody has confirmed it yet." + taken
+        return "Nobody on the team has confirmed this note." + taken
 
     def proposed(self, name: str) -> bool:
         """A state on a note its team has not confirmed. Whoever wrote it, the team has not said it is right.

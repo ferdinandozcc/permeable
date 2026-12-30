@@ -65,7 +65,9 @@ FIELDS: dict[str, dict[str, object]] = {
 # and `changed_on` the day its answers last changed, so a change made on or after the day of a confirmation shows.
 COMMON = {"type": "text", "confirmed_by": "text", "confirmed_on": "date", "does_not_apply": "list",
           "disputed_by": "text", "disputed_on": "date", "dispute": "text", "dispute_about": "list",
-          "asked_on": "date", "changed_on": "date", "said_in": "text"}
+          "asked_on": "date", "changed_on": "date", "said_in": "text", "drafted_from": "list"}
+# `drafted_from` says which answers of a note were taken from a draft a person accepted, and from which document. It is
+# written only by a session, and a confirmation or a dispute takes it out, because the team has then spoken.
 DISPUTE = ("disputed_by", "disputed_on", "dispute")     # the three lines of a dispute. `dispute_about` may name properties
 DISPUTE_SHOWN = 400                                     # how much of a dispute is repeated on the page and in a brief
 STATED = ("work", "team", "data")          # the kinds of note that carry a state

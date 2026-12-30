@@ -1,0 +1,28 @@
+{
+  "draft_id": "d78e1bad7718f102",
+  "note": "Deflection as Customer Service counts it",
+  "note_kind": "calculation",
+  "key": "done_in",
+  "value": "Weekly service workbook",
+  "value_type": "link",
+  "quote": "Deflection as Customer Service counts it is worked out in the Weekly service workbook every Monday, from the helpdesk export.",
+  "quote_start": 103,
+  "quote_end": 228,
+  "quote_sha256": "e8692af845e9c6dd844047d1dd987a9a5d775eff148220a105bd391c36327d28",
+  "document": "Weekly service review.md",
+  "document_date": "2026-10-26",
+  "section_heading": "Numbers",
+  "made_from": {
+    "Weekly service review.md": "0a7732bfd7ac8a50612ee0169f9b6bf67ab3bc4a4399a45e7190006d518d751e"
+  },
+  "note_sha256": "98c2a699f7b30e7d1f0184a0be16b983bc4202ec2224d88eac199b226eae1117",
+  "map_as_of": "2026-11-02",
+  "provider": "example",
+  "model": "",
+  "model_version": "",
+  "prompt_version": "",
+  "run_id": "",
+  "attempt": 1,
+  "tokens_in": 0,
+  "tokens_out": 0
+}

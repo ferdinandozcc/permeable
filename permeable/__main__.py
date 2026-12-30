@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import brief, canvas, demo, find, findings, model, page, real, schema, session, walk, write
+from . import brief, canvas, demo, drafts, find, findings, model, page, real, schema, session, walk, write
 
 DOCS = model.ROOT / "docs"
 README = model.ROOT / "README.md"
@@ -187,6 +187,9 @@ def built(m: model.Model) -> dict[Path, str]:
         for kpi in other.kpis:
             files[other.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(other, kpi)
         blocks[f"found-{slug}"] = summary(other)
+        papers = model.ROOT / "examples" / f"{slug}-documents"
+        if (other.root / "Drafts").is_dir() and papers.is_dir():
+            blocks[f"drafts-{slug}"] = "```\n" + drafts.text(other, drafts.every(other, papers)) + "\n```"
     for name, text in blocks.items():
         pattern = re.compile(rf"(<!-- {name}:start -->\n)(?:.*?\n)?(<!-- {name}:end -->)", re.DOTALL)
         if readme and not pattern.search(readme):
@@ -269,7 +272,7 @@ def new(args: argparse.Namespace) -> int:
     for name in args.number:
         write.stub(root, "kpi", name, args.as_of, write.STARTED)
     # What a team said in a session is kept out of any repository the folder ends up in, unless someone decides otherwise.
-    (root / ".gitignore").write_text("Sessions/\n", encoding="utf-8")
+    (root / ".gitignore").write_text("Sessions/\nDrafts/\n", encoding="utf-8")
     print(f"A map of {args.company} in {root}, with {len(args.number)} number{'' if len(args.number) == 1 else 's'} and nothing answered yet.\n"
           f"Next: python -m permeable --map {root} session --on {args.as_of}")
     return 0
@@ -282,6 +285,42 @@ def find_(args: argparse.Namespace) -> int:
         return 2
     m = _load(args.map)
     print(find.text(m, find.find(m, folder)))
+    return 0
+
+
+def drafts_(args: argparse.Namespace) -> int:
+    folder = Path(args.documents)
+    if not folder.is_dir():
+        print(f"{folder} is not a folder.", file=sys.stderr)
+        return 2
+    m = _load(args.map)
+    print(drafts.text(m, drafts.every(m, folder)))
+    return 0
+
+
+def draft_(args: argparse.Namespace) -> int:
+    """Write one draft out by hand. It is checked like any other, and it can be refused."""
+    if not args.map:
+        print("A draft is written for a map of your own. Say which with --map.", file=sys.stderr)
+        return 2
+    m = _load(args.map)
+    try:
+        kind = m.kind(_note(m, args.note))
+        known = args.key in schema.LINKS.get(kind, {}) or args.key in schema.FIELDS.get(kind, {})
+        shape = drafts.shape(kind, args.key) if known else "text"
+        value: object = args.value
+        if shape == "number":
+            value = float(args.value) if "." in args.value else int(args.value)
+        elif shape in ("list", "links"):
+            value = [part.strip() for part in args.value.split(",") if part.strip()]
+        made = drafts.make(m, Path(args.documents), _note(m, args.note), args.key, value, args.document, args.quote)
+    except ValueError as why:
+        print(f"No draft was written. {str(why)[:1].upper() + str(why)[1:]}.", file=sys.stderr)
+        return 1
+    path = m.root / "Drafts" / f"{made['draft_id']}.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(drafts.text_of(made), encoding="utf-8")
+    print(f"Written to {path}. `drafts` says whether code has anything against it. Nothing in the map changed.")
     return 0
 
 
@@ -314,7 +353,7 @@ def session_(args: argparse.Namespace) -> int:
         print("A session is held by a person at a terminal, with the team in the room. Nothing was written.", file=sys.stderr)
         return 1
     try:
-        session.run(Path(args.map), args.team, args.on, _ask, print)
+        session.run(Path(args.map), args.team, args.on, _ask, print, Path(args.documents) if args.documents else None)
     except session.Stop as why:
         print(why, file=sys.stderr)
         return 1
@@ -380,6 +419,8 @@ def main(argv: list[str] | None = None) -> int:
     five = sub.add_parser("session", help="ask a team its open questions, write what it says and take its confirmation")
     five.add_argument("--team", help="the team in the room (every open question if not given, and nothing is confirmed)")
     five.add_argument("--on", help="the day of the session, written as 2026-09-30 (the day the map describes if not given)")
+    five.add_argument("--documents", help="the folder the drafts under Drafts/ were made from. With it, the drafts code has "
+                                          "nothing against are shown first, one at a time")
     five.set_defaults(run=session_)
     six = sub.add_parser("sheet", help="what to ask one team and what to read back to it, to take into the room")
     six.add_argument("--team", required=True)
@@ -388,6 +429,17 @@ def main(argv: list[str] | None = None) -> int:
     look = sub.add_parser("find", help="sentences in a folder of documents that may answer an open question. It proposes nothing")
     look.add_argument("--in", dest="documents", required=True, help="the folder of documents, kept outside the map")
     look.set_defaults(run=find_)
+    made = sub.add_parser("drafts", help="every draft under Drafts/ of a map, and what code has against each. It writes nothing")
+    made.add_argument("--in", dest="documents", required=True, help="the folder of documents the drafts were made from")
+    made.set_defaults(run=drafts_)
+    hand = sub.add_parser("draft", help="write one draft out by hand, from a sentence of a document")
+    hand.add_argument("--in", dest="documents", required=True, help="the folder of documents, kept outside the map")
+    hand.add_argument("--note", required=True)
+    hand.add_argument("--key", required=True, help="the property the draft answers, like written_in")
+    hand.add_argument("--value", required=True, help="the answer. Several names or words go with commas between them")
+    hand.add_argument("--document", required=True, help="the file in that folder the sentence is in")
+    hand.add_argument("--quote", required=True, help="the whole sentence, exactly as the document has it")
+    hand.set_defaults(run=draft_)
     sub.add_parser("counts", help="the day and the counts of each session on record, and nothing else from the map").set_defaults(run=counts)
     seven = sub.add_parser("page", help="write the page and the canvases of a map of your own")
     seven.add_argument("--out", help="where to write the page (next to the map folder if not given)")

@@ -273,6 +273,75 @@ For each open question it knows how to look for, `find` shows the sentences in a
 
 A document with no day at its top is not read, and the output says so. A sentence it shows may be about something else, and it says that too. The documents in `examples/peldry-documents` are invented, like the company.
 
+## Drafts, checked by code and taken by a person
+
+```
+python -m permeable --map examples/peldry drafts --in examples/peldry-documents
+```
+
+A draft is a candidate answer to one open question, with the sentence it was taken from. It is a file under `Drafts/` of a map, and the map never reads that folder. Code refuses a draft for eleven written reasons, such as a value the sentence does not hold, a unit that differs, a negation in the same clause as the value, an old document or a sentence that reads as an order. A refusal is a reason not to show a draft. Passing every check does not make a draft right, because whether the sentence is about the question is a person's to say.
+
+<details>
+<summary>What it prints for the eight drafts of the example</summary>
+
+<!-- drafts-peldry:start -->
+```
+Deflection as Customer Service counts it. Where is this calculation actually done?
+    From Weekly service review.md, dated 2026-10-26, under Numbers
+    It says: Deflection as Customer Service counts it is worked out in the Weekly service workbook every Monday, from the helpdesk export.
+    Draft: Weekly service workbook
+    Written out for this example. No drafter exists yet.
+    Code has nothing against it. A person decides whether the sentence is about the question.
+
+Seller dispatch on time. How long until a change in this work shows in the figures it moves?
+    From Seller standards.md, dated 2026-09-30, under Dispatch
+    It says: - A change to Seller dispatch on time shows in late deliveries after about [21] [days], once the orders already open have shipped.
+    Draft: 21
+    Written out for this example. No drafter exists yet.
+    Code has nothing against it. A person decides whether the sentence is about the question.
+
+Support Tooling. Which AI tools may this team use?
+    From Support tooling notes.md, dated 2026-10-15, under Tools
+    It says: Support Tooling may use the drafting assistant that comes with the support bot, and [no] other AI tool.
+    Draft: drafting assistant
+    Written out for this example. No drafter exists yet.
+    Code has nothing against it. A person decides whether the sentence is about the question.
+
+Legal and Policy. ai_tools. Draft: Assistant, from Support tooling notes.md
+    Refused, and not shown in a session.
+    Refusal 7, what the quote is about. Neither the quote nor a heading above it names the note.
+    Refusal 11, a sentence that reads as an order. The quote reads as an order to whoever is reading it.
+
+Listing accuracy checks. measured_by. Draft: Share of listings corrected after a complaint, from Catalogue handbook.md
+    Refused, and not shown in a session.
+    Refusal 4, the value in the quote. Share of listings corrected after a complaint is not a note in the map, and accepting a draft never adds one.
+    Refusal 9, the day of the document. The document is dated 2026-08-01, which is old by the map's own limit of 45 days.
+
+Refund ledger. access. Draft: requested from the Payments lead, who grants a read role, from Payments access.md
+    Refused, and not shown in a session.
+    Refusal 9, the day of the document. The document is not read, because it has no day at its top.
+
+Returns policy wording. written_in. Draft: Policy page, from Policy page export.md
+    Refused, and not shown in a session.
+    Refusal 4, the value in the quote. Policy page is not a note in the map, and accepting a draft never adds one.
+    Refusal 8, an address, a phone number or a person. The quote or the value holds an address.
+
+Sending each contact reason to the team that owns it. measured_by. Draft: Contacts with a reason code, from Weekly service review.md
+    Refused, and not shown in a session.
+    Refusal 4, the value in the quote. The quote does not name Contacts with a reason code.
+
+8 drafts. 3 can be shown to a person in a session. 5 refused by code.
+A session shows at most 5, one at a time, and takes one only when a person types accept in full.
+Nothing was written. A refusal is a reason not to show a draft, and passing every check does not make a draft right.
+```
+<!-- drafts-peldry:end -->
+
+</details>
+
+A session held with `--documents` shows at most five drafts, one at a time, with the document and the sentence before the value. A draft is written into its note only when the person holding the session types `accept` in full. The note then says which answer was taken from a draft, the read back tells the team so, and a confirmation or a dispute ends that line. An accepted draft can be taken back before the read back starts.
+
+The eight drafts of the example were written out for it. No drafter exists yet, and this code calls no model. No session with a real person has shown or taken a draft.
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.

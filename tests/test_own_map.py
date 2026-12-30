@@ -37,7 +37,7 @@ def test_a_new_map_is_empty_and_can_be_walked_at_once(tmp_path, capsys):
     assert all((root / folder).is_dir() for folder in ("KPIs", "Work", "Teams", "Data", "Figures", "Calculations", "Links"))
     assert all("a kpi needs" in p for p in m.problems) and len(m.problems) == 6      # nothing wrong but what nobody has said yet
     assert len(walk.opens(m)) == 14 and run("--map", root, "walk") == 0 and run("--map", root, "next") == 0
-    assert (root / ".gitignore").read_text(encoding="utf-8") == "Sessions/\n"        # what a team says stays out of a repository
+    assert (root / ".gitignore").read_text(encoding="utf-8") == "Sessions/\nDrafts/\n"        # what a team says stays out of a repository
 
 
 @pytest.mark.parametrize("args", [

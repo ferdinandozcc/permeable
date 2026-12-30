@@ -10,7 +10,7 @@ from . import notes, schema
 from .notes import Link
 
 # Who said it goes last in a note, in this order, so a note reads the same whoever wrote it.
-LAST = ("asked_on", "changed_on", "confirmed_by", "confirmed_on", "disputed_by", "disputed_on", "dispute", "dispute_about", "said_in")
+LAST = ("drafted_from", "asked_on", "changed_on", "confirmed_by", "confirmed_on", "disputed_by", "disputed_on", "dispute", "dispute_about", "said_in")
 NAMED = "Named "                 # how the text of a note starts while nobody has described it
 STUB = NAMED + "in a session on {day}. Nobody has described it yet."
 STARTED = NAMED + "when the map was started on {day}. Nobody has described it yet."

@@ -1,0 +1,28 @@
+{
+  "draft_id": "62158090a84a3751",
+  "note": "Refund ledger",
+  "note_kind": "data",
+  "key": "access",
+  "value": "requested from the Payments lead, who grants a read role",
+  "value_type": "text",
+  "quote": "Access to the Refund ledger is requested from the Payments lead, who grants a read role.",
+  "quote_start": 86,
+  "quote_end": 174,
+  "quote_sha256": "02f41fe53e6b5c3abc8301b89d241ba411bf28c8c7bf0037d81557563a8ae7ad",
+  "document": "Payments access.md",
+  "document_date": null,
+  "section_heading": "Payments access",
+  "made_from": {
+    "Payments access.md": "fc503a6cfdedd74f0fe05b89c1cabbcae5821a08488baf56ded44b256f9deede"
+  },
+  "note_sha256": "6bde4c1b10ac468a773b0d180ee0ecfb5a89a204c3d513c07964ce8a773f0824",
+  "map_as_of": "2026-11-02",
+  "provider": "example",
+  "model": "",
+  "model_version": "",
+  "prompt_version": "",
+  "run_id": "",
+  "attempt": 1,
+  "tokens_in": 0,
+  "tokens_out": 0
+}
