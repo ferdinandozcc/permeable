@@ -12,7 +12,7 @@ from .notes import Link, Note, read
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "map"
-SKIP = ("Templates", "Canvases", "Sessions", ".obsidian")
+SKIP = ("Templates", "Canvases", "Sessions", "Drafts", ".obsidian")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 OPEN_TEXT = ("url", "expression")            # text that is not about people, so an @ in it is not an address

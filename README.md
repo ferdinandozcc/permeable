@@ -261,6 +261,16 @@ No session has been held with a real person yet. This section stays empty until 
 
 How to hold one is in [FIRST_SESSION.md](FIRST_SESSION.md), which the build writes from the questions in the code. The map of a real company stays in a folder outside this repository. `python -m permeable --map <that folder> counts` prints a day and whole numbers for each session, and only those lines are ever pasted into [`sessions.json`](sessions.json).
 
+## Where to look in a team's documents
+
+```
+python -m permeable --map examples/peldry find --in examples/peldry-documents
+```
+
+For each open question it knows how to look for, `find` shows the sentences in a folder of documents that name the note and carry a cue for the question, with the document, its day and where the sentence sits. It is plain code and calls no model. It proposes no answer and writes nothing, so a person still reads the sentence and types the answer in a session. It never looks for who owns something, who does the work, who to contact or what state something is in, because those are a team's to say.
+
+A document with no day at its top is not read, and the output says so. A sentence it shows may be about something else, and it says that too. The documents in `examples/peldry-documents` are invented, like the company.
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.
