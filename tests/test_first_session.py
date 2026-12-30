@@ -33,7 +33,7 @@ def test_counts_reads_every_record_of_a_map_oldest_first(tmp_path, capsys):
     folder.mkdir(parents=True)
     later = session.Record(team=None, on="2027-02-02", left=[("A", "b")])
     (folder / "a session with everyone.md").write_text(session.record(later), encoding="utf-8")
-    (folder / "b session with Field Service.md")       # named so the alphabet is not the order of the days.write_text(session.record(REC), encoding="utf-8")
+    (folder / "b session with Field Service.md").write_text(session.record(REC), encoding="utf-8")   # the alphabet is not the order of the days
     (folder / "shopping.md").write_text("# Milk\n", encoding="utf-8")
     lines = real.counts(tmp_path / "map")
     assert [line["on"] for line in lines] == ["2027-01-12", "2027-02-02"] and lines[0] == LINE and lines[1]["left_open"] == 1
