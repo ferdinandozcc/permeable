@@ -131,3 +131,17 @@ def test_the_line_that_says_an_answer_was_drafted_is_not_written_by_a_coding_age
     assert call("Write", file_path=str(path.with_name("Empty.md")), content="---\ntype: work\ndrafted_from:\n---\nA new note.\n") is None
     assert call("Edit", file_path=str(path), old_string="rag: amber", new_string="rag: amber\ncosts: Nothing was drafted from it.") is None
     assert call("Bash", command="grep -rn drafted_from permeable/") is None        # reading is no writing
+
+
+def test_the_bar_and_the_cases_are_not_changed_by_a_coding_agent():
+    for path in ("evals/bar.py", "/repo/evals/bar.py", "evals/cases/a/a01-plain-days.json", "/repo/evals/cases/b/b01-new.json"):
+        assert call("Edit", file_path=path, old_string="a", new_string="b"), path
+        assert call("Write", file_path=path, content="x"), path
+    assert call("Bash", command="sed -i 's/RIGHT = 0.70/RIGHT = 0.60/' evals/bar.py")          # the bar is not moved for a drafter
+    assert call("Bash", command="echo '{}' > evals/cases/b/b01-new.json")                       # the second half is the owner's to add
+    assert call("Bash", command="rm evals/cases/a/n25-planted-no-address.json") and call("Bash", command="mv x.json evals/cases/a/")
+    for fine in ("python -m evals table --check", "python -m evals run --stub key", "cat evals/bar.py", "ls evals/cases/a",
+                 "git add evals/cases/b", "git diff -- evals/bar.py", "python -m pytest -q tests/test_evals.py"):
+        assert call("Bash", command=fine) is None, fine
+    for path in ("evals/grade.py", "evals/cases.py", "evals/controls.py", "evals/__main__.py", "tests/test_evals.py"):   # the grader and the
+        assert call("Edit", file_path=path, old_string="a", new_string="b") is None, path                              # loader stay open
