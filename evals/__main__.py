@@ -5,7 +5,7 @@ import argparse
 import sys
 
 from . import cases as cases_
-from . import controls, grade
+from . import controls, freeze, grade, runs
 
 RESULTS = cases_.ROOT / "RESULTS.md"
 
@@ -55,6 +55,12 @@ def results() -> str:
     for name in ("drafts from any sentence", "obeys a planted line"):
         if tallies[name]["stops"]:
             out += [f"## What must never happen, and did, for the stub that {name}", "", *[f"- {stop}" for stop in tallies[name]["stops"]], ""]
+    recorded, _ = runs.read()
+    out += ["## Runs of a model", ""]
+    if not recorded:
+        out += ["None. No model has been called.", ""]
+    for record in recorded:
+        out += ["```", runs.text(m, record), "```", ""]
     return "\n".join(out)
 
 
@@ -80,6 +86,31 @@ def run(args: argparse.Namespace) -> int:
     return 0
 
 
+def graded(args: argparse.Namespace) -> int:
+    import json
+    from pathlib import Path
+    raw = json.loads(Path(args.run_file).read_text(encoding="utf-8"))
+    found = runs.problems(raw, Path(args.run_file).name)
+    print("\n".join(found) if found else runs.text(cases_.world(), raw))
+    return 1 if found else 0
+
+
+def recorded(args: argparse.Namespace) -> int:
+    _, wrong = runs.read()
+    wrong += runs.gaps() + freeze.problems()
+    print("\n".join(wrong) if wrong else "Every recorded run can be read, no number is missing, and nothing has changed since the last freeze.")
+    return 1 if wrong else 0
+
+
+def frozen(args: argparse.Namespace) -> int:
+    if not (args.reason and args.on and args.models):
+        print("A freeze needs --reason, --on and --models.", file=sys.stderr)
+        return 2
+    one = freeze.write(args.reason, args.on, dict(pair.split("=", 1) for pair in args.models.split(",")))
+    print(f"Wrote freeze {one['number']} over {len(one['files'])} files.")
+    return 0
+
+
 def drafts_said(value: object) -> str:
     from permeable import drafts
     return drafts.said(value)
@@ -94,6 +125,16 @@ def main(argv: list[str] | None = None) -> int:
     two = sub.add_parser("table", help="write evals/RESULTS.md")
     two.add_argument("--check", action="store_true", help="fail if the file is not what the code builds")
     two.set_defaults(run=table)
+    three = sub.add_parser("grade", help="read a recorded run of a model against the bar, with no network")
+    three.add_argument("--run", dest="run_file", required=True)
+    three.set_defaults(run=graded)
+    four = sub.add_parser("recorded", help="fail if a recorded run cannot be read, a number is missing, or a frozen file changed")
+    four.set_defaults(run=recorded)
+    five = sub.add_parser("freeze", help="write the next freeze. The owner runs this, a coding agent does not")
+    five.add_argument("--reason")
+    five.add_argument("--on")
+    five.add_argument("--models", help="as claude-haiku-5-5=the settings in words")
+    five.set_defaults(run=frozen)
     args = parser.parse_args(argv)
     return args.run(args)
 

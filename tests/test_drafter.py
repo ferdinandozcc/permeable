@@ -170,9 +170,11 @@ def test_the_instructions_hold_no_answer_and_no_sentence_of_any_case():
     assert all(case.answer != 6 for case in ALL)
 
 
-def test_this_part_of_the_drafter_calls_nothing_and_the_core_and_the_grader_do_not_import_it():
+def test_the_request_and_the_reader_call_nothing_and_the_core_and_the_grader_do_not_import_the_drafter():
     banned = {"urllib", "http", "socket", "ssl", "requests", "httpx", "anthropic", "openai", "subprocess"}
     for path in (model.ROOT / "drafter").glob("*.py"):
+        if path.name == "client.py":                                          # the one file that calls a provider
+            continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
             assert not {name.split(".")[0] for name in names} & banned, path

@@ -33,4 +33,5 @@ class Drafter:
         if got.piece is None:
             return []
         piece = pieces[got.piece - 1]
+        entry.update(document=piece.document, quote=piece.text)        # what a recorded run is graded from, with no model
         return [Candidate(got.value, piece.document, piece.text)]

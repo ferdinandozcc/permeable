@@ -235,7 +235,7 @@ def test_the_committed_table_is_what_the_code_builds_and_it_says_no_model_was_ca
 
 
 def test_the_core_knows_nothing_of_the_evals_and_the_evals_use_only_the_core_and_the_standard_library():
-    allowed = {"__future__", "argparse", "dataclasses", "json", "pathlib", "re", "sys", "tempfile", "permeable"}
+    allowed = {"__future__", "argparse", "dataclasses", "hashlib", "json", "pathlib", "re", "sys", "tempfile", "permeable"}
     for path in sorted((model.ROOT / "evals").glob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):

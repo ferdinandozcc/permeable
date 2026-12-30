@@ -1,0 +1,82 @@
+name: Drafter, live
+# The only workflow that calls a model. It starts from the Run workflow button and from nothing else.
+# It spends money, so a person starts it, and a coding agent never does.
+on:
+  workflow_dispatch:
+    inputs:
+      purpose:
+        description: What the run is for
+        type: choice
+        options: [measure, calibrate, bar, control]
+        required: true
+      model:
+        type: choice
+        options: [claude-sonnet-5-5, claude-haiku-5-5]
+        required: true
+      max_cost_usd:
+        description: The cap for the whole run, in USD
+        required: true
+        default: "0.25"
+      half:
+        type: choice
+        options: [a, b, all]
+        default: a
+      copies:
+        type: choice
+        options: ["written,padded", written]
+        default: "written,padded"
+      variant:
+        type: choice
+        options: [as written, no-evidence]
+        default: as written
+      instructions:
+        type: choice
+        options: [full, minimal]
+        default: full
+      limit:
+        description: Only the first cases (leave empty for all)
+        required: false
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: drafter-live
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The run, under its cap
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PURPOSE: ${{ inputs.purpose }}
+          MODEL: ${{ inputs.model }}
+          CAP: ${{ inputs.max_cost_usd }}
+          HALF: ${{ inputs.half }}
+          COPIES: ${{ inputs.copies }}
+          VARIANT: ${{ inputs.variant }}
+          INSTRUCTIONS: ${{ inputs.instructions }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          python -m drafter run --live --model "$MODEL" --max-cost-usd "$CAP" --on "$(date -u +%F)" --number "${{ github.run_number }}" \
+            --purpose "$PURPOSE" --half "$HALF" --copies "$COPIES" --variant "$VARIANT" --instructions "$INSTRUCTIONS" \
+            --commit "${{ github.sha }}" ${LIMIT:+--limit "$LIMIT"} | tee run.txt
+          cat run.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Read the record once more, with no network
+        run: |
+          python -m evals grade --run "evals/runs/${{ github.run_number }}.json"
+          python -m evals recorded
+      - name: A pull request with the run file, for the owner to merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "run/${{ github.run_number }}"
+          git add "evals/runs/${{ github.run_number }}.json"
+          git commit -m "Run ${{ github.run_number }} of the drafter, as the job recorded it"
+          git push origin "run/${{ github.run_number }}"
+          gh pr create --base main --title "Run ${{ github.run_number }} of the drafter" --body-file run.txt
