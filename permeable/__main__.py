@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
 
-from . import brief, canvas, demo, findings, model, page, schema, session, walk, write
+from . import brief, canvas, demo, findings, model, page, real, schema, session, walk, write
 
 DOCS = model.ROOT / "docs"
 README = model.ROOT / "README.md"
@@ -178,6 +179,9 @@ def built(m: model.Model) -> dict[Path, str]:
     walks = [walk.text(m, kpi) for kpi in m.kpis] or ["This map has no number to walk back from yet."]
     shortest = min(walks, key=lambda text: len(text.splitlines()))
     blocks = {"found": summary(m), "walk": "```\n" + shortest + "\n```"}
+    if m.root == model.MAP:              # what the repository says about sessions with real people, and the page to hold one with
+        blocks["sessions"] = real.section(real.read(model.ROOT / "sessions.json"))
+        files[model.ROOT / "FIRST_SESSION.md"] = real.guide()
     for slug, other in others.items():
         files[DOCS / slug / "index.html"] = page.render(other, demo.other(), _offer(m, others, slug), at=slug)
         for kpi in other.kpis:
@@ -271,6 +275,20 @@ def new(args: argparse.Namespace) -> int:
     return 0
 
 
+def counts(args: argparse.Namespace) -> int:
+    if not args.map:
+        print("`counts` is for a map of your own. Say which with --map.", file=sys.stderr)
+        return 2
+    root = Path(args.map)
+    lines = real.counts(root)
+    if not lines:
+        print(f"No session is on record under {root / 'Sessions'}.", file=sys.stderr)
+        return 1
+    for line in lines:
+        print(json.dumps(line, sort_keys=True))
+    return 0
+
+
 def _ask(prompt: str) -> str:
     try:
         return input(prompt)
@@ -357,6 +375,7 @@ def main(argv: list[str] | None = None) -> int:
     six.add_argument("--team", required=True)
     six.add_argument("--number", help="only what is on this number's walk")
     six.set_defaults(run=sheet)
+    sub.add_parser("counts", help="the day and the counts of each session on record, and nothing else from the map").set_defaults(run=counts)
     seven = sub.add_parser("page", help="write the page and the canvases of a map of your own")
     seven.add_argument("--out", help="where to write the page (next to the map folder if not given)")
     seven.set_defaults(run=page_)

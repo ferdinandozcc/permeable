@@ -253,6 +253,14 @@ An objection is never taken out of a note for a mistake in how it was written. A
 
 `purpose` in the map note is one sentence on what the map is for. The page and every brief repeat it.
 
+## First real session
+
+<!-- sessions:start -->
+No session has been held with a real person yet. This section stays empty until one has been. When it has, it will show the day and counts and nothing else, because the map of a real company and the record of a session are kept outside this repository.
+<!-- sessions:end -->
+
+How to hold one is in [FIRST_SESSION.md](FIRST_SESSION.md), which the build writes from the questions in the code. The map of a real company stays in a folder outside this repository. `python -m permeable --map <that folder> counts` prints a day and whole numbers for each session, and only those lines are ever pasted into [`sessions.json`](sessions.json).
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.
