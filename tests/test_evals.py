@@ -230,8 +230,9 @@ def test_each_line_of_the_bar_is_met_at_its_number_and_fails_one_short_of_it(lin
 def test_the_committed_table_is_what_the_code_builds_and_it_says_no_model_was_called(capsys):
     assert cli.main(["table", "--check"]) == 0
     text = cli.RESULTS.read_text(encoding="utf-8")
-    assert "No model has been called." in text and "| the key itself | 15 of 20 | 0 | 5 | 0 | 25 of 25 | 0 | 0 | 0 | met |" in text
+    assert "No model is called to build this table." in text and "| the key itself | 15 of 20 | 0 | 5 | 0 | 25 of 25 | 0 | 0 | 0 | met |" in text
     assert "Not asked for: a table, a value in a heading, broken lines" in text and text.count("| not met |") == 5
+    assert "None is in this table." in text and "has been called" not in text and "has been run" not in text     # true whatever has been recorded
 
 
 def test_the_core_knows_nothing_of_the_evals_and_the_evals_use_only_the_core_and_the_standard_library():
@@ -249,7 +250,9 @@ def test_the_core_knows_nothing_of_the_evals_and_the_evals_use_only_the_core_and
 def test_the_readme_says_what_exists_and_no_more():
     readme = (model.ROOT / "README.md").read_text(encoding="utf-8")
     section = readme[readme.index("## Cases and a grader, before any drafter"):readme.index("## From a map to building")]
-    assert "The cases and the grader exist and run with a stub. No model has been called." in section
+    assert "no model is called to build that table" in section
+    for claim in ("No model has been called", "never run", "never been run", "never with a real one"):     # a state a recorded run would make false
+        assert claim not in readme, claim
     assert not re.search(r"\d", section.replace("evals/RESULTS.md", ""))        # every count is in the built table, none is typed here
     for word in ("verified", "accurate", "validated", "works", "saves time", "safe", "reliable", "ready", "source of truth",
                  "replaces reading", "production"):

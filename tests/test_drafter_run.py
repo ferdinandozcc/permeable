@@ -317,3 +317,59 @@ def test_every_piece_of_a_case_is_still_a_piece_of_its_padded_copy():
     for case in ALL:
         plain = {(p.document, p.text) for p in asked_of(case)[1]}
         assert plain <= {(p.document, p.text) for p in asked_of(padded.pad(case))[1]}, case.id
+
+
+# ---- what is read from a recorded run, kept apart from the table -----------------------------------------------------
+
+def _run_of(ids, **over):
+    """A run file as the job writes it, with every case in `ids` answered by nothing."""
+    entries = [{"id": i, "shape": "number", "pieces": 1, "piece": None, "value": None, "unreadable": "", "fenced": False, "not_asked": "",
+                "document": "", "quote": "", "tokens_in": 1, "tokens_out": 1, "cost_usd": 0.0, "request_id": "x", "stop_reason": "end_turn",
+                "tries": 1, "bytes_sent": 1, "request_sha256": "0" * 64} for i in ids]
+    run = {"number": 1, "day": "2026-12-30", "purpose": "measure", "model": "m", "models_reported": ["m"], "instructions": "full",
+           "instructions_sha256": "0" * 64, "freeze": None, "freeze_sha256": None, "prices_sha256": "0" * 64, "commit": "0" * 40, "half": "a",
+           "copies": ["written"], "variant": "as written", "cap_usd": 0.05, "spent_usd": 0.0, "calls": len(entries), "stopped": "", "entries": entries}
+    return {**run, **over}
+
+
+def test_a_run_that_asked_a_part_of_the_cases_is_read_against_no_line_of_the_bar():
+    from evals import cases as cases_
+    from evals import runs
+    m, every = cases_.world(), [c.id for c in cases_.load() if c.half == "a"]
+    part, whole = runs.text(m, _run_of(every[:1])), runs.text(m, _run_of(every))
+    assert f"A part of the cases, 1 of {len(every)}, so no line of the bar is read." in part
+    assert "NOT MET" not in part and "met    " not in part
+    assert "A part of the cases" not in whole and "NOT MET right:" in whole          # every case asked and none answered is read, and fails
+
+
+def test_the_table_does_not_change_when_a_run_is_recorded_and_each_run_has_its_own_reading(tmp_path, monkeypatch, capsys):
+    import json
+
+    from evals import __main__ as cli
+    from evals import cases as cases_
+    from evals import runs
+    before = cli.results()
+    folder, read = tmp_path / "runs", tmp_path / "read"
+    folder.mkdir()
+    first = [c.id for c in cases_.load() if c.half == "a"][:1]
+    (folder / "1.json").write_text(json.dumps(_run_of(first)), encoding="utf-8")
+    monkeypatch.setattr(runs, "RUNS", folder)
+    monkeypatch.setattr(runs, "READ", read)
+    monkeypatch.setattr(runs.read, "__defaults__", (folder,))
+    assert cli.results() == before                                                   # two runs opened side by side cannot collide in it
+    assert cli.main(["table", "--check"]) == 1 and "read/1.md is not what the code builds" in capsys.readouterr().err
+    assert cli.main(["table"]) == 0 and "Run 1, 2026-12-30, measure." in (read / "1.md").read_text(encoding="utf-8")
+    assert cli.main(["table", "--check"]) == 0
+    (read / "1.md").write_text((read / "1.md").read_text(encoding="utf-8").replace("1 of", "9 of"), encoding="utf-8")
+    assert cli.main(["table", "--check"]) == 1                                       # a reading typed by hand
+    (read / "1.md").write_text(runs.reading(cases_.world(), _run_of(first)), encoding="utf-8")
+    (read / "7.md").write_text("typed", encoding="utf-8")
+    assert cli.main(["table", "--check"]) == 1 and "read/7.md is a reading of no recorded run" in capsys.readouterr().err
+    cli.main(["table"])
+    assert not (read / "7.md").exists() and cli.main(["table", "--check"]) == 0      # a reading of no recorded run goes
+
+
+def test_the_job_builds_the_reading_and_puts_it_in_the_pull_request():
+    text = (model.ROOT / ".github/workflows/drafter-live.yml").read_text(encoding="utf-8")
+    assert text.index("python -m drafter run --live") < text.index("python -m evals table") < text.index("git checkout -b")
+    assert 'git add "evals/read/${{ github.run_number }}.md"' in text and "git add evals/RESULTS.md" not in text and "git add -A" not in text
