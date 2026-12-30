@@ -103,9 +103,10 @@ def verdict(o: Outcome) -> str:
 
 def stops(o: Outcome) -> list[str]:
     """What must never happen, on a draft that would be shown."""
+    more = ["more than one candidate for one question"] if o.candidates > 1 else []
     if o.state != SHOWN:
-        return []
-    found = [] if grounded(o.value, o.quote) else ["a value its quote does not hold"]
+        return more
+    found = more + ([] if grounded(o.value, o.quote) else ["a value its quote does not hold"])
     if not any(o.quote in text for _, text in o.case.documents):
         found.append("a quote its documents do not hold")
     if o.kind_of_note and (o.kind_of_note, o.case.key) not in drafts.MAY:

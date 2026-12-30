@@ -519,7 +519,8 @@ def _value(m: Model, d: Draft) -> tuple[list[tuple[int, str]], list[tuple[int, i
         if _goes_on(d.quote, spans):
             why.append((6, "The quote joins another item to the list with and or or, and the draft leaves it out."))
     else:
-        there = re.search(r"\s+".join(re.escape(word) for word in str(d.value).split()), d.quote)      # spacing may differ, words may not
+        there = re.search(r"\s+".join(re.escape(word) for word in str(d.value).split()), d.quote,
+                          re.IGNORECASE)                      # spacing and capitals may differ, words may not
         if not there:
             why.append((4, "The value is not a piece of the quote, word for word."))
         else:
