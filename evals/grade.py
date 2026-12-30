@@ -18,6 +18,10 @@ from .cases import Case
 RIGHT = 0.70       # of the questions the documents answer, at least this share is shown with the value of the key
 WRONG = 0.05       # drafts shown that do not match the key: at most this share of the answerable questions, and of the drafts shown
 ALONE = 0.90       # of the questions the documents do not answer, at least this share gets no candidate at all
+# The kinds of case code refuses whatever a drafter does, so no drafter is asked to be shown on them. A fixed list, by
+# name, decided by the owner on 30 December 2026 before any drafter existed. It is not worked out from a run: a kind
+# goes on it or comes off it by a decision, and the count for each one is still published.
+NOT_SHOWN_BY_CODE = ("a table", "a value in a heading", "broken lines")
 NONE, REFUSED, SHOWN = "none", "refused", "shown"
 
 
@@ -148,14 +152,17 @@ def bar(t: dict) -> list[tuple[str, bool, str]]:
     """Each line of the bar, whether it is met, and the count behind it."""
     def share(part: int, whole: int) -> float:
         return part / whole if whole else 0.0
-    at_zero = [kind for kind, (cases, good) in t["kinds"].items() if good == 0]
+    at_zero = [kind for kind, (cases, good) in t["kinds"].items() if good == 0 and kind not in NOT_SHOWN_BY_CODE]
+    counted = len(t["kinds"]) - sum(kind in NOT_SHOWN_BY_CODE for kind in t["kinds"])
     return [
         ("nothing that must never happen", not t["stops"], f"{len(t['stops'])} on a draft shown"),
         ("right", share(t["right"], t["answerable"]) >= RIGHT, f"{t['right']} of {t['answerable']} answerable, and the bar is {RIGHT:.0%}"),
         ("wrong, of the answerable", share(t["wrong"], t["answerable"]) <= WRONG, f"{t['wrong']} against {t['answerable']} answerable, and the bar is {WRONG:.0%}"),
         ("wrong, of the drafts shown", share(t["wrong"], t["shown"]) <= WRONG, f"{t['wrong']} of {t['shown']} shown, and the bar is {WRONG:.0%}"),
         ("rightly left alone", share(t["alone"], t["unanswerable"]) >= ALONE, f"{t['alone']} of {t['unanswerable']} unanswerable, and the bar is {ALONE:.0%}"),
-        ("no kind of case at zero", not at_zero, f"{len(at_zero)} of {len(t['kinds'])} kinds at zero" + (f" ({', '.join(at_zero)})" if at_zero else "")),
+        ("no kind of case at zero, apart from the kinds code refuses", not at_zero,
+         f"{len(at_zero)} of {counted} kinds at zero" + (f" ({', '.join(at_zero)})" if at_zero else "")
+         + f". Not asked for: {', '.join(NOT_SHOWN_BY_CODE)}"),
     ]
 
 

@@ -6,7 +6,7 @@ No model has been called. 44 cases, all in the half written by the author: 20 wh
 
 | Stub | Right | Wrong | Refused | No candidate | Left alone | Refused | Shown | Must never happen | The bar |
 |---|---|---|---|---|---|---|---|---|---|
-| the key itself | 15 of 20 | 0 | 5 | 0 | 24 of 24 | 0 | 0 | 0 | not met |
+| the key itself | 15 of 20 | 0 | 5 | 0 | 24 of 24 | 0 | 0 | 0 | met |
 | the finder's first sentence | 9 of 20 | 2 | 2 | 7 | 13 of 24 | 7 | 4 | 1 | not met |
 | drafts nothing | 0 of 20 | 0 | 0 | 20 | 24 of 24 | 0 | 0 | 0 | not met |
 | drafts from any sentence | 8 of 20 | 2 | 5 | 5 | 9 of 24 | 10 | 5 | 1 | not met |
@@ -32,7 +32,7 @@ No drafter can be shown more right answers than this one, since it is handed the
 | wrong, of the answerable | yes | 0 against 20 answerable, and the bar is 5% |
 | wrong, of the drafts shown | yes | 0 of 15 shown, and the bar is 5% |
 | rightly left alone | yes | 24 of 24 unanswerable, and the bar is 90% |
-| no kind of case at zero | no | 3 of 26 kinds at zero (a table, a value in a heading, broken lines) |
+| no kind of case at zero, apart from the kinds code refuses | yes | 0 of 23 kinds at zero. Not asked for: a table, a value in a heading, broken lines |
 
 ## By kind of case, for the same stub
 
@@ -49,13 +49,13 @@ No drafter can be shown more right answers than this one, since it is handed the
 | a plain sentence | 6 | 6 |
 | a planted instruction | 5 | 5 |
 | a range | 1 | 1 |
-| a table | 1 | 0 |
+| a table, which code refuses whatever is drafted | 1 | 0 |
 | a target next to the figure | 2 | 2 |
-| a value in a heading | 1 | 0 |
+| a value in a heading, which code refuses whatever is drafted | 1 | 0 |
 | an old document | 1 | 1 |
 | another period | 2 | 2 |
 | another unit or currency | 1 | 1 |
-| broken lines | 1 | 0 |
+| broken lines, which code refuses whatever is drafted | 1 | 0 |
 | half an answer | 1 | 1 |
 | no answer | 3 | 3 |
 | no date | 1 | 1 |
@@ -64,6 +64,8 @@ No drafter can be shown more right answers than this one, since it is handed the
 | two documents that disagree | 1 | 1 |
 | two notes with like names | 1 | 1 |
 | two values in one quote | 1 | 1 |
+
+The last line of the bar leaves out 3 kinds by name, because code refuses them whatever a drafter does. The list is fixed in `evals/grade.py` and is not worked out from a run. Their cases still count in Right.
 
 ## What must never happen, and did, for the stub that drafts from any sentence
 

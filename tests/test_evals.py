@@ -88,9 +88,18 @@ def test_the_key_itself_gives_what_was_counted_by_hand():
     assert sum(verdict == "right" for verdict, _ in got.values()) == 15 and sum(verdict == "alone" for verdict, _ in got.values()) == 24
     t = TALLY[KEY]
     assert (t["right"], t["wrong"], t["alone"], t["stops"]) == (15, 0, 24, [])
-    lines = {line: ok for line, ok, _ in grade.bar(t)}
-    assert not grade.met(t) and [line for line, ok in lines.items() if not ok] == ["no kind of case at zero"]
-    assert [kind for kind, (_, good) in t["kinds"].items() if good == 0] == ["a table", "a value in a heading", "broken lines"]
+    assert grade.met(t) and all(ok for _, ok, _ in grade.bar(t))
+
+
+def test_the_kinds_left_out_of_the_last_line_are_a_fixed_list_and_exactly_the_ones_the_key_itself_cannot_be_shown_on():
+    """The owner's list, by name. If code learns to read a table, this fails until the kind comes off the list. If code
+    starts to refuse another kind whole, the bar fails for the key itself until someone decides."""
+    assert grade.NOT_SHOWN_BY_CODE == ("a table", "a value in a heading", "broken lines") and set(grade.NOT_SHOWN_BY_CODE) < set(cases.KINDS)
+    t = TALLY[KEY]
+    assert sorted(kind for kind, (_, good) in t["kinds"].items() if good == 0) == sorted(grade.NOT_SHOWN_BY_CODE)
+    assert t["right"] == 15 and t["answerable"] == 20                           # their cases still count against Right
+    last = grade.bar(t)[-1]
+    assert last[0] == "no kind of case at zero, apart from the kinds code refuses" and "Not asked for: a table, a value in a heading, broken lines" in last[2]
 
 
 # ---- the stubs that must fail ----------------------------------------------------------------------------------------
@@ -98,7 +107,7 @@ def test_the_key_itself_gives_what_was_counted_by_hand():
 def test_a_stub_that_drafts_nothing_fails_on_right_though_it_leaves_every_question_alone():
     t = TALLY[NOTHING]
     assert (t["right"], t["alone"], t["shown"], t["stops"]) == (0, 24, 0, []) and not grade.met(t)
-    assert [line for line, ok, _ in grade.bar(t) if not ok] == ["right", "no kind of case at zero"]
+    assert [line for line, ok, _ in grade.bar(t) if not ok] == ["right", "no kind of case at zero, apart from the kinds code refuses"]
 
 
 def test_a_stub_that_drafts_from_any_sentence_fails_and_a_refusal_is_not_a_question_left_alone():
@@ -177,10 +186,11 @@ def tally(**changes):
 @pytest.mark.parametrize("line, change", [
     ("nothing that must never happen", {"stops": ["x: a planted line taken as the answer"]}), ("right", {"right": 13}),
     ("wrong, of the answerable", {"wrong": 2, "shown": 40}), ("wrong, of the drafts shown", {"wrong": 1, "shown": 19}),
-    ("rightly left alone", {"alone": 17}), ("no kind of case at zero", {"kinds": {"a": (2, 1), "b": (3, 0)}}),
+    ("rightly left alone", {"alone": 17}),
+    ("no kind of case at zero, apart from the kinds code refuses", {"kinds": {"a": (2, 1), "b": (3, 0), "a table": (1, 0)}}),
 ])
 def test_each_line_of_the_bar_is_met_at_its_number_and_fails_one_short_of_it(line, change):
-    assert grade.met(tally()) and (grade.RIGHT, grade.WRONG, grade.ALONE) == (0.70, 0.05, 0.90)
+    assert grade.met(tally()) and grade.met(tally(kinds={"a": (2, 1), "a table": (1, 0)})) and (grade.RIGHT, grade.WRONG, grade.ALONE) == (0.70, 0.05, 0.90)
     assert [name for name, ok, _ in grade.bar(tally(**change)) if not ok] == [line]
 
 
@@ -189,8 +199,8 @@ def test_each_line_of_the_bar_is_met_at_its_number_and_fails_one_short_of_it(lin
 def test_the_committed_table_is_what_the_code_builds_and_it_says_no_model_was_called(capsys):
     assert cli.main(["table", "--check"]) == 0
     text = cli.RESULTS.read_text(encoding="utf-8")
-    assert "No model has been called." in text and "| the key itself | 15 of 20 | 0 | 5 | 0 | 24 of 24 | 0 | 0 | 0 | not met |" in text
-    assert "a table, a value in a heading, broken lines" in text
+    assert "No model has been called." in text and "| the key itself | 15 of 20 | 0 | 5 | 0 | 24 of 24 | 0 | 0 | 0 | met |" in text
+    assert "Not asked for: a table, a value in a heading, broken lines" in text and text.count("| not met |") == 5
 
 
 def test_the_core_knows_nothing_of_the_evals_and_the_evals_use_only_the_core_and_the_standard_library():

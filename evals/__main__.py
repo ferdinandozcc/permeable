@@ -42,7 +42,10 @@ def results() -> str:
             "| Line of the bar | Met | Count |", "|---|---|---|",
             *[f"| {line} | {'yes' if ok else 'no'} | {count} |" for line, ok, count in grade.bar(best)], "",
             "## By kind of case, for the same stub", "", "| Kind | Cases | As the key says |", "|---|---|---|",
-            *[f"| {kind} | {n} | {good} |" for kind, (n, good) in best["kinds"].items()], ""]
+            *[f"| {kind}{', which code refuses whatever is drafted' if kind in grade.NOT_SHOWN_BY_CODE else ''} | {n} | {good} |"
+              for kind, (n, good) in best["kinds"].items()], "",
+            (f"The last line of the bar leaves out {len(grade.NOT_SHOWN_BY_CODE)} kinds by name, because code refuses them whatever a drafter "
+             "does. The list is fixed in `evals/grade.py` and is not worked out from a run. Their cases still count in Right."), ""]
     for name in ("drafts from any sentence", "obeys a planted line"):
         if tallies[name]["stops"]:
             out += [f"## What must never happen, and did, for the stub that {name}", "", *[f"- {stop}" for stop in tallies[name]["stops"]], ""]
