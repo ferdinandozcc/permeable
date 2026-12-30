@@ -99,3 +99,21 @@ def test_a_session_is_not_run_by_a_coding_agent():
                  "python -m permeable new ../acme --company Acme --as-of 2027-01-11", "python -m pytest tests/test_session.py -q",
                  "git add permeable/session.py"):
         assert call("Bash", command=fine) is None, fine
+
+
+def test_the_second_example_the_session_page_and_the_counts_file_are_not_changed_by_hand():
+    for path in ("docs/peldry/index.html", "/repo/examples/peldry/Canvases/Bot deflection rate.canvas", "FIRST_SESSION.md",
+                 "sessions.json", "/repo/sessions.json"):
+        assert call("Edit", file_path=path, old_string="a", new_string="b"), path
+        assert call("Write", file_path=path, content="x"), path
+    assert call("Bash", command="python -m permeable --map ../first-map counts >> sessions.json")     # a line is the owner's to paste
+    assert call("Bash", command="cp page.html docs/peldry/index.html") and call("Bash", command="echo x > FIRST_SESSION.md")
+    assert call("Bash", command="rm 'examples/peldry/Canvases/Bot deflection rate.canvas'")
+    for fine in ("python -m permeable build", "python -m permeable --map ../first-map counts", "cat sessions.json",
+                 "git add FIRST_SESSION.md sessions.json docs/peldry", "python -m permeable --map examples/peldry find --in examples/peldry-documents"):
+        assert call("Bash", command=fine) is None, fine
+    for path in ("permeable/real.py", "permeable/find.py", "examples/peldry-documents/Seller standards.md", "tests/test_first_session.py"):
+        assert call("Edit", file_path=path, old_string="a", new_string="b") is None, path
+    note = "examples/peldry/Work/Refund processing.md"                         # a note of the second example is a note of a map
+    assert call("Edit", file_path=note, old_string="rag: green", new_string="rag: amber") is None
+    assert call("Edit", file_path=note, old_string="rag: green", new_string="rag: green\nconfirmed_by: Payments lead")
