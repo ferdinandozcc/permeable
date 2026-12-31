@@ -101,3 +101,14 @@ def test_what_it_was_written_to_find_is_the_first_thing_the_tool_says_of_it():
     data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.DOTALL).group(1))
     assert data["found"][0]["title"] == "Nobody decides" and len(data["found"][0]["items"]) == 5
     assert [s["unfold"] for s in data["guide"] if s.get("unfold")] == ["Nobody decides"], "the guide on the page opens that list"
+
+
+def test_the_page_says_of_itself_only_what_the_notes_show():
+    """The box at the top of an example's page counts the confirmed notes of that map. The same box once said of every
+    example that one team had confirmed one note, which is true of the second example and false of this one."""
+    def box(slug):
+        html = cli.built(M)[cli.DOCS / slug / "index.html"]
+        return json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.DOTALL).group(1))["demo"]["limits"]
+    assert "after asking nobody. No team has confirmed anything in it, and no state here is a team's own word." in box("tavrine")
+    assert "confirmed one note" not in box("tavrine")
+    assert "after asking one team. One invented team has confirmed one note, and every other state here is a proposal." in box("peldry")

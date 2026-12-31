@@ -18,8 +18,9 @@ LIMITS = ("What this demo has not done. It shows one invented company on one day
 
 # What the first screen of any other example says about itself. It gets no scripted session, so the page says why.
 OTHER = ("What this example has not done. It shows one invented company on one day, written as one person would leave a map "
-         "after asking one team. One invented team has confirmed one note, and every other state here is a proposal. "
+         "after asking {asked}. {confirmed} "
          "No person has held a session with a real team. The first example shows a session a script typed.")
+WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
 # The script for the example. These lines are about Ombrel, the fictional company in `map/`, and about nothing else.
 # A note or a team the map no longer has is skipped, so a change to the map never breaks the build.
@@ -155,6 +156,20 @@ def build(m: Model) -> dict:
     return out
 
 
-def other() -> dict:
-    """What the page of any other example adds: what it has not done, and nothing typed by a script."""
-    return {"limits": OTHER, "stand": [], "broken": None}
+def _count(n: int, thing: str) -> str:
+    return f"{WORDS[n] if n < len(WORDS) else n} {thing}{'' if n == 1 else 's'}"
+
+
+def other(m: Model) -> dict:
+    """What the page of any other example adds: what it has not done, and nothing typed by a script. How many notes a
+    team has confirmed, and how many teams, is counted from the map, so the sentence cannot say more than the notes do."""
+    notes = [name for name in sorted(m.notes) if m.confirmed(name)]
+    teams = len({m.get(name, "confirmed_by") for name in notes})
+    if not notes:
+        said = {"asked": "nobody", "confirmed": "No team has confirmed anything in it, and no state here is a team's own word."}
+    else:
+        who = _count(teams, "invented team")
+        said = {"asked": _count(teams, "team"),
+                "confirmed": f"{who[0].upper()}{who[1:]} {'has' if teams == 1 else 'have'} confirmed {_count(len(notes), 'note')}, "
+                             "and every other state here is a proposal."}
+    return {"limits": OTHER.format(**said), "stand": [], "broken": None}

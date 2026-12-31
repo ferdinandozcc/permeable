@@ -184,7 +184,7 @@ def built(m: model.Model) -> dict[Path, str]:
         blocks["sessions"] = real.section(real.read(model.ROOT / "sessions.json"))
         files[model.ROOT / "FIRST_SESSION.md"] = real.guide()
     for slug, other in others.items():
-        files[DOCS / slug / "index.html"] = page.render(other, demo.other(), _offer(m, others, slug), at=slug)
+        files[DOCS / slug / "index.html"] = page.render(other, demo.other(other), _offer(m, others, slug), at=slug)
         for kpi in other.kpis:
             files[other.root / "Canvases" / f"{kpi}.canvas"] = canvas.text(other, kpi)
         blocks[f"found-{slug}"] = summary(other)
