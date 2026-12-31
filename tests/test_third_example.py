@@ -7,7 +7,7 @@ import json
 import re
 
 from permeable import __main__ as cli
-from permeable import model, owners, walk
+from permeable import findings, model, owners, walk
 
 ROOT = model.ROOT / "examples" / "tavrine"
 T = model.load(ROOT)
@@ -29,9 +29,10 @@ def test_the_third_example_is_read_whole_and_is_fictional_and_says_so():
     assert "> Tavrine is a fictional company." in readme and "examples/tavrine" in readme
 
 
-def test_nothing_in_it_is_confirmed_no_state_is_given_and_no_figure_has_a_value():
-    """One person wrote it from records and asked nobody, so it carries no team's word. The figures are computed every week
-    somewhere else, so a value here would be a copy that goes stale."""
+def test_no_team_has_confirmed_anything_or_said_what_state_its_work_is_in_and_no_figure_has_a_value():
+    """One person wrote it from records and asked nobody, so it carries no team's word: no confirmation, and no green,
+    amber or red. The figures are computed every week somewhere else, so a value here would be a copy that goes stale.
+    The one decider it names is exported as proposed, which is the word for what one person wrote down."""
     for name, note in T.notes.items():
         assert not {"confirmed_by", "confirmed_on", "disputed_by", "rag", "status", "value", "reported", "baseline"} & set(note.props), name
         assert T.standing(name) == "unconfirmed", name
@@ -75,3 +76,28 @@ def test_its_page_is_built_and_every_page_offers_it():
     assert [(e["company"], e["href"], e["here"]) for e in data["meta"]["examples"]] == [("Ombrel", "../", False), ("Peldry", "../peldry/", False), ("Tavrine", "../tavrine/", True)]
     assert '<meta property="og:url" content="https://ferdinandozcc.github.io/permeable/tavrine/">' in html
     assert (cli.DOCS / "tavrine" / "index.html").read_text(encoding="utf-8") == html
+
+
+def test_what_the_map_leaves_open_on_purpose_stays_open_until_someone_answers_it():
+    """An edit that closes one of these has to be a team's answer, so the gap is held here and not only in prose."""
+    assert "owned_by" not in T.notes["Delivery tracker"].props and "access" not in T.notes["Delivery tracker"].props
+    assert all("owned_by" not in T.notes[name].props for name in T.of("figure")), "the records do not say who owns a figure"
+    assert all("ai_tools" not in T.notes[name].props and "stack" not in T.notes[name].props for name in T.of("team"))
+    assert all("decided_by" not in T.notes[name].props for name in T.of("kpi")), "nor who can change a target"
+    assert T.links("Document intake automation for underwriting", "depends_on") == ["Portfolio data platform"]
+    assert sorted(T.links("Points delivered in the sprint", "moved_by")) == sorted(WORK)
+
+
+def test_what_it_was_written_to_find_is_the_first_thing_the_tool_says_of_it():
+    assert next(iter(findings.kinds(T))) == "undecided" and findings.kinds(T)["undecided"][0] == "Nobody decides"
+    found = [f for f in findings.every(T) if f.kind == "undecided"]
+    assert sorted(f.node for f in found) == sorted(set(WORK) - {"Billing performance and scale"})
+    assert findings.decided(T) == ("Of the 6 pieces of work, 5 name nobody who decides, and 1 is decided by a body that is not a team doing the work "
+                                   "(Billing performance and scale by Portfolio forum).")
+    said = cli.summary(T)
+    assert said.index("| Nobody decides | 5 |") < said.index("| Nobody has answered |")
+    assert "- " + findings.decided(T) in said and "- 2 of 2 numbers rest on Delivery tracker, and nobody owns it." in said
+    html = cli.built(M)[cli.DOCS / "tavrine" / "index.html"]
+    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.DOTALL).group(1))
+    assert data["found"][0]["title"] == "Nobody decides" and len(data["found"][0]["items"]) == 5
+    assert [s["unfold"] for s in data["guide"] if s.get("unfold")] == ["Nobody decides"], "the guide on the page opens that list"

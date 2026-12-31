@@ -104,17 +104,8 @@
    "file": "Work/Document intake automation for underwriting.md"
   },
   {
-   "id": "e641afeefc1bfbd7",
-   "x": 20,
-   "y": 900,
-   "width": 320,
-   "height": 150,
-   "type": "file",
-   "file": "Work/Portfolio data platform.md"
-  },
-  {
    "id": "ae34f726ea686d51",
-   "x": 380,
+   "x": 20,
    "y": 900,
    "width": 320,
    "height": 150,
@@ -123,12 +114,21 @@
   },
   {
    "id": "7d6a8bc314ab7073",
-   "x": 740,
+   "x": 380,
    "y": 900,
    "width": 320,
    "height": 150,
    "type": "file",
    "file": "Work/Release automation and test coverage.md"
+  },
+  {
+   "id": "e641afeefc1bfbd7",
+   "x": 740,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Portfolio data platform.md"
   },
   {
    "id": "6173c9abbae7de45",
@@ -197,22 +197,22 @@
    "color": "3"
   },
   {
-   "id": "2b197acd160b2682",
+   "id": "abaec4522bf67bd0",
    "x": 380,
    "y": 1800,
    "width": 320,
    "height": 150,
    "type": "file",
-   "file": "Teams/Data Platform.md"
+   "file": "Teams/Billing.md"
   },
   {
-   "id": "abaec4522bf67bd0",
+   "id": "2b197acd160b2682",
    "x": 740,
    "y": 1800,
    "width": 320,
    "height": 150,
    "type": "file",
-   "file": "Teams/Billing.md"
+   "file": "Teams/Data Platform.md"
   }
  ],
  "edges": [
@@ -301,11 +301,12 @@
    "toSide": "top"
   },
   {
-   "id": "f41f1d8de25e5fcf",
-   "fromNode": "1c9425088b7a3e35",
+   "id": "85a8718a4af2f8ba",
+   "fromNode": "59ea392748a67a38",
    "toNode": "e641afeefc1bfbd7",
-   "fromSide": "bottom",
-   "toSide": "top"
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
   },
   {
    "id": "3b2e336af1f3a046",
@@ -318,6 +319,13 @@
    "id": "e88dfb61d64cd9c7",
    "fromNode": "e641afeefc1bfbd7",
    "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f41f1d8de25e5fcf",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "e641afeefc1bfbd7",
    "fromSide": "bottom",
    "toSide": "top"
   },

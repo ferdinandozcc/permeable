@@ -29,6 +29,20 @@ KINDS = {
 }
 
 
+# Found only in a map that asks who decides about each piece of work. It is listed first there, because it is what such
+# a map was written to find. In a map that does not ask, the kind is not shown at all: a row saying none would read as
+# everything decided, when nobody was asked.
+ASKED_KINDS = {
+    "undecided": ("Nobody decides", ("A piece of work that names nobody who decides about it, in a map that asks. "
+                                     "It says nothing about who does the work or who owns a risk to it.")),
+}
+
+
+def kinds(m: Model) -> dict[str, tuple[str, str]]:
+    """The kinds of finding a map shows, in the order to show them."""
+    return {**ASKED_KINDS, **KINDS} if m.about.get("asks_who_decides") is True else dict(KINDS)
+
+
 @dataclass(frozen=True)
 class Finding:
     kind: str
@@ -211,7 +225,38 @@ def stale(m: Model) -> list[Finding]:
     return found
 
 
-RULES = (open_questions, unread, unconfirmed, disputed, two_ways, no_match, bottlenecks, proposed_states, by_hand, stale)
+def undecided(m: Model) -> list[Finding]:
+    """Work with no decider, in a map that asks. A question set aside as not applying is not found here."""
+    if m.about.get("asks_who_decides") is not True:
+        return []
+    on, total, found = walk.rests(m), len(m.kpis), []
+    for name in m.of("work"):
+        if "decided_by" in m.notes[name].props and (name, "decided_by") not in m.unread or "decided_by" in m.get(name, "does_not_apply", []):
+            continue
+        doers = m.links(name, "done_by")
+        done = f"{_and(doers)} {'does' if len(doers) == 1 else 'do'} it" if doers else "nobody is named as doing it either"
+        found.append(Finding("undecided", name, f"Nobody is named as deciding about {name}. {done[0].upper()}{done[1:]}, "
+                                                f"and {len(on[name])} of {total} numbers rest on it."))
+    return sorted(found, key=lambda f: (-len(on[f.node]), f.node))
+
+
+def decided(m: Model) -> str | None:
+    """One sentence on who decides about the work of a map that asks, counted here. None for a map that does not ask."""
+    if m.about.get("asks_who_decides") is not True or not m.of("work"):
+        return None
+    work = m.of("work")
+    named = {name: m.one(name, "decided_by") for name in work}
+    none = [name for name in work if not named[name]]
+    other = [name for name in work if named[name] and named[name] not in m.links(name, "done_by")]
+    pieces = f"the {len(work)} pieces of work" if len(work) != 1 else "the one piece of work"
+    said = f"Of {pieces}, " + (f"{len(none)} name{'s' if len(none) == 1 else ''} nobody who decides" if none else "every one names who decides")
+    if other:
+        said += (f", and {len(other)} {'is' if len(other) == 1 else 'are'} decided by a body that is not a team doing the work "
+                 f"({_and([f'{name} by {named[name]}' for name in other])})")
+    return said + "."
+
+
+RULES = (undecided, open_questions, unread, unconfirmed, disputed, two_ways, no_match, bottlenecks, proposed_states, by_hand, stale)
 
 
 def every(m: Model) -> list[Finding]:
@@ -220,7 +265,7 @@ def every(m: Model) -> list[Finding]:
 
 def counts(m: Model) -> dict[str, int]:
     found = every(m)
-    return {kind: sum(1 for f in found if f.kind == kind) for kind in KINDS}
+    return {kind: sum(1 for f in found if f.kind == kind) for kind in KINDS}       # the kinds every map shows
 
 
 # ---- who each number depends on --------------------------------------------------------------------------------------

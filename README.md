@@ -161,7 +161,7 @@ For 8 of the 10 pieces of work the map names a team and a way to reach it, and a
 
 Tavrine sells core software to insurers and five teams build it. It is the company whose delivery portfolio [pmo-data-foundation](https://github.com/ferdinandozcc/pmo-data-foundation) computes every week. That portfolio's records say who owns a risk. They do not say who decides about the work the risk is on, and this map asks.
 
-It is written as one person would leave it after reading those records and asking nobody. Nothing is confirmed, no state is given, and no figure has a value, because the figures are computed every week elsewhere and a copy here would go stale. The map switches on one more question, who decides about each piece of work. Five of its six pieces of work name nobody. The sixth names the portfolio forum, which is another body than the team that does the work.
+It is written as one person would leave it after reading those records and asking nobody. No team has confirmed anything or said what state its work is in, and no figure has a value, because the figures are computed every week elsewhere and a copy here would go stale. Its two targets and who decides what are invented, like the company. The map switches on one more question, who decides about each piece of work. Five of its six pieces of work name nobody. The sixth names the portfolio forum, which is another body than the team that does the work.
 
 To print who owns and who decides as one document another program can read, run `python -m permeable --map examples/tavrine owners`.
 
@@ -170,6 +170,7 @@ A map of 26 notes about Tavrine, a fictional company, as of 2026-12-15.
 
 | What the walk found | How many |
 |---|---|
+| Nobody decides | 5 |
 | Nobody has answered | 37 |
 | Written and could not be read | 0 |
 | Not confirmed by the team | 22 |
@@ -181,8 +182,9 @@ A map of 26 notes about Tavrine, a fictional company, as of 2026-12-15.
 | Kept by hand or in a sheet | 0 |
 | Out of date | 0 |
 
-One of them, in the words the code gives them.
+Two of them, in the words the code gives them.
 
+- Of the 6 pieces of work, 5 name nobody who decides, and 1 is decided by a body that is not a team doing the work (Billing performance and scale by Portfolio forum).
 - 2 of 2 numbers rest on Delivery tracker, and nobody owns it.
 
 5 more questions were closed as not applying, 5 of them on a note no team has confirmed.

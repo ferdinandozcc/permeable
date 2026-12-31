@@ -87,7 +87,7 @@ def next_(args: argparse.Namespace) -> int:
 def found(args: argparse.Namespace) -> int:
     m = _load(args.map)
     every = findings.every(m)
-    for kind, (title, what) in findings.KINDS.items():
+    for kind, (title, what) in findings.kinds(m).items():
         mine = [f for f in every if f.kind == kind]
         print(f"{title}  ({len(mine)})\n  {what}")
         for finding in mine:
@@ -127,14 +127,15 @@ def brief_(args: argparse.Namespace) -> int:
 def summary(m: model.Model) -> str:
     """The table in the README. Every figure in it is counted here."""
     every = findings.every(m)
-    count = {kind: sum(1 for f in every if f.kind == kind) for kind in findings.KINDS}
+    shown = findings.kinds(m)
+    count = {kind: sum(1 for f in every if f.kind == kind) for kind in shown}
     lines = [f"A map of {len(m.notes)} notes about {m.about['company']}, a fictional company, as of {m.about['as_of']}.", "",
              "| What the walk found | How many |", "|---|---|"]
-    lines += [f"| {findings.KINDS[kind][0]} | {count[kind]} |" for kind in findings.KINDS]
+    lines += [f"| {shown[kind][0]} | {count[kind]} |" for kind in shown]
     firsts = [next((f.text for f in every if f.kind == kind), None) for kind in ("two_ways", "no_match", "bottleneck")]
-    firsts = [text for text in firsts if text]
+    firsts = [text for text in [findings.decided(m), *firsts] if text]
     if firsts:
-        many = {1: "One", 2: "Two", 3: "Three"}[len(firsts)]
+        many = {1: "One", 2: "Two", 3: "Three", 4: "Four"}[len(firsts)]
         lines += ["", f"{many} of them, in the words the code gives them.", "", *[f"- {text}" for text in firsts]]
     aside = m.set_aside()
     if aside:

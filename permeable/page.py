@@ -160,13 +160,13 @@ def _guide(m: Model, found: list[findings.Finding], asked: list[walk.Open], demo
     passed = walk.reach(m, kpi)
     weak = [f.node for f in found if f.kind == "bottleneck" and f.node in passed]
     note = (weak or [n for n in passed if m.kind(n) == "work"] or [kpi])[0]
-    kinds = [kind for kind in ("two_ways", "no_match", "bottleneck") if any(f.kind == kind for f in found)]
+    kinds = [kind for kind in ("undecided", "two_ways", "no_match", "bottleneck") if any(f.kind == kind for f in found)]
     steps = [{"t": "Walk back from one number", "walk": kpi, "look": "#stage"},
              {"t": "Open a note on the way down", "note": note, "from": kpi, "look": "#drawer"}]
     if asked:
         steps.append({"t": "See the questions nobody has answered", "list": True, "first": True, "look": "#l-steps"})
     if kinds:
-        steps.append({"t": "See what the walk found", "list": True, "unfold": findings.KINDS[kinds[0]][0], "look": "#l-found"})
+        steps.append({"t": "See what the walk found", "list": True, "unfold": findings.kinds(m)[kinds[0]][0], "look": "#l-found"})
     if m.of("work"):
         steps.append({"t": "See where a first conversation could start", "list": True, "look": "#l-starts"})
     if demo and demo.get("session"):     # the example ends on a session. The whole map stays one button away, above the picture
@@ -221,7 +221,7 @@ def data(m: Model, demo: dict | None = None, examples: list[dict] | None = None)
         "graph": {"nodes": sorted(m.notes), "edges": [[a, b, key] for a in sorted(m.notes) for key, b in m.down(a)]},
         "found": [{"kind": kind, "title": title, "what": what,
                    "items": [{"node": f.node, "text": f.text} for f in found if f.kind == kind]}
-                  for kind, (title, what) in findings.KINDS.items()],
+                  for kind, (title, what) in findings.kinds(m).items()],
         "steps": steps,
         "starts": [{"work": s.work, "kpis": len(s.kpis), **_start(s)} for s in findings.starts(m)],
         "unchecked": [line[0].upper() + line[1:] + "." for line in findings.NOT_CHECKED],
