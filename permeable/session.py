@@ -117,7 +117,7 @@ def items(m: Model, team: str | None) -> list[Item]:
              for q in walk.opens(m) if mine(q.node)]
     for name in m.notes:
         kind, props = m.kind(name), m.notes[name].props
-        asked = {key for ask in schema.ASKS[kind] for key in ask.keys} | set(schema.REQUIRED.get(kind, ()))
+        asked = {key for ask in schema.asks(kind, m.about) for key in ask.keys} | set(schema.REQUIRED.get(kind, ()))
         if mine(name):
             found += [Item(name, (key,), MORE[key], extra=True) for key in schema.FIELDS[kind]
                       if key in MORE and key not in asked and key not in props
@@ -224,7 +224,7 @@ def parse(m: Model, node: str, key: str, text: str, ask) -> tuple[object, list[t
 def answers(m: Model, name: str) -> list[tuple[str, str]]:
     """What a note says to each question asked of it, for reading back to its team."""
     said = [(f"{label}.", str(value)) for label, value in page._facts(m, name) if value is not None]
-    for ask in schema.ASKS[m.kind(name)]:
+    for ask in schema.asks(m.kind(name), m.about):
         aside = [key for key in ask.keys if key in m.get(name, "does_not_apply", [])]
         parts = [item["text"] for key in ask.keys if key not in aside for item in page._answer(m, name, key)]
         if aside and len(aside) == len(ask.keys):
@@ -381,7 +381,7 @@ def _read_back(root: Path, m: Model, team: str, on: str, ask, say, rec: Record) 
     role = ""
     for count, name in enumerate(mine):
         say(f"\n{name}  ({schema.WORDS[m.kind(name)]})\n  {m.notes[name].first}")
-        fresh = {question for ask_ in schema.ASKS[m.kind(name)] for key in ask_.keys if (name, key) in rec.new_today
+        fresh = {question for ask_ in schema.asks(m.kind(name), m.about) for key in ask_.keys if (name, key) in rec.new_today
                  for question in [ask_.question]}
         for question, text in answers(m, name):
             say(f"  {'New today. ' if question in fresh else ''}{question} {text}")
