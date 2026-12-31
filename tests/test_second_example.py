@@ -137,7 +137,7 @@ def test_the_prose_of_the_second_example_uses_no_dashes_as_punctuation():
     texts = {path.name: path.read_text(encoding="utf-8").split("---", 2)[-1] for path in ROOT.rglob("*.md")}
     texts["findings"] = "\n".join(f.text for f in findings.every(P))
     texts["briefs"] = "\n".join(brief.brief(P, name) for name in P.notes)
-    texts["limits"] = demo.OTHER
+    texts["limits"] = demo.other(P)["limits"]
     for where, text in texts.items():
         for line in _prose(text):
             assert not DASH.search(line), f"{where}: {line}"
@@ -157,7 +157,8 @@ def test_each_example_page_offers_the_other_and_marks_itself():
 def test_the_second_page_says_what_it_has_not_done_and_shows_no_scripted_session():
     html, second = _page()
     _, first = _page("")
-    assert second["demo"] == {"limits": demo.OTHER, "stand": [], "broken": None}
+    assert second["demo"] == demo.other(P) and second["demo"]["stand"] == [] and second["demo"]["broken"] is None
+    assert "{" not in second["demo"]["limits"]
     assert "One invented team has confirmed one note" in second["demo"]["limits"]
     assert "No person has held a session with a real team" in second["demo"]["limits"]
     assert first["demo"]["session"] and first["demo"]["limits"] == demo.LIMITS
