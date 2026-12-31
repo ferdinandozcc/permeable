@@ -150,7 +150,7 @@ class Model:
 
     def set_aside(self) -> list[tuple[str, str]]:
         """Every (note, question) someone marked as not applying. A way to close a question without answering it."""
-        asks = {(kind, key): ask.question for kind, found in schema.ASKS.items() for ask in found for key in ask.keys}
+        asks = {(kind, key): ask.question for kind in schema.ASKS for ask in schema.asks(kind, self.about) for key in ask.keys}
         return [(name, asks.get((self.kind(name), key), key))
                 for name in sorted(self.notes) for key in self.get(name, "does_not_apply", [])]
 
@@ -284,7 +284,7 @@ def _check(model: Model, note: Note) -> list[tuple[tuple[str, ...], str]]:
     for key in about if isinstance(about, list) else []:
         if key not in schema.keys(kind):
             said.append((("dispute_about",), f"dispute_about names {key}, which is not a property of a {kind}"))
-    asked = {key for ask in schema.ASKS[kind] for key in ask.keys}
+    asked = {key for ask in schema.asks(kind, every=True) for key in ask.keys}
     aside = ("does_not_apply",)              # a list that closes questions is read whole or not at all
     for key in props.get("does_not_apply", []) if isinstance(props.get("does_not_apply"), list) else []:
         if key not in asked:
@@ -361,6 +361,8 @@ def load(root: Path = MAP) -> Model:
             if key in about.props and _check_value("text", about.props[key]):
                 model.problems.append(f"{about.path}: {key} must be text")
                 model.about.pop(key)
+        if "asks_who_decides" in about.props and _check_value("flag", about.props["asks_who_decides"]):
+            model.problems.append(f"{about.path}: asks_who_decides must be true or false")
         model.problems += [f"{about.path}: {error}" for error in [*about.errors, *about.bad.values()]]
         listed = about.props.get("objectives")
         if "objectives" in about.props and not (isinstance(listed, list) and all(isinstance(i, Link) for i in listed)):

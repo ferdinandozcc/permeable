@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import brief, canvas, demo, drafts, find, findings, model, page, real, schema, session, walk, write
+from . import brief, canvas, demo, drafts, find, findings, model, owners, page, real, schema, session, walk, write
 
 DOCS = model.ROOT / "docs"
 README = model.ROOT / "README.md"
@@ -338,6 +338,16 @@ def counts(args: argparse.Namespace) -> int:
     return 0
 
 
+def owners_(args: argparse.Namespace) -> int:
+    root = Path(args.map) if args.map else model.MAP
+    try:
+        sys.stdout.write(owners.text(owners.export(model.load(root), root.resolve().name)))
+    except owners.Refused as problem:
+        print(f"Nothing exported. {problem}.", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _ask(prompt: str) -> str:
     try:
         return input(prompt)
@@ -440,6 +450,7 @@ def main(argv: list[str] | None = None) -> int:
     hand.add_argument("--document", required=True, help="the file in that folder the sentence is in")
     hand.add_argument("--quote", required=True, help="the whole sentence, exactly as the document has it")
     hand.set_defaults(run=draft_)
+    sub.add_parser("owners", help="who owns and who decides, as one document another program can read. It writes nothing").set_defaults(run=owners_)
     sub.add_parser("counts", help="the day and the counts of each session on record, and nothing else from the map").set_defaults(run=counts)
     seven = sub.add_parser("page", help="write the page and the canvases of a map of your own")
     seven.add_argument("--out", help="where to write the page (next to the map folder if not given)")

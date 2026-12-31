@@ -52,10 +52,10 @@ def opens(m: Model) -> list[Open]:
         # A question is closed only when the note says so and wrote no answer to it. An answer that was written and
         # could not be read opens the question again, whatever the note says about it not applying.
         skipped = {key for key in aside if (name, key) not in m.unread} if isinstance(aside, list) else set()
-        first = min((ask.step for ask in schema.ASKS.get(kind, ())), default=4)
+        first = min((ask.step for ask in schema.asks(kind, m.about)), default=4)
         found += [Open(name, (key,), first, schema.NEEDS[key], None, m.unread.get((name, key), ""))
                   for key in schema.REQUIRED.get(kind, ()) if key not in props]      # what the note cannot do without
-        for ask in schema.ASKS.get(kind, ()):
+        for ask in schema.asks(kind, m.about):
             if ask.inputs_only and not m.is_input(name):
                 continue
             asked = [key for key in ask.keys if key not in skipped]      # one half set aside does not close the other half

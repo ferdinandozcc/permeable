@@ -41,7 +41,7 @@ LINKS: dict[str, dict[str, tuple[tuple[str, ...], bool]]] = {
     "calculation": {"inputs": (("figure", "kpi"), True), "used_by": (("team",), False), "done_in": (("link",), False)},
     "figure": {"kept_in": (("data",), False), "owned_by": (("team",), False), "moved_by": (("work",), True)},
     "work": {"done_by": (("team",), True), "measured_by": (("figure", "kpi"), True),
-             "depends_on": (("work", "data"), True), "written_in": (("link",), False)},
+             "depends_on": (("work", "data"), True), "written_in": (("link",), False), "decided_by": (("team",), False)},
     "data": {"owned_by": (("team",), False)},
     "team": {},
     "link": {"owned_by": (("team",), False)},
@@ -51,14 +51,14 @@ LINKS: dict[str, dict[str, tuple[tuple[str, ...], bool]]] = {
 FIELDS: dict[str, dict[str, object]] = {
     "objective": {},
     "kpi": {"unit": "text", "baseline": "number", "target": "number", "reported": "number", "as_of": "date",
-            "better": ("up", "down")},
+            "better": ("up", "down"), "known_as": "list"},
     "calculation": {"expression": "text", "names": "list"},
     "figure": {"value": "number", "unit": "text", "as_of": "date"},
-    "work": {"rag": RAG, "status": "text", "as_of": "date", "shows_after_days": "number", "costs": "text"},
+    "work": {"rag": RAG, "status": "text", "as_of": "date", "shows_after_days": "number", "costs": "text", "known_as": "list"},
     "data": {"system": "text", "location": "text", "access": "text", "reach": REACH, "updated": UPDATED, "rag": RAG,
-             "status": "text"},
+             "status": "text", "known_as": "list"},
     "team": {"contact": "text", "channel": "text", "reports_to": "text", "skills": "list", "ai_tools": "list",
-             "stack": "list", "rag": RAG, "status": "text", "as_of": "date"},
+             "stack": "list", "rag": RAG, "status": "text", "as_of": "date", "known_as": "list"},
     "link": {"kind": LINK_KINDS, "url": "text"},
 }
 # Who said it. A confirmation and a dispute are the team's own words. `asked_on` is the day a note was put to the team,
@@ -80,7 +80,9 @@ NEEDS = {"kind": "What kind of link is it?", "url": "What is its address?", "uni
 ABOUT = {"type": "text", "company": "text", "fictional": "flag", "as_of": "date", "stale_after_days": "number"}
 # `objectives` is the order to show them in, when the alphabet is not it. `purpose` is what the map is for, in a sentence.
 # `short` is a few words on what the company does, for a page that offers more than one example.
-ABOUT_OPTIONAL = {"objectives": "links", "purpose": "text", "short": "text"}
+# `asks_who_decides` is for a map whose company wants it written down who decides about each piece of work. With it the
+# walk asks that of every piece of work. Without it nobody is asked, and a piece of work may still say who decides.
+ABOUT_OPTIONAL = {"objectives": "links", "purpose": "text", "short": "text", "asks_who_decides": "flag"}
 
 # A map describes teams and roles. A key that would hold one person's name or a figure about one person is refused.
 FORBIDDEN = ("person", "people", "employee", "assignee", "individual", "email", "phone", "manager_name", "name",
@@ -124,6 +126,18 @@ ASKS: dict[str, tuple[Ask, ...]] = {
              Ask(("stack",), 8, "What does this team work with?")),
     "link": (),
 }
+
+# Asked of a kind of note only in a map that says so in its map note, by the flag named here.
+ASKS_IF: dict[str, tuple[tuple[str, Ask], ...]] = {
+    "work": (("asks_who_decides", Ask(("decided_by",), 7, "Who decides about this work?")),),
+}
+
+
+def asks(kind: str, about: dict | None = None, every: bool = False) -> tuple[Ask, ...]:
+    """The questions asked of a kind of note in a map with this map note. `every` adds the ones any map could ask."""
+    more = tuple(ask for flag, ask in ASKS_IF.get(kind, ()) if every or (about or {}).get(flag) is True)
+    return ASKS.get(kind, ()) + more
+
 
 # How each link reads in a sentence, going down the walk.
 READS = {"key_results": "is shown by", "owned_by": "is owned by", "published_in": "is published in",

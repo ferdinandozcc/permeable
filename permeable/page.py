@@ -90,7 +90,7 @@ def _panel(m: Model, name: str, found: list[findings.Finding], asked: list[walk.
     kind, note = m.kind(name), m.notes[name]
     answers = []
     done = set()
-    for ask in schema.ASKS[kind]:
+    for ask in schema.asks(kind, m.about):
         if ask.inputs_only and not m.is_input(name) and not set(ask.keys) & set(m.get(name, "does_not_apply", [])):
             continue                       # not asked here: if the note answers it anyway, it shows with the other links
         done |= set(ask.keys)
