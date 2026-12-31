@@ -8,6 +8,16 @@ it. Who decides is the team a number or a piece of work points at with `decided_
 confirmed, and that has not changed since, is confirmed with its day. Any other decider is proposed: it is what the
 person who wrote the map put down. Where nobody is named, nothing is.
 
+What "confirmed" means here, and no more: the note that names the decider carries a confirmation by the team the note
+is about, and the note has not been marked as changed since. It is that team saying the note is right, who decides
+included. It is not the deciding body signing for itself, and a line added by hand after the confirmation, with no day
+of change written, is not seen. `confirms` is who could say, which is the decider, and is filled whatever the state.
+
+Only numbers, pieces of work, teams and data sources are carried. Objectives, calculations, figures and links are not,
+and of a piece of work neither who does it nor what measures it. `map` is the name of the folder, a label for a
+reader and not a key. `id` is made from the name of the note, so it changes when the note is renamed: a reader that
+needs to find a thing again should go by a name in `also`, which is what `known_as` is for.
+
 No sentence of a note is carried, no person, no address and no clock. The same map gives the same bytes.
 """
 from __future__ import annotations
@@ -29,7 +39,8 @@ class Refused(ValueError):
 
 
 def slug(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
+    """Letters and digits of any script, in small letters, with one hyphen for whatever stood between them."""
+    return re.sub(r"[\W_]+", "-", name.casefold()).strip("-")
 
 
 def _team(m: Model, name: str, key: str) -> str | None:
@@ -52,7 +63,7 @@ def export(m: Model, folder: str) -> dict:
         if kind not in KINDS:
             continue
         known = m.get(name, "known_as", [])
-        also = sorted({str(x).strip() for x in known if str(x).strip()} - {name}) if isinstance(known, list) else []
+        also = sorted({str(x).strip() for x in known if str(x).strip().casefold() not in ("", name.casefold(), slug(name))})
         decides = _team(m, name, "decided_by") if kind in DECIDED else None
         settled = decides is not None and m.confirmed(name)
         thing = {"id": slug(name), "kind": KINDS[kind], "name": name, "also": also,

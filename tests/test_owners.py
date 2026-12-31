@@ -22,6 +22,8 @@ def test_a_piece_of_work_may_say_who_decides_and_nobody_is_asked_unless_the_map_
     assert said.problems == [] and said.one("Selling", "decided_by") == "Team A" and _opens(said) == []
     asked = small.load(tmp_path / "c", About=small.NOTES["About"] + ASKS)
     assert asked.problems == [] and _opens(asked) == [("Selling", "Who decides about this work?")]
+    off = small.load(tmp_path / "c2", About=small.NOTES["About"] + "asks_who_decides: false\n")
+    assert off.problems == [] and _opens(off) == [], "set to false it is the same as not written"
     answered = small.load(tmp_path / "d", About=small.NOTES["About"] + ASKS, Selling=DECIDED)
     assert _opens(answered) == []
     aside = small.load(tmp_path / "e", About=small.NOTES["About"] + ASKS, Selling=small.NOTES["Selling"] + "does_not_apply: [decided_by]\n")
@@ -60,7 +62,7 @@ def _doc(tmp_path, **changes):
 
 
 def test_the_document_holds_what_the_map_says_and_nothing_it_does_not(tmp_path):
-    doc = _doc(tmp_path, Selling=DECIDED + "known_as: [I5, Sales push, I5]\n")
+    doc = _doc(tmp_path, Selling=DECIDED + "known_as: [I5, Sales push, I5, selling, SELLING]\n")
     assert {k: v for k, v in doc.items() if k != "things"} == {"schema": 1, "map": "small", "company": "Testco", "fictional": True, "as_of": "2026-10-05"}
     by = {t["name"]: t for t in doc["things"]}
     assert sorted(by) == ["Ledger", "Sell-through", "Selling", "Team A"], "numbers, work, teams and data, and no figure, calculation or link"
@@ -112,7 +114,7 @@ def test_the_same_map_gives_the_same_bytes_and_the_command_writes_nothing(tmp_pa
 
 
 def test_the_maps_of_this_repository_export_and_name_no_decider_of_work_yet():
-    for root in (model.MAP, model.ROOT / "examples" / "peldry"):
+    for root in (model.MAP, model.ROOT / "examples" / "peldry", model.ROOT / "evals" / "world"):
         doc = owners.export(model.load(root), root.name)
         assert doc["fictional"] is True and all(t["decided_by"] is None for t in doc["things"] if t["kind"] == "work")
         assert not any(t["state"] == "confirmed" and t["confirmed_on"] is None for t in doc["things"])
@@ -123,3 +125,17 @@ def test_it_reads_no_clock_and_calls_nothing():
     tree = ast.parse((model.ROOT / "permeable" / "owners.py").read_text(encoding="utf-8"))
     imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     assert imported == {"__future__", "json", "re", "model"}
+
+
+def test_an_identifier_is_made_from_a_name_in_any_script():
+    assert owners.slug("Sell-through  (EMEA)") == "sell-through-emea" and owners.slug("Ventas Ñ 2") == "ventas-ñ-2" and owners.slug("販売") == "販売"
+    assert owners.slug("---") == "", "a name of signs alone gives none, and the export refuses a thing with no identifier"
+
+
+def test_the_form_is_held_by_one_small_document_kept_here_and_read_on_the_other_side(tmp_path):
+    """The other repository reads this form and installs nothing of this one. So the export of the small map is kept as a
+    file, and this fails when the export stops giving those bytes. The same file goes to the other repository, whose
+    reader has to take it. A change to the form is then a change to this file, seen in a pull request on both sides."""
+    kept = model.ROOT / "tests" / "owners.small.json"
+    made = owners.text(owners.export(small.load(tmp_path, Selling=DECIDED + "known_as: [I5]\n"), "small"))
+    assert kept.read_text(encoding="utf-8") == made, "run the export of the small map and keep it, and take the file to the other repository"
