@@ -80,7 +80,8 @@ def test_a_decider_is_confirmed_only_while_the_teams_confirmation_stands(tmp_pat
     def selling(root, text):
         return {t["name"]: t for t in _doc(root, Selling=text)["things"]}["Selling"]
     unsigned = small.without("Selling", "confirmed_by", "confirmed_on") + 'decided_by: "[[Team A]]"\n'
-    assert (selling(tmp_path / "a", unsigned)["state"], selling(tmp_path / "a2", unsigned)["confirmed_on"]) == ("proposed", None)
+    proposed = selling(tmp_path / "a", unsigned)
+    assert (proposed["state"], proposed["confirmed_on"], proposed["confirms"]) == ("proposed", None, "Team A"), "who could say is the decider, whatever the state"
     changed = selling(tmp_path / "b", DECIDED + "changed_on: 2026-10-02\n")
     assert (changed["state"], changed["confirmed_on"]) == ("proposed", None), "changed after the team confirmed it"
     nobody = selling(tmp_path / "c", small.NOTES["Selling"])
