@@ -1,0 +1,396 @@
+{
+ "nodes": [
+  {
+   "id": "15c346e001868337",
+   "type": "text",
+   "text": "## The number",
+   "x": -1460,
+   "y": 40,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "ad7b682fb13a8f5c",
+   "x": -160,
+   "y": 0,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/Sprint predictability.md"
+  },
+  {
+   "id": "58a4d1f381c42d62",
+   "type": "text",
+   "text": "## How it is counted",
+   "x": -1460,
+   "y": 340,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "aa0c22adb1d323af",
+   "x": -160,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/Delivered over planned.md"
+  },
+  {
+   "id": "09667a27cf092e6f",
+   "type": "text",
+   "text": "## What goes in",
+   "x": -1460,
+   "y": 640,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "1c9425088b7a3e35",
+   "x": -340,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Points delivered in the sprint.md"
+  },
+  {
+   "id": "9d2a763a654592fb",
+   "x": 20,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Points planned for the sprint.md"
+  },
+  {
+   "id": "fae9bf28b51dd46c",
+   "type": "text",
+   "text": "## What moves it",
+   "x": -1460,
+   "y": 940,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "7f8623c0951418bc",
+   "x": -1060,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Pricing rules engine upgrade.md"
+  },
+  {
+   "id": "b43c246798f62e71",
+   "x": -700,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Claims straight-through processing.md"
+  },
+  {
+   "id": "59ea392748a67a38",
+   "x": -340,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Document intake automation for underwriting.md"
+  },
+  {
+   "id": "ae34f726ea686d51",
+   "x": 20,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Billing performance and scale.md"
+  },
+  {
+   "id": "7d6a8bc314ab7073",
+   "x": 380,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Release automation and test coverage.md"
+  },
+  {
+   "id": "e641afeefc1bfbd7",
+   "x": 740,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Portfolio data platform.md"
+  },
+  {
+   "id": "6173c9abbae7de45",
+   "type": "text",
+   "text": "## Where the data lives",
+   "x": -1460,
+   "y": 1540,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "24b88a2cc6c96f9e",
+   "x": -160,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Delivery tracker.md"
+  },
+  {
+   "id": "c4c95f0bc61fce35",
+   "type": "text",
+   "text": "## Who does the work",
+   "x": -1460,
+   "y": 1840,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "bb9cf1418089b335",
+   "x": -1060,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Policy.md"
+  },
+  {
+   "id": "06e8db2dfd69dc17",
+   "x": -700,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Claims.md"
+  },
+  {
+   "id": "d9f9cf8407f1fe91",
+   "x": -340,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/AI Platform.md"
+  },
+  {
+   "id": "de45db76bf6e5d0e",
+   "x": 20,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** Who owns this data?\n\nAsk the PMO lead in #pmo.",
+   "color": "3"
+  },
+  {
+   "id": "abaec4522bf67bd0",
+   "x": 380,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Billing.md"
+  },
+  {
+   "id": "2b197acd160b2682",
+   "x": 740,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Data Platform.md"
+  }
+ ],
+ "edges": [
+  {
+   "id": "03e11b48514dda7b",
+   "fromNode": "ad7b682fb13a8f5c",
+   "toNode": "aa0c22adb1d323af",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "fc984753b9a471a2",
+   "fromNode": "aa0c22adb1d323af",
+   "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5ca06a55ae5e58d2",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "24b88a2cc6c96f9e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b721edcb16128968",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "7f8623c0951418bc",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9af3d27564c9e3a0",
+   "fromNode": "7f8623c0951418bc",
+   "toNode": "bb9cf1418089b335",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "951ab1f209209de3",
+   "fromNode": "7f8623c0951418bc",
+   "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "462f27dbd643be51",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "b43c246798f62e71",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b714118994fd9c74",
+   "fromNode": "b43c246798f62e71",
+   "toNode": "06e8db2dfd69dc17",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "631e2607978f54b8",
+   "fromNode": "b43c246798f62e71",
+   "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f8601b7148acf1bb",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "59ea392748a67a38",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "ddb22cabe298cd52",
+   "fromNode": "59ea392748a67a38",
+   "toNode": "d9f9cf8407f1fe91",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "cba476d4f182163b",
+   "fromNode": "59ea392748a67a38",
+   "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "85a8718a4af2f8ba",
+   "fromNode": "59ea392748a67a38",
+   "toNode": "e641afeefc1bfbd7",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "3b2e336af1f3a046",
+   "fromNode": "e641afeefc1bfbd7",
+   "toNode": "2b197acd160b2682",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "e88dfb61d64cd9c7",
+   "fromNode": "e641afeefc1bfbd7",
+   "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f41f1d8de25e5fcf",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "e641afeefc1bfbd7",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "030bb85a80f2807a",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "ae34f726ea686d51",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "53757825ccadf517",
+   "fromNode": "ae34f726ea686d51",
+   "toNode": "abaec4522bf67bd0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9bef7fdf8d3a41b8",
+   "fromNode": "ae34f726ea686d51",
+   "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9c8d483915983762",
+   "fromNode": "1c9425088b7a3e35",
+   "toNode": "7d6a8bc314ab7073",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "3f89e327fc8ed438",
+   "fromNode": "7d6a8bc314ab7073",
+   "toNode": "abaec4522bf67bd0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "da23e5afad9c30c3",
+   "fromNode": "7d6a8bc314ab7073",
+   "toNode": "1c9425088b7a3e35",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "05aa14d016d2c7a6",
+   "fromNode": "aa0c22adb1d323af",
+   "toNode": "9d2a763a654592fb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "6bbccef9a0585004",
+   "fromNode": "9d2a763a654592fb",
+   "toNode": "24b88a2cc6c96f9e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "5461e0d7bba8866c",
+   "fromNode": "24b88a2cc6c96f9e",
+   "toNode": "de45db76bf6e5d0e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ]
+}

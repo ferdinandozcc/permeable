@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 PROTECTED = ("CLAUDE.md", "tools/guard.py", ".claude/settings.json", "sessions.json", "evals/bar.py", "evals/cases/", "evals/frozen.json", "evals/runs/")
-BUILT = ("docs/index.html", "docs/peldry/index.html", "/Canvases/", "FIRST_SESSION.md")
+BUILT = ("docs/index.html", "docs/peldry/index.html", "docs/tavrine/index.html", "/Canvases/", "FIRST_SESSION.md")
 CONFIRMS = re.compile(r"^\s*(?:confirmed_(?:by|on)|disputed_(?:by|on)|dispute|drafted_from)\s*:[ \t]*\S.*$", re.MULTILINE)
 WRITES = re.compile(r"(^|\s|;|&)(rm|mv|cp|tee|dd|truncate|touch|sed\s+-i|perl\s+-pi|python3?\s+-c)\b|>>?|git\s+(checkout|restore)\s+--?\s")
 NOT_YOURS = "is not changed by a coding agent (CLAUDE.md). Propose the change in the pull request text."

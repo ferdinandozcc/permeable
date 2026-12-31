@@ -5,7 +5,7 @@ import pytest
 import small
 
 from permeable import __main__ as cli
-from permeable import model, owners, schema, walk
+from permeable import findings, model, owners, schema, walk
 
 ASKS = "asks_who_decides: true\n"
 DECIDED = small.NOTES["Selling"] + 'decided_by: "[[Team A]]"\n'
@@ -140,3 +140,36 @@ def test_the_form_is_held_by_one_small_document_kept_here_and_read_on_the_other_
     kept = model.ROOT / "tests" / "owners.small.json"
     made = owners.text(owners.export(small.load(tmp_path, Selling=DECIDED + "known_as: [I5]\n"), "small"))
     assert kept.read_text(encoding="utf-8") == made, "run the export of the small map and keep it, and take the file to the other repository"
+
+
+def test_work_with_no_decider_is_found_in_a_map_that_asks_and_only_there(tmp_path):
+    """The rule fires on the fault and stays quiet without it."""
+    asks = small.NOTES["About"] + ASKS
+    found = [f for f in findings.every(small.load(tmp_path / "a", About=asks)) if f.kind == "undecided"]
+    assert [(f.node, f.text) for f in found] == [("Selling", "Nobody is named as deciding about Selling. Team A does it, and 1 of 1 numbers rest on it.")]
+    for name, changes in (("b", {}), ("c", {"About": asks, "Selling": DECIDED}),
+                          ("d", {"About": asks, "Selling": small.NOTES["Selling"] + "does_not_apply: [decided_by]\n"}),
+                          ("e", {"About": small.NOTES["About"] + "asks_who_decides: false\n"})):
+        assert not [f for f in findings.every(small.load(tmp_path / name, **changes)) if f.kind == "undecided"], name
+    nobody = small.load(tmp_path / "f", About=asks, Selling=small.without("Selling", "done_by"))
+    assert "Nobody is named as doing it either" in next(f.text for f in findings.every(nobody) if f.kind == "undecided")
+
+
+def test_a_map_that_does_not_ask_shows_no_row_for_it_and_one_that_asks_shows_it_first(tmp_path):
+    """A row saying none would read as everything decided, when nobody was asked."""
+    plain, asking = small.load(tmp_path / "a"), small.load(tmp_path / "b", About=small.NOTES["About"] + ASKS)
+    assert findings.kinds(plain) == findings.KINDS and "undecided" not in findings.KINDS and findings.decided(plain) is None
+    assert list(findings.kinds(asking))[:2] == ["undecided", "open"]
+    assert "Nobody decides" not in cli.summary(plain) and "| Nobody decides | 1 |" in cli.summary(asking)
+    assert findings.decided(asking) == "Of the one piece of work, 1 names nobody who decides."
+    aside = small.load(tmp_path / "b2", About=small.NOTES["About"] + ASKS, Selling=small.NOTES["Selling"] + "does_not_apply: [decided_by]\n")
+    assert findings.decided(aside) == "Of the one piece of work, none is left with nobody named who decides. For 1 the question was closed as not applying."
+    assert not [f for f in findings.every(aside) if f.kind == "undecided"], "the sentence and the rule read the same thing"
+    for m in (asking, aside):
+        said = cli.summary(m)
+        assert f"| Nobody decides | {len([f for f in findings.every(m) if f.kind == 'undecided'])} |" in said and findings.decided(m) in said
+    settled = small.load(tmp_path / "c", About=small.NOTES["About"] + ASKS, Selling=DECIDED)
+    assert findings.decided(settled) == "Of the one piece of work, none is left with nobody named who decides.", "decided by the team that does it is nothing to remark on"
+    assert "also one of the questions nobody has answered" in " ".join(findings.kinds(asking)["undecided"][1].split())
+    for root in (model.MAP, model.ROOT / "examples" / "peldry", model.ROOT / "evals" / "world"):
+        assert findings.kinds(model.load(root)) == findings.KINDS
