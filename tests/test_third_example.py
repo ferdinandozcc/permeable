@@ -92,8 +92,10 @@ def test_what_it_was_written_to_find_is_the_first_thing_the_tool_says_of_it():
     assert next(iter(findings.kinds(T))) == "undecided" and findings.kinds(T)["undecided"][0] == "Nobody decides"
     found = [f for f in findings.every(T) if f.kind == "undecided"]
     assert sorted(f.node for f in found) == sorted(set(WORK) - {"Billing performance and scale"})
-    assert findings.decided(T) == ("Of the 6 pieces of work, 5 name nobody who decides, and 1 is decided by a body that is not a team doing the work "
-                                   "(Billing performance and scale by Portfolio forum).")
+    assert findings.decided(T) == ("Of the 6 pieces of work, 5 name nobody who decides. 1 names a decider that is not among the teams doing the work "
+                                   "(Portfolio forum for Billing performance and scale).")
+    opened = {o.node for o in walk.opens(T) if o.keys == ("decided_by",) and T.kind(o.node) == "work"}
+    assert {f.node for f in found} == opened, "the five found are the same five that are open questions, not five more"
     said = cli.summary(T)
     assert said.index("| Nobody decides | 5 |") < said.index("| Nobody has answered |")
     assert "- " + findings.decided(T) in said and "- 2 of 2 numbers rest on Delivery tracker, and nobody owns it." in said

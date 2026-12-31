@@ -162,7 +162,14 @@ def test_a_map_that_does_not_ask_shows_no_row_for_it_and_one_that_asks_shows_it_
     assert list(findings.kinds(asking))[:2] == ["undecided", "open"]
     assert "Nobody decides" not in cli.summary(plain) and "| Nobody decides | 1 |" in cli.summary(asking)
     assert findings.decided(asking) == "Of the one piece of work, 1 names nobody who decides."
+    aside = small.load(tmp_path / "b2", About=small.NOTES["About"] + ASKS, Selling=small.NOTES["Selling"] + "does_not_apply: [decided_by]\n")
+    assert findings.decided(aside) == "Of the one piece of work, none is left with nobody named who decides. For 1 the question was closed as not applying."
+    assert not [f for f in findings.every(aside) if f.kind == "undecided"], "the sentence and the rule read the same thing"
+    for m in (asking, aside):
+        said = cli.summary(m)
+        assert f"| Nobody decides | {len([f for f in findings.every(m) if f.kind == 'undecided'])} |" in said and findings.decided(m) in said
     settled = small.load(tmp_path / "c", About=small.NOTES["About"] + ASKS, Selling=DECIDED)
-    assert findings.decided(settled) == "Of the one piece of work, every one names who decides.", "decided by the team that does it is nothing to remark on"
+    assert findings.decided(settled) == "Of the one piece of work, none is left with nobody named who decides.", "decided by the team that does it is nothing to remark on"
+    assert "also one of the questions nobody has answered" in " ".join(findings.kinds(asking)["undecided"][1].split())
     for root in (model.MAP, model.ROOT / "examples" / "peldry", model.ROOT / "evals" / "world"):
         assert findings.kinds(model.load(root)) == findings.KINDS

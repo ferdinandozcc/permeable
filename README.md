@@ -184,7 +184,7 @@ A map of 26 notes about Tavrine, a fictional company, as of 2026-12-15.
 
 Two of them, in the words the code gives them.
 
-- Of the 6 pieces of work, 5 name nobody who decides, and 1 is decided by a body that is not a team doing the work (Billing performance and scale by Portfolio forum).
+- Of the 6 pieces of work, 5 name nobody who decides. 1 names a decider that is not among the teams doing the work (Portfolio forum for Billing performance and scale).
 - 2 of 2 numbers rest on Delivery tracker, and nobody owns it.
 
 5 more questions were closed as not applying, 5 of them on a note no team has confirmed.

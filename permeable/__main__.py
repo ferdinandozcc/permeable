@@ -135,7 +135,7 @@ def summary(m: model.Model) -> str:
     firsts = [next((f.text for f in every if f.kind == kind), None) for kind in ("two_ways", "no_match", "bottleneck")]
     firsts = [text for text in [findings.decided(m), *firsts] if text]
     if firsts:
-        many = {1: "One", 2: "Two", 3: "Three", 4: "Four"}[len(firsts)]
+        many = dict(enumerate(("One", "Two", "Three", "Four"), 1)).get(len(firsts), str(len(firsts)))
         lines += ["", f"{many} of them, in the words the code gives them.", "", *[f"- {text}" for text in firsts]]
     aside = m.set_aside()
     if aside:

@@ -33,8 +33,9 @@ KINDS = {
 # a map was written to find. In a map that does not ask, the kind is not shown at all: a row saying none would read as
 # everything decided, when nobody was asked.
 ASKED_KINDS = {
-    "undecided": ("Nobody decides", ("A piece of work that names nobody who decides about it, in a map that asks. "
-                                     "It says nothing about who does the work or who owns a risk to it.")),
+    "undecided": ("Nobody decides", ("A piece of work that names nobody who decides about it, in a map that asks. Each is also "
+                                     "one of the questions nobody has answered, counted there too, and is listed here because "
+                                     "it is what the map was written to find.")),
 }
 
 
@@ -225,13 +226,21 @@ def stale(m: Model) -> list[Finding]:
     return found
 
 
+def _decider(m: Model, name: str) -> str:
+    """Where a piece of work stands on who decides: "named", "aside" when the question was closed as not applying, or "none".
+    An answer that was written and could not be read is none, as it is for the walk."""
+    if "decided_by" in m.notes[name].props and (name, "decided_by") not in m.unread:
+        return "named"
+    return "aside" if "decided_by" in m.get(name, "does_not_apply", []) else "none"
+
+
 def undecided(m: Model) -> list[Finding]:
     """Work with no decider, in a map that asks. A question set aside as not applying is not found here."""
     if m.about.get("asks_who_decides") is not True:
         return []
     on, total, found = walk.rests(m), len(m.kpis), []
     for name in m.of("work"):
-        if "decided_by" in m.notes[name].props and (name, "decided_by") not in m.unread or "decided_by" in m.get(name, "does_not_apply", []):
+        if _decider(m, name) != "none":
             continue
         doers = m.links(name, "done_by")
         done = f"{_and(doers)} {'does' if len(doers) == 1 else 'do'} it" if doers else "nobody is named as doing it either"
@@ -241,19 +250,23 @@ def undecided(m: Model) -> list[Finding]:
 
 
 def decided(m: Model) -> str | None:
-    """One sentence on who decides about the work of a map that asks, counted here. None for a map that does not ask."""
+    """What the links say about who decides the work of a map that asks, counted here from the same reading as the rule
+    above. None for a map that does not ask. It says what a note points at and draws nothing from it: that a decider is
+    not among the teams doing the work is a link that is absent, not a judgement of how the company is run."""
     if m.about.get("asks_who_decides") is not True or not m.of("work"):
         return None
     work = m.of("work")
-    named = {name: m.one(name, "decided_by") for name in work}
-    none = [name for name in work if not named[name]]
-    other = [name for name in work if named[name] and named[name] not in m.links(name, "done_by")]
+    stands = {name: _decider(m, name) for name in work}
+    none, aside = [n for n in work if stands[n] == "none"], [n for n in work if stands[n] == "aside"]
+    apart = [(n, m.one(n, "decided_by")) for n in work if stands[n] == "named" and m.one(n, "decided_by") not in m.links(n, "done_by")]
     pieces = f"the {len(work)} pieces of work" if len(work) != 1 else "the one piece of work"
-    said = f"Of {pieces}, " + (f"{len(none)} name{'s' if len(none) == 1 else ''} nobody who decides" if none else "every one names who decides")
-    if other:
-        said += (f", and {len(other)} {'is' if len(other) == 1 else 'are'} decided by a body that is not a team doing the work "
-                 f"({_and([f'{name} by {named[name]}' for name in other])})")
-    return said + "."
+    said = f"Of {pieces}, " + (f"{len(none)} name{'s' if len(none) == 1 else ''} nobody who decides." if none else "none is left with nobody named who decides.")
+    if aside:
+        said += f" For {len(aside)} the question was closed as not applying."
+    if apart:
+        said += (f" {len(apart)} name{'s' if len(apart) == 1 else ''} a decider that is not among the teams doing the work "
+                 f"({_and([f'{who} for {name}' for name, who in apart])}).")
+    return said
 
 
 RULES = (undecided, open_questions, unread, unconfirmed, disputed, two_ways, no_match, bottlenecks, proposed_states, by_hand, stale)
