@@ -16,6 +16,8 @@ permeable asks the same eight questions backwards from each number. What the map
 
 It runs on a map of your own too. `new` starts an empty one outside this repository. `session` asks the open questions, writes what is typed and reads each note back to the team, which confirms it or disputes it in its own words. A mistake in one note stops nothing, and what could not be read is said as such. The steps are under [Use it on your own company](#use-it-on-your-own-company).
 
+**One use that fits today is an agent.** Before a company lets an agent act, someone has to say which team approves each thing it may do. The [fourth example](#a-fourth-example-on-what-an-agent-may-do-and-who-approves-it) is a map of that. Eight actions of five agents, and the walk lists the ones nobody has agreed to approve.
+
 ## Who it is for
 
 It is for a chief of staff or a head of operations who has a few weeks to find out why a number is where it is. That is before a planning round, after a missed target, or when two teams disagree about whose figure is right. It is a way of asking, with code that keeps the asking honest.
@@ -191,6 +193,46 @@ Two of them, in the words the code gives them.
 
 For 6 of the 6 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 6 it shows nothing to settle and nothing in the way of building. This checks the map and permits nothing.
 <!-- found-tavrine:end -->
+
+## A fourth example, on what an agent may do and who approves it
+
+**[Open the fourth example](https://ferdinandozcc.github.io/permeable/quenmoor/)**. Its notes are in [`examples/quenmoor`](examples/quenmoor).
+
+> Quenmoor is a fictional company. Every team, agent, system and link in its map is invented.
+
+A company that puts an agent to work has to settle which of its actions need a person's approval, and whose. That is the question this map already asks of any piece of work, so the example needed no change to the code. Quenmoor sells booking software to sports clubs and has five agents in five teams. Each piece of work in its map is one thing an agent may do, such as sending a refund, emailing a client, changing a forecast figure or reading customer records.
+
+How to read it. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action as a standing rule. The limit on one refund and the check on one message are not in the map. They belong in the code that runs the agent, and [Agents](https://github.com/ferdinandozcc/Agents) is where I ask the same question in code, with a list of what each tool does and a hold on every call that reaches people. The map comes before that code. It says who agreed, which code cannot work out for itself.
+
+Every action in it is one that needs an approver, so a missing name is a missing answer and never a rule that no approval is needed. The gaps were set on purpose to show what the walk finds. They are no claim about a real company, and no real team has walked this map.
+
+To read the same at a terminal, run `python -m permeable --map examples/quenmoor found`.
+
+<!-- found-quenmoor:start -->
+A map of 24 notes about Quenmoor, a fictional company, as of 2027-01-02.
+
+| What the walk found | How many |
+|---|---|
+| Nobody decides | 3 |
+| Nobody has answered | 17 |
+| Written and could not be read | 0 |
+| Not confirmed by the team | 20 |
+| Disputed by the team | 0 |
+| Counted more than one way | 0 |
+| Published value does not follow | 0 |
+| Possible bottlenecks | 0 |
+| A state no team has confirmed | 0 |
+| Kept by hand or in a sheet | 0 |
+| Out of date | 0 |
+
+One of them, in the words the code gives them.
+
+- Of the 8 pieces of work, 3 name nobody who decides. 1 names a decider that is not among the teams doing the work (Finance for Agent sends a refund).
+
+22 more questions were closed as not applying, 22 of them on a note no team has confirmed.
+
+For 8 of the 8 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 8 it shows nothing to settle and nothing in the way of building. This checks the map and permits nothing.
+<!-- found-quenmoor:end -->
 
 ## The eight questions
 

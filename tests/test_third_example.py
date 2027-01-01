@@ -73,7 +73,7 @@ def test_its_page_is_built_and_every_page_offers_it():
     html = cli.built(M)[cli.DOCS / "tavrine" / "index.html"]
     data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.DOTALL).group(1))
     assert data["meta"]["company"] == "Tavrine" and data["meta"]["fictional"] is True and data["meta"]["notes"] == 26
-    assert [(e["company"], e["href"], e["here"]) for e in data["meta"]["examples"]] == [("Ombrel", "../", False), ("Peldry", "../peldry/", False), ("Tavrine", "../tavrine/", True)]
+    assert [(e["company"], e["href"], e["here"]) for e in data["meta"]["examples"]] == [("Ombrel", "../", False), ("Peldry", "../peldry/", False), ("Quenmoor", "../quenmoor/", False), ("Tavrine", "../tavrine/", True)]
     assert '<meta property="og:url" content="https://ferdinandozcc.github.io/permeable/tavrine/">' in html
     assert (cli.DOCS / "tavrine" / "index.html").read_text(encoding="utf-8") == html
 
