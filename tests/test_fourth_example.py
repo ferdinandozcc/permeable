@@ -61,6 +61,8 @@ def test_a_missing_approver_is_never_a_rule_that_no_approval_is_needed_and_the_m
         assert "The gaps were set on purpose to show what the walk finds" in text
     assert "Three of the eight actions name nobody who approves them" in first and "is not one" in first
     assert "They belong in the code that runs the agent" in README and "no real team has walked this map" in README
+    assert "no team has confirmed anything, so it shows who is named and not who agreed" in README
+    assert "two agents in one team" in README and "two agents in one team" in first
     for name in NOBODY:
         assert "nobody who approves" in Q.notes[name].body, name
 
@@ -90,7 +92,7 @@ def test_it_needed_no_new_kind_of_note_and_no_new_question():
 
 def test_the_readme_points_to_it_before_the_first_example_and_counts_what_the_map_holds():
     lead = README.split("## Who it is for")[0]
-    assert "One use that fits today is an agent." in lead and "(#a-fourth-example-on-what-an-agent-may-do-and-who-approves-it)" in lead
+    assert "One use that fits today is deciding what an agent may do." in lead and "it enforces nothing" in lead and "(#a-fourth-example-on-what-an-agent-may-do-and-who-approves-it)" in lead
     assert "## A fourth example, on what an agent may do and who approves it" in README
     assert "Eight actions of five agents" in lead and len(Q.of("work")) == 8 and len({t for n in Q.of("team") for t in Q.get(n, "ai_tools") or []}) == 5
     top = README.split("**Related repositories.**")[0]
@@ -104,3 +106,12 @@ def test_its_page_is_built_and_every_page_offers_it():
     assert [(e["company"], e["here"]) for e in data["meta"]["examples"]] == [("Ombrel", False), ("Peldry", False), ("Quenmoor", True), ("Tavrine", False)]
     assert '<meta property="og:url" content="https://ferdinandozcc.github.io/permeable/quenmoor/">' in html
     assert (cli.DOCS / "quenmoor" / "index.html").read_text(encoding="utf-8") == html
+
+
+def test_the_number_counts_what_a_person_had_to_put_right_and_says_what_that_is_for_an_action_that_cannot_be_taken_back():
+    """Three of the actions cannot be reversed: a sent email, a paid refund, a read record. The figure they move has to mean something for them."""
+    assert sorted(Q.links("Agent actions put right by a person", "moved_by")) == sorted(Q.of("work"))
+    said = Q.notes["Put right over done"].body
+    assert all(text in said for text in ("Where it cannot", "an email already sent", "a refund already paid", "a record already read"))
+    assert "cannot be recalled" in Q.notes["Agent emails a note to a client"].body and "hard to take back" in Q.notes["Agent sends a refund"].body
+    assert "approves a refund" in Q.notes["Finance"].body

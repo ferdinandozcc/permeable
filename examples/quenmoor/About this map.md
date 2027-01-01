@@ -10,9 +10,9 @@ asks_who_decides: true
 objectives:
   - "[[An agent acts only where a team has agreed to approve it]]"
 ---
-Quenmoor is a fictional company. It sells booking software to sports clubs, and it has put five agents to work in five teams. Every team, agent, system and link in this map is invented.
+Quenmoor is a fictional company. It sells booking software to sports clubs, and it has put five agents to work, one in each of five teams. A sixth team, Data Protection, runs none. One agent to a team is a choice made to keep the example small. Every team, agent, system and link in this map is invented.
 
-Each piece of work in this map is one thing an agent may do. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action, as a standing rule. The map does not hold the limit on one refund or the check made on one message. Those belong in the code that runs the agent. What belongs here is the question the code cannot answer for itself, which is who agreed.
+Each piece of work in this map is one thing an agent may do. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action, as a standing rule. The map does not hold the limit on one refund or the check made on one message. Those belong in the code that runs the agent. What belongs here is what the code cannot work out for itself, which is the team named to approve and whether that team has agreed. A map has no note for an agent, so two agents in one team would be told apart only by the names of their actions.
 
 Every action listed is one that needs an approver. Nothing here is an action an agent may take with no approval, so a missing name is a missing answer and never a rule. The gaps were set on purpose to show what the walk finds, and they are no claim about any real company.
 

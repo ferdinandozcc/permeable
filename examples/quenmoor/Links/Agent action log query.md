@@ -1,6 +1,6 @@
 ---
 type: link
 kind: code
-url: "https://quenmoor.example/agents/undone-query"
+url: "https://quenmoor.example/agents/put-right-query"
 ---
-The query that counts actions done and undone from the log.
+The query that counts actions done and actions put right from the log.

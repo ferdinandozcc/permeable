@@ -3,7 +3,7 @@ type: work
 done_by:
   - "[[Customer Support]]"
 measured_by:
-  - "[[Agent actions undone by a person]]"
+  - "[[Agent actions put right by a person]]"
 depends_on:
   - "[[Customer records]]"
 written_in: "[[Agent register]]"

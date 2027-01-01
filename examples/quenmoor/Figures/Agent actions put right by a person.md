@@ -12,4 +12,4 @@ moved_by:
   - "[[Agent opens a ticket that holds customer data]]"
   - "[[Agent drafts a reply for a person to send]]"
 ---
-The actions of the period that a person reversed, corrected or withdrew.
+The actions of the period that a person had to put right, as the calculation defines it.

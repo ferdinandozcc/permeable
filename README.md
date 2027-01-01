@@ -16,7 +16,7 @@ permeable asks the same eight questions backwards from each number. What the map
 
 It runs on a map of your own too. `new` starts an empty one outside this repository. `session` asks the open questions, writes what is typed and reads each note back to the team, which confirms it or disputes it in its own words. A mistake in one note stops nothing, and what could not be read is said as such. The steps are under [Use it on your own company](#use-it-on-your-own-company).
 
-**One use that fits today is an agent.** Before a company lets an agent act, someone has to say which team approves each thing it may do. The [fourth example](#a-fourth-example-on-what-an-agent-may-do-and-who-approves-it) is a map of that. Eight actions of five agents, and the walk lists the ones nobody has agreed to approve.
+**One use that fits today is deciding what an agent may do.** Before a company lets an agent act, someone has to say which team approves each thing it may do. The [fourth example](#a-fourth-example-on-what-an-agent-may-do-and-who-approves-it) is a map of that. Eight actions of five agents, and the walk lists the ones that name nobody to approve them. It says who is named, and it enforces nothing.
 
 ## Who it is for
 
@@ -200,9 +200,9 @@ For 6 of the 6 pieces of work the map names a team and a way to reach it, and a 
 
 > Quenmoor is a fictional company. Every team, agent, system and link in its map is invented.
 
-A company that puts an agent to work has to settle which of its actions need a person's approval, and whose. That is the question this map already asks of any piece of work, so the example needed no change to the code. Quenmoor sells booking software to sports clubs and has five agents in five teams. Each piece of work in its map is one thing an agent may do, such as sending a refund, emailing a client, changing a forecast figure or reading customer records.
+A company that puts an agent to work has to settle which of its actions need a person's approval, and whose. That is the question this map already asks of any piece of work, so the example needed no change to the code. Quenmoor sells booking software to sports clubs and has five agents, one in each of five teams, and a sixth team that runs none. Each piece of work in its map is one thing an agent may do, such as sending a refund, emailing a client, changing a forecast figure or reading customer records.
 
-How to read it. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action as a standing rule. The limit on one refund and the check on one message are not in the map. They belong in the code that runs the agent, and [Agents](https://github.com/ferdinandozcc/Agents) is where I ask the same question in code, with a list of what each tool does and a hold on every call that reaches people. The map comes before that code. It says who agreed, which code cannot work out for itself.
+How to read it. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action as a standing rule. The limit on one refund and the check on one message are not in the map. They belong in the code that runs the agent, and [Agents](https://github.com/ferdinandozcc/Agents) is where I ask the same question in code, with a list of what each tool does and a hold on every call that reaches people. The map comes before that code. It is where the team named to approve is written down and where that team confirms it, which code cannot work out for itself. In this example no team has confirmed anything, so it shows who is named and not who agreed. A map has no note for an agent, so two agents in one team are told apart only by the names of their actions.
 
 Every action in it is one that needs an approver, so a missing name is a missing answer and never a rule that no approval is needed. The gaps were set on purpose to show what the walk finds. They are no claim about a real company, and no real team has walked this map.
 

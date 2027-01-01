@@ -3,7 +3,7 @@ type: work
 done_by:
   - "[[Customer Support]]"
 measured_by:
-  - "[[Agent actions undone by a person]]"
+  - "[[Agent actions put right by a person]]"
 written_in: "[[Agent register]]"
 does_not_apply: [shows_after_days]
 decided_by: "[[Customer Support]]"
