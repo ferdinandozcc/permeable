@@ -146,9 +146,9 @@ def test_the_prose_of_the_second_example_uses_no_dashes_as_punctuation():
 def test_each_example_page_offers_the_other_and_marks_itself():
     _, first = _page("")
     html, second = _page()
-    assert [(e["company"], e["href"], e["here"]) for e in first["meta"]["examples"]] == [("Ombrel", "./", True), ("Peldry", "peldry/", False), ("Tavrine", "tavrine/", False)]
+    assert [(e["company"], e["href"], e["here"]) for e in first["meta"]["examples"]] == [("Ombrel", "./", True), ("Peldry", "peldry/", False), ("Quenmoor", "quenmoor/", False), ("Tavrine", "tavrine/", False)]
     assert [(e["company"], e["href"], e["here"]) for e in second["meta"]["examples"]] == [("Ombrel", "../", False), ("Peldry", "../peldry/", True),
-                                                                                          ("Tavrine", "../tavrine/", False)]
+                                                                                          ("Quenmoor", "../quenmoor/", False), ("Tavrine", "../tavrine/", False)]
     assert all(e["short"] for e in first["meta"]["examples"])
     assert second["meta"]["company"] == "Peldry" and second["meta"]["fictional"] is True and second["meta"]["notes"] == 63
     assert '<meta property="og:url" content="https://ferdinandozcc.github.io/permeable/peldry/">' in html

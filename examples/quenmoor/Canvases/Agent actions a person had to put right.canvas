@@ -1,0 +1,480 @@
+{
+ "nodes": [
+  {
+   "id": "15c346e001868337",
+   "type": "text",
+   "text": "## The number",
+   "x": -1820,
+   "y": 40,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "6a13d73d1154c044",
+   "x": -160,
+   "y": 0,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "KPIs/Agent actions a person had to put right.md"
+  },
+  {
+   "id": "58a4d1f381c42d62",
+   "type": "text",
+   "text": "## How it is counted",
+   "x": -1820,
+   "y": 340,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "15828f4091ee93c0",
+   "x": -160,
+   "y": 300,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Calculations/Put right over done.md"
+  },
+  {
+   "id": "09667a27cf092e6f",
+   "type": "text",
+   "text": "## What goes in",
+   "x": -1820,
+   "y": 640,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "4e932cc4e37042d0",
+   "x": -340,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Agent actions put right by a person.md"
+  },
+  {
+   "id": "720a5cd8cc8e6b9b",
+   "x": 20,
+   "y": 600,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Figures/Agent actions done.md"
+  },
+  {
+   "id": "fae9bf28b51dd46c",
+   "type": "text",
+   "text": "## What moves it",
+   "x": -1820,
+   "y": 940,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "45d5d3cfa0a67245",
+   "x": -1420,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent sends a refund.md"
+  },
+  {
+   "id": "ec3c80eee1b2ec13",
+   "x": -1060,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent emails a note to a client.md"
+  },
+  {
+   "id": "31b74219b3c710fb",
+   "x": -700,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent changes a forecast figure.md"
+  },
+  {
+   "id": "64218fc4ff876ca9",
+   "x": -340,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent reads customer records.md"
+  },
+  {
+   "id": "971cdf7786ab1130",
+   "x": 20,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent publishes release notes.md"
+  },
+  {
+   "id": "fae853a40194b550",
+   "x": 380,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent posts the weekly status where clients read it.md"
+  },
+  {
+   "id": "e1d613c936d6d1b0",
+   "x": 740,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent opens a ticket that holds customer data.md"
+  },
+  {
+   "id": "faf7dbe999e70bad",
+   "x": 1100,
+   "y": 900,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Work/Agent drafts a reply for a person to send.md"
+  },
+  {
+   "id": "6173c9abbae7de45",
+   "type": "text",
+   "text": "## Where the data lives",
+   "x": -1820,
+   "y": 1540,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "081158fa4fcfcd13",
+   "x": -340,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Agent action log.md"
+  },
+  {
+   "id": "1c6c0c29a7628a6b",
+   "x": 20,
+   "y": 1500,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Data/Customer records.md"
+  },
+  {
+   "id": "c4c95f0bc61fce35",
+   "type": "text",
+   "text": "## Who does the work",
+   "x": -1820,
+   "y": 1840,
+   "width": 300,
+   "height": 70,
+   "color": "5"
+  },
+  {
+   "id": "d0edfb6e8c55c874",
+   "x": -1060,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Sales.md"
+  },
+  {
+   "id": "1b48d3f014245f7c",
+   "x": -700,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Finance.md"
+  },
+  {
+   "id": "dd3b86d1ef21b9fb",
+   "x": -340,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Product.md"
+  },
+  {
+   "id": "83151dbe97f55241",
+   "x": 20,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Customer Support.md"
+  },
+  {
+   "id": "028fece5926eedf7",
+   "x": 380,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "text",
+   "text": "**?** Who owns this data?\n\nAsk the Head of Support in #support.",
+   "color": "3"
+  },
+  {
+   "id": "690476370b428d4e",
+   "x": 740,
+   "y": 1800,
+   "width": 320,
+   "height": 150,
+   "type": "file",
+   "file": "Teams/Communications.md"
+  }
+ ],
+ "edges": [
+  {
+   "id": "7f07ee336aa79cbe",
+   "fromNode": "6a13d73d1154c044",
+   "toNode": "15828f4091ee93c0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "25789131845c6098",
+   "fromNode": "15828f4091ee93c0",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f4fc6e8962ba4fd3",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "081158fa4fcfcd13",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f675146fb38bb5d0",
+   "fromNode": "081158fa4fcfcd13",
+   "toNode": "dd3b86d1ef21b9fb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "fc849defba55c31a",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "45d5d3cfa0a67245",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "a6a04aaa797103e1",
+   "fromNode": "45d5d3cfa0a67245",
+   "toNode": "83151dbe97f55241",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "61939193bea7e49a",
+   "fromNode": "45d5d3cfa0a67245",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "cc4c9df2abf93914",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "ec3c80eee1b2ec13",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "81bbdf8d26593f3c",
+   "fromNode": "ec3c80eee1b2ec13",
+   "toNode": "d0edfb6e8c55c874",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "481a13d937e595ad",
+   "fromNode": "ec3c80eee1b2ec13",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "425ae855b8db5b1d",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "31b74219b3c710fb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "2dc1266520ec6de7",
+   "fromNode": "31b74219b3c710fb",
+   "toNode": "1b48d3f014245f7c",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "e5731fffa384511c",
+   "fromNode": "31b74219b3c710fb",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "646026077af8f4bf",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "64218fc4ff876ca9",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "b2b49f3e878f3ca8",
+   "fromNode": "64218fc4ff876ca9",
+   "toNode": "83151dbe97f55241",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "665e5a25a0b4f18d",
+   "fromNode": "64218fc4ff876ca9",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "0faf5c424ad890e5",
+   "fromNode": "64218fc4ff876ca9",
+   "toNode": "1c6c0c29a7628a6b",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "9fd6dc742988dac5",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "971cdf7786ab1130",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "ee6ae01f27a20e2c",
+   "fromNode": "971cdf7786ab1130",
+   "toNode": "dd3b86d1ef21b9fb",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "f0d5a57616d5fe69",
+   "fromNode": "971cdf7786ab1130",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "6649e0c76d6d88eb",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "fae853a40194b550",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "9f0ef98bc6a73d1c",
+   "fromNode": "fae853a40194b550",
+   "toNode": "690476370b428d4e",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "403fc4cff493023b",
+   "fromNode": "fae853a40194b550",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "477e932de1c54dac",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "e1d613c936d6d1b0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "7601bba420c69a8d",
+   "fromNode": "e1d613c936d6d1b0",
+   "toNode": "83151dbe97f55241",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "315aa9c3cdb53c1d",
+   "fromNode": "e1d613c936d6d1b0",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "a8033f817f0195c5",
+   "fromNode": "e1d613c936d6d1b0",
+   "toNode": "1c6c0c29a7628a6b",
+   "label": "depends on",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "id": "11b6c42fbd3bddcf",
+   "fromNode": "4e932cc4e37042d0",
+   "toNode": "faf7dbe999e70bad",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "30ee230c8714daa2",
+   "fromNode": "faf7dbe999e70bad",
+   "toNode": "83151dbe97f55241",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "30de128619fe88c8",
+   "fromNode": "faf7dbe999e70bad",
+   "toNode": "4e932cc4e37042d0",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "783dc79904caf35d",
+   "fromNode": "15828f4091ee93c0",
+   "toNode": "720a5cd8cc8e6b9b",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "517369b3bcd0d430",
+   "fromNode": "720a5cd8cc8e6b9b",
+   "toNode": "081158fa4fcfcd13",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "d45a236879f9102d",
+   "fromNode": "1c6c0c29a7628a6b",
+   "toNode": "028fece5926eedf7",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ]
+}
