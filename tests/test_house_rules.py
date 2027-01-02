@@ -82,3 +82,49 @@ def test_the_readme_claims_no_link_to_another_repository_that_the_code_does_not_
     code = "\n".join(path.read_text(encoding="utf-8") for path in (model.ROOT / "permeable").glob("*.py"))
     for other in ("contact-deflection-pilot", "overruled", "ferdinandozcc/Agents"):
         assert other not in code, f"the code now names {other}, so the README sentence is out of date"
+
+
+def _seen(text: str) -> str:
+    """The README as a visitor sees it on GitHub before opening anything: what stands outside every folded part, and
+    the label of each folded part that is not itself inside another, since a label shows before a click."""
+    out, depth = [], 0
+    for part in re.split(r"(<details>?|</details>)", text):
+        if part.startswith("<details"):
+            depth += 1
+        elif part == "</details>":
+            depth -= 1
+        elif depth == 0:
+            out.append(part)
+        elif depth == 1:
+            label = re.match(r"\s*<summary>(.*?)</summary>", part, re.DOTALL)
+            out.append(" " + re.sub(r"<[^>]+>", "", label.group(1)) + " " if label else "")
+    assert depth == 0, "a folded part is opened and not closed"
+    return "".join(out)
+
+
+def test_the_readme_a_visitor_sees_stays_short_and_the_rest_is_folded_not_gone():
+    """A visitor gives this page under a minute. What they see without a click has a ceiling in words, so that it cannot
+    grow back. The detail is folded and still there: every part a link points at keeps its heading."""
+    readme = (model.ROOT / "README.md").read_text(encoding="utf-8")
+    seen = _seen(readme)
+    assert len(seen.split()) <= 1400, f"{len(seen.split())} words show before anything is opened. Fold the new part under The detail"
+    for heading in ("## Who it is for", "## What it finds in the example", "## Start here", "## A fourth example, on what an agent may do and who approves it"):
+        assert heading in seen, heading
+    for heading in ("## Run it", "## Use it on your own company", "## Limits", "## Rules it is built by", "## A second example, on contacts for every order"):
+        assert heading in readme and heading not in seen, heading
+    assert "| Nobody decides | 3 |" in readme and "| Nobody decides | 3 |" not in seen, "the fourth example keeps its claim in view and folds its table"
+    for label in re.findall(r"<details>\s*<summary>(.*?)</summary>", readme, re.DOTALL):
+        assert len(re.sub(r"<[^>]+>", "", label).split()) >= 2, "every folded part says what it holds"
+    assert readme.count("<details") == readme.count("<summary>") == readme.count("</details>")
+
+
+def test_the_readme_says_what_exists_of_the_drafter_and_who_reviewed():
+    """Three sentences that were wrong until 2 January 2027. Each is held where it stands, and the old ones are gone."""
+    readme = (model.ROOT / "README.md").read_text(encoding="utf-8")
+    assert "No drafter exists" not in readme and "None exists here" not in readme and "outside reviewers" not in readme
+    cases = readme[readme.index("## Cases and a grader, before any drafter"):readme.index("## From a map to building")]
+    assert "A first one is built, in `drafter/`" in cases and "It has not been measured against the bar." in cases and "### The drafter" in cases
+    drafts = readme[readme.index("## Drafts, checked by code and taken by a person"):readme.index("## Cases and a grader, before any drafter")]
+    assert "written out for it by hand. No model wrote them" in drafts
+    limits = readme[readme.index("## Limits"):]
+    assert "Three AI models from other vendors reviewed both" in limits

@@ -95,7 +95,7 @@ def test_the_readme_points_to_it_before_the_first_example_and_counts_what_the_ma
     assert "One use that fits today is deciding what an agent may do." in lead and "it enforces nothing" in lead and "(#a-fourth-example-on-what-an-agent-may-do-and-who-approves-it)" in lead
     assert "## A fourth example, on what an agent may do and who approves it" in README
     assert "Eight actions of five agents" in lead and len(Q.of("work")) == 8 and len({t for n in Q.of("team") for t in Q.get(n, "ai_tools") or []}) == 5
-    top = README.split("**Related repositories.**")[0]
+    top = README.split("A number is permeable when")[0]
     assert "Quenmoor" not in top and "agent" not in top.lower(), "what a reader sees first is what it was"
 
 

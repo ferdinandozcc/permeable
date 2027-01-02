@@ -114,7 +114,7 @@ def test_the_second_example_gives_what_was_counted_by_hand():
     assert not result.unread and all(c.draft.provider == drafts.EXAMPLE for c in [*result.shown, *result.refused])
     out = drafts.text(PELDRY, result)
     assert "8 drafts. 3 can be shown to a person in a session. 5 refused by code." in out
-    assert "No drafter exists yet." in out and "passing every check does not make a draft right" in out
+    assert "No model wrote it." in out and "passing every check does not make a draft right" in out
 
 
 def test_a_map_never_reads_its_drafts_and_the_command_writes_nothing(tmp_path, capsys):
@@ -632,7 +632,7 @@ def test_the_readme_section_on_drafts_uses_none_of_the_words_the_plan_refuses():
     for word in ("verified", "accurate", "validated", "works", "saves time", "safe", "reliable", "ready", "source of truth",
                  "replaces reading", "production"):
         assert not re.search(rf"\b{word}", section, re.IGNORECASE), word
-    assert "No drafter exists yet, and this code calls no model." in section
+    assert "No model wrote them, and the code that checks a draft calls no model." in section
     assert "No session with a real person has shown or taken a draft." in section
 
 
