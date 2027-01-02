@@ -12,7 +12,7 @@ A number is permeable when you can walk through it to what is behind it. A tree 
 
 permeable asks the same eight questions backwards from each number. What the map answers is drawn as layers under the number. What nobody has answered is drawn as a gap, counted, and put under the role that can answer it. Nothing is guessed, and what is written about a team stays unconfirmed until that team confirms it.
 
-It runs on a map of your own too. `new` starts an empty one outside this repository. `session` asks the open questions, writes what is typed and reads each note back to the team, which confirms it or disputes it in its own words. A mistake in one note stops nothing, and what could not be read is said as such. The steps are under [Use it on your own company](#use-it-on-your-own-company).
+It runs on a map of your own too. `new` starts an empty one outside this repository. `session` asks the open questions, writes what is typed and reads each note back to the team, which confirms it or disputes it in its own words. A mistake in one note stops nothing, and what could not be read is said as such. The steps are in the part called [Use it on your own company](#use-it-on-your-own-company), folded under The detail below.
 
 **One use that fits today is deciding what an agent may do.** Before a company lets an agent act, someone has to say which team approves each thing it may do. The [fourth example](#a-fourth-example-on-what-an-agent-may-do-and-who-approves-it) is a map of that. Eight actions of five agents, and the walk lists the ones that name nobody to approve them. It says who is named, and it enforces nothing.
 
@@ -66,6 +66,8 @@ For 11 of the 12 pieces of work the map names a team and a way to reach it, and 
 
 A company that puts an agent to work has to settle which of its actions need a person's approval, and whose. That is the question this map already asks of any piece of work, so the example needed no change to the code. Quenmoor sells booking software to sports clubs and has five agents, one in each of five teams, and a sixth team that runs none. Each piece of work in its map is one thing an agent may do, such as sending a refund, emailing a client, changing a forecast figure or reading customer records.
 
+<details><summary><b>How to read the fourth example, and what the walk finds in it</b></summary>
+
 How to read it. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action as a standing rule. The limit on one refund and the check on one message are not in the map. They belong in the code that runs the agent, and [Agents](https://github.com/ferdinandozcc/Agents) is where I ask the same question in code, with a list of what each tool does and a hold on every call that reaches people. The map comes before that code. It is where the team named to approve is written down and where that team confirms it, which code cannot work out for itself. In this example no team has confirmed anything, so it shows who is named and not who agreed. A map has no note for an agent, so two agents in one team are told apart only by the names of their actions.
 
 Every action in it is one that needs an approver, so a missing name is a missing answer and never a rule that no approval is needed. The gaps were set on purpose to show what the walk finds. They are no claim about a real company, and no real team has walked this map.
@@ -97,6 +99,8 @@ One of them, in the words the code gives them.
 
 For 8 of the 8 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 8 it shows nothing to settle and nothing in the way of building. This checks the map and permits nothing.
 <!-- found-quenmoor:end -->
+
+</details>
 
 ## The detail
 
@@ -465,7 +469,7 @@ The eight drafts of the example were written out for it by hand. No model wrote 
 python -m evals table
 ```
 
-A drafter is a model that writes drafts from a team's documents. One is built, in `drafter/`, and is described below. It has been run once against a model, on two cases, to show that the pipe holds end to end. It has not been measured against the bar. What it is judged on was written before it existed. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` is the grader, and `evals/bar.py` holds the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
+A drafter is a model that writes drafts from a team's documents. A first one is built, in `drafter/`, and is described under The drafter just below. It has been run once against a model, on two cases, to show that the pipe holds end to end. It has not been measured against the bar. What it is judged on was written before it existed. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` is the grader, and `evals/bar.py` holds the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
 
 What each stub did is in [evals/RESULTS.md](evals/RESULTS.md), which the code builds. The cases and the grader exist and run with a stub, and no model is called to build that table. A run of a model is recorded as one file under `evals/runs/`, and what the code reads from it is the file of the same number under `evals/read/`. No line of the bar is read on a run that asked a part of the cases. The cases so far are the half the author wrote. A second half is to come from an outside model working from a brief, and nothing is tuned on it.
 
@@ -546,7 +550,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 
 </details>
 
-<details><summary><b>Limits</b></summary>
+<details><summary><b>Limits, and what nobody has tried</b></summary>
 
 ## Limits
 
