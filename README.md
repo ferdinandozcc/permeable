@@ -8,8 +8,6 @@
 
 > Ombrel is a fictional company. Every team, figure, system and link in this repository is invented.
 
-**Related repositories.** This one calls no model. [contact-deflection-pilot](https://github.com/ferdinandozcc/contact-deflection-pilot) is where a model reads support tickets, under a gate set before the first run. A map like this one says which team could remove the reason for a contact, and the pilot answers the contact that still comes. [overruled](https://github.com/ferdinandozcc/overruled) measures what a check on a model's answer lets through, which is why `find` here shows a sentence and proposes no answer. Neither repository is used by this code.
-
 A number is permeable when you can walk through it to what is behind it. A tree of numbers stops at the formula. A lineage tool stops at the table. Process mining sees only what a system logged. The questions that hold up a decision sit one layer further on, with the work that moves the number, the team that does it and what nobody has written down.
 
 permeable asks the same eight questions backwards from each number. What the map answers is drawn as layers under the number. What nobody has answered is drawn as a gap, counted, and put under the role that can answer it. Nothing is guessed, and what is written about a team stays unconfirmed until that team confirms it.
@@ -59,6 +57,52 @@ For 11 of the 12 pieces of work the map names a team and a way to reach it, and 
 2. Run a walk in a terminal with the commands below.
 3. Open the `map` folder in Obsidian as a vault. Every note is one thing, and `Canvases` holds one canvas for each number.
 4. Start a map of your own with the five steps under [Use it on your own company](#use-it-on-your-own-company). No person has held a session with a real team yet.
+
+## A fourth example, on what an agent may do and who approves it
+
+**[Open the fourth example](https://ferdinandozcc.github.io/permeable/quenmoor/)**. Its notes are in [`examples/quenmoor`](examples/quenmoor).
+
+> Quenmoor is a fictional company. Every team, agent, system and link in its map is invented.
+
+A company that puts an agent to work has to settle which of its actions need a person's approval, and whose. That is the question this map already asks of any piece of work, so the example needed no change to the code. Quenmoor sells booking software to sports clubs and has five agents, one in each of five teams, and a sixth team that runs none. Each piece of work in its map is one thing an agent may do, such as sending a refund, emailing a client, changing a forecast figure or reading customer records.
+
+How to read it. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action as a standing rule. The limit on one refund and the check on one message are not in the map. They belong in the code that runs the agent, and [Agents](https://github.com/ferdinandozcc/Agents) is where I ask the same question in code, with a list of what each tool does and a hold on every call that reaches people. The map comes before that code. It is where the team named to approve is written down and where that team confirms it, which code cannot work out for itself. In this example no team has confirmed anything, so it shows who is named and not who agreed. A map has no note for an agent, so two agents in one team are told apart only by the names of their actions.
+
+Every action in it is one that needs an approver, so a missing name is a missing answer and never a rule that no approval is needed. The gaps were set on purpose to show what the walk finds. They are no claim about a real company, and no real team has walked this map.
+
+To read the same at a terminal, run `python -m permeable --map examples/quenmoor found`.
+
+<!-- found-quenmoor:start -->
+A map of 24 notes about Quenmoor, a fictional company, as of 2027-01-02.
+
+| What the walk found | How many |
+|---|---|
+| Nobody decides | 3 |
+| Nobody has answered | 17 |
+| Written and could not be read | 0 |
+| Not confirmed by the team | 20 |
+| Disputed by the team | 0 |
+| Counted more than one way | 0 |
+| Published value does not follow | 0 |
+| Possible bottlenecks | 0 |
+| A state no team has confirmed | 0 |
+| Kept by hand or in a sheet | 0 |
+| Out of date | 0 |
+
+One of them, in the words the code gives them.
+
+- Of the 8 pieces of work, 3 name nobody who decides. 1 names a decider that is not among the teams doing the work (Finance for Agent sends a refund).
+
+22 more questions were closed as not applying, 22 of them on a note no team has confirmed.
+
+For 8 of the 8 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 8 it shows nothing to settle and nothing in the way of building. This checks the map and permits nothing.
+<!-- found-quenmoor:end -->
+
+## The detail
+
+Each part below opens on its own.
+
+<details><summary><b>Run it on the example, and what each command prints</b></summary>
 
 ## Run it
 
@@ -117,6 +161,10 @@ Repairs within 24 hours
 ```
 <!-- walk:end -->
 
+</details>
+
+<details><summary><b>A second example, Peldry, on contacts for every order</b></summary>
+
 ## A second example, on contacts for every order
 
 **[Open the second example](https://ferdinandozcc.github.io/permeable/peldry/)**. Its notes are in [`examples/peldry`](examples/peldry).
@@ -154,6 +202,10 @@ Two of them, in the words the code gives them.
 
 For 8 of the 10 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 8 it shows nothing to settle and nothing in the way of building. For the other 2, nobody can be reached yet. This checks the map and permits nothing.
 <!-- found-peldry:end -->
+
+</details>
+
+<details><summary><b>A third example, Tavrine, on who decides about the work behind a forecast</b></summary>
 
 ## A third example, on who decides
 
@@ -194,45 +246,9 @@ Two of them, in the words the code gives them.
 For 6 of the 6 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 6 it shows nothing to settle and nothing in the way of building. This checks the map and permits nothing.
 <!-- found-tavrine:end -->
 
-## A fourth example, on what an agent may do and who approves it
+</details>
 
-**[Open the fourth example](https://ferdinandozcc.github.io/permeable/quenmoor/)**. Its notes are in [`examples/quenmoor`](examples/quenmoor).
-
-> Quenmoor is a fictional company. Every team, agent, system and link in its map is invented.
-
-A company that puts an agent to work has to settle which of its actions need a person's approval, and whose. That is the question this map already asks of any piece of work, so the example needed no change to the code. Quenmoor sells booking software to sports clubs and has five agents, one in each of five teams, and a sixth team that runs none. Each piece of work in its map is one thing an agent may do, such as sending a refund, emailing a client, changing a forecast figure or reading customer records.
-
-How to read it. The team that does the work is the team that runs the agent, because a map holds teams and an agent is not one. The team that decides is the team that approves that kind of action as a standing rule. The limit on one refund and the check on one message are not in the map. They belong in the code that runs the agent, and [Agents](https://github.com/ferdinandozcc/Agents) is where I ask the same question in code, with a list of what each tool does and a hold on every call that reaches people. The map comes before that code. It is where the team named to approve is written down and where that team confirms it, which code cannot work out for itself. In this example no team has confirmed anything, so it shows who is named and not who agreed. A map has no note for an agent, so two agents in one team are told apart only by the names of their actions.
-
-Every action in it is one that needs an approver, so a missing name is a missing answer and never a rule that no approval is needed. The gaps were set on purpose to show what the walk finds. They are no claim about a real company, and no real team has walked this map.
-
-To read the same at a terminal, run `python -m permeable --map examples/quenmoor found`.
-
-<!-- found-quenmoor:start -->
-A map of 24 notes about Quenmoor, a fictional company, as of 2027-01-02.
-
-| What the walk found | How many |
-|---|---|
-| Nobody decides | 3 |
-| Nobody has answered | 17 |
-| Written and could not be read | 0 |
-| Not confirmed by the team | 20 |
-| Disputed by the team | 0 |
-| Counted more than one way | 0 |
-| Published value does not follow | 0 |
-| Possible bottlenecks | 0 |
-| A state no team has confirmed | 0 |
-| Kept by hand or in a sheet | 0 |
-| Out of date | 0 |
-
-One of them, in the words the code gives them.
-
-- Of the 8 pieces of work, 3 name nobody who decides. 1 names a decider that is not among the teams doing the work (Finance for Agent sends a refund).
-
-22 more questions were closed as not applying, 22 of them on a note no team has confirmed.
-
-For 8 of the 8 pieces of work the map names a team and a way to reach it, and a first conversation needs no more than that. For 0 of those 8 it shows nothing to settle and nothing in the way of building. This checks the map and permits nothing.
-<!-- found-quenmoor:end -->
+<details><summary><b>The eight questions the walk asks</b></summary>
 
 ## The eight questions
 
@@ -257,6 +273,10 @@ Two questions were added under the eight after the first review, because a walk 
 `costs` on a piece of work is optional and no question of the walk. It is one sentence, in the team's words, on what the work costs the team as a whole. The code repeats it and compares nothing.
 
 What is behind a number is its calculations, their figures, where those are kept, the work that moves them and what that work depends on. A measure of a piece of work is on the walk and is not followed further, so work behind one number is not counted as work behind another.
+
+</details>
+
+<details><summary><b>Use it on your own company, and what a team can say back</b></summary>
 
 ## Use it on your own company
 
@@ -336,6 +356,10 @@ An objection is never taken out of a note for a mistake in how it was written. A
 
 `purpose` in the map note is one sentence on what the map is for. The page and every brief repeat it.
 
+</details>
+
+<details><summary><b>The first session with a real team, which has not been held</b></summary>
+
 ## First real session
 
 <!-- sessions:start -->
@@ -343,6 +367,10 @@ No session has been held with a real person yet. This section stays empty until 
 <!-- sessions:end -->
 
 How to hold one is in [FIRST_SESSION.md](FIRST_SESSION.md), which the build writes from the questions in the code. The map of a real company stays in a folder outside this repository. `python -m permeable --map <that folder> counts` prints a day and whole numbers for each session, and only those lines are ever pasted into [`sessions.json`](sessions.json).
+
+</details>
+
+<details><summary><b>Where to look in a team's documents</b></summary>
 
 ## Where to look in a team's documents
 
@@ -353,6 +381,10 @@ python -m permeable --map examples/peldry find --in examples/peldry-documents
 For each open question it knows how to look for, `find` shows the sentences in a folder of documents that name the note and carry a cue for the question, with the document, its day and where the sentence sits. It is plain code and calls no model. It proposes no answer and writes nothing, so a person still reads the sentence and types the answer in a session. It never looks for who owns something, who does the work, who to contact or what state something is in, because those are a team's to say.
 
 A document with no day at its top is not read, and the output says so. A sentence it shows may be about something else, and it says that too. The documents in `examples/peldry-documents` are invented, like the company.
+
+</details>
+
+<details><summary><b>Drafts, checked by code and taken by a person</b></summary>
 
 ## Drafts, checked by code and taken by a person
 
@@ -371,21 +403,21 @@ Deflection as Customer Service counts it. Where is this calculation actually don
     From Weekly service review.md, dated 2026-10-26, under Numbers
     It says: Deflection as Customer Service counts it is worked out in the Weekly service workbook every Monday, from the helpdesk export.
     Draft: Weekly service workbook
-    Written out for this example. No drafter exists yet.
+    Written out by hand for this example. No model wrote it.
     Code has nothing against it. A person decides whether the sentence is about the question.
 
 Seller dispatch on time. How long until a change in this work shows in the figures it moves?
     From Seller standards.md, dated 2026-09-30, under Dispatch
     It says: - A change to Seller dispatch on time shows in late deliveries after about [21] [days], once the orders already open have shipped.
     Draft: 21
-    Written out for this example. No drafter exists yet.
+    Written out by hand for this example. No model wrote it.
     Code has nothing against it. A person decides whether the sentence is about the question.
 
 Support Tooling. Which AI tools may this team use?
     From Support tooling notes.md, dated 2026-10-15, under Tools
     It says: Support Tooling may use the drafting assistant that comes with the support bot, and [no] other AI tool.
     Draft: drafting assistant
-    Written out for this example. No drafter exists yet.
+    Written out by hand for this example. No model wrote it.
     Code has nothing against it. A person decides whether the sentence is about the question.
 
 Legal and Policy. ai_tools. Draft: Assistant, from Support tooling notes.md
@@ -421,7 +453,11 @@ Nothing was written. A refusal is a reason not to show a draft, and passing ever
 
 A session held with `--documents` shows at most five drafts, one at a time, with the document and the sentence before the value. A draft is written into its note only when the person holding the session types `accept` in full. The note then says which answer was taken from a draft, the read back tells the team so, and a confirmation or a dispute ends that line. An accepted draft can be taken back before the read back starts.
 
-The eight drafts of the example were written out for it. No drafter exists yet, and this code calls no model. No session with a real person has shown or taken a draft.
+The eight drafts of the example were written out for it by hand. No model wrote them, and the code that checks a draft calls no model. No session with a real person has shown or taken a draft.
+
+</details>
+
+<details><summary><b>Cases, a grader and a bar written first, and the drafter they judge</b></summary>
 
 ## Cases and a grader, before any drafter
 
@@ -429,7 +465,7 @@ The eight drafts of the example were written out for it. No drafter exists yet, 
 python -m evals table
 ```
 
-A drafter would be a model that writes drafts from a team's documents. None exists here. What exists is what one will be judged on. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` is the grader, and `evals/bar.py` holds the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
+A drafter is a model that writes drafts from a team's documents. One is built, in `drafter/`, and is described below. It has been run once against a model, on two cases, to show that the pipe holds end to end. It has not been measured against the bar. What it is judged on was written before it existed. `evals/world` is a small invented map with open questions. Each case in `evals/cases` asks one of those questions of a few invented documents and says what they answer, or that they do not. `evals/grade.py` is the grader, and `evals/bar.py` holds the bar a drafter has to meet, written before any drafter. A few stubs in plain code stand where a model would, and their candidates go through the same checks as any draft.
 
 What each stub did is in [evals/RESULTS.md](evals/RESULTS.md), which the code builds. The cases and the grader exist and run with a stub, and no model is called to build that table. A run of a model is recorded as one file under `evals/runs/`, and what the code reads from it is the file of the same number under `evals/read/`. No line of the bar is read on a run that asked a part of the cases. The cases so far are the half the author wrote. A second half is to come from an outside model working from a brief, and nothing is tuned on it.
 
@@ -447,6 +483,10 @@ python -m drafter run --help
 
 Without `--live` a run sends nothing and says how many requests it would make and the most they could cost.
 
+</details>
+
+<details><summary><b>From a map to building</b></summary>
+
 ## From a map to building
 
 A forward deployed engineer builds next to the team that has the problem. A leader who can use an AI coding tool could work the same way. What they lack is what that engineer picks up by sitting with the team, which is where the data is, who owns it, what the team already works with and what is broken.
@@ -454,6 +494,10 @@ A forward deployed engineer builds next to the team that has the problem. A lead
 `python -m permeable brief "On-site repairs"` writes that down for one note. It gives contacts and links and never a key or a password, and it lists what the map does not know. `python -m permeable start` goes through every piece of work and says whether a first conversation with that team can begin. It needs a team that is named and a way to reach it, and nothing more. Under each piece of work it lists what that conversation should settle, such as an answer nobody gave or a description the team has not confirmed, and apart from that what the map already shows in the way of building, such as a measure kept by hand.
 
 That is all `start` says. A leader with a brief is not that engineer. The brief gives no access, no security review and no say over a team. No map shows whether the data may be used, whether the team has the time, or whether employees or their representatives have to be asked first, and every brief says so. Anything built reads and never writes until the team itself puts it to work.
+
+</details>
+
+<details><summary><b>Before a real company</b></summary>
 
 ## Before a real company
 
@@ -469,6 +513,10 @@ Measure a first try from the first day. How long from sitting down to a walk the
 
 Stop when fewer than half the open questions get answered, when most findings are waved away, when nobody inside keeps the map up, or when a team's state turns up in a conversation about a person.
 
+</details>
+
+<details><summary><b>What a sceptic asks</b></summary>
+
 ## What a sceptic asks
 
 **Why keep notes by hand when a catalogue already knows where the data is?** Nobody should type what a system knows. The map earns its keep on what no system records, which is the work that moves a number, who does it and what is unanswered.
@@ -476,6 +524,16 @@ Stop when fewer than half the open questions get answered, when most findings ar
 **Everything a person typed is stale a month later. Who keeps it up?** The map does not fight that. It counts it, as unconfirmed and as out of date. It lasts only where an existing meeting opens with it.
 
 **Does it change a decision?** Not shown yet. It finds gaps and conflicts in an invented company. One real team and three numbers would show it, and the stop rules above say when to give up.
+
+</details>
+
+<details><summary><b>How it relates to my other repositories</b></summary>
+
+**Related repositories.** This one calls no model. [contact-deflection-pilot](https://github.com/ferdinandozcc/contact-deflection-pilot) is where a model reads support tickets, under a gate set before the first run. A map like this one says which team could remove the reason for a contact, and the pilot answers the contact that still comes. [overruled](https://github.com/ferdinandozcc/overruled) measures what a check on a model's answer lets through, which is why `find` here shows a sentence and proposes no answer. Neither repository is used by this code.
+
+</details>
+
+<details><summary><b>Rules it is built by</b></summary>
 
 ## Rules it is built by
 
@@ -486,6 +544,10 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - It gives reasons and never a score. Nothing ranks teams or work, and no model is called.
 - The page, the canvases and the tables in this file are built by `python -m permeable build`. A check in CI fails when one of them is out of date.
 
+</details>
+
+<details><summary><b>Limits</b></summary>
+
 ## Limits
 
 - It finds out nothing by itself. A person wrote every answer in a map, and no model is called anywhere.
@@ -493,7 +555,7 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - Trees of numbers and their drivers are an old idea, and there are products for them. What is different here is small and plain. It goes on to the work and the team, it counts what is missing, and it keeps what a team has confirmed apart from what someone wrote about it. It does not connect to a warehouse and it draws no chart.
 - The example is one invented company. Nothing here has been tried on a real one.
 - The map was not opened in Obsidian from the workspace that built it. The canvases follow the JSON Canvas format, and a test checks their structure.
-- The checks behind `start` and the rule for a possible bottleneck are one person's choice. Three outside reviewers read both and both were changed after that. No team has tried either. A bottleneck is counted from links, not from how much passes through.
+- The checks behind `start` and the rule for a possible bottleneck are one person's choice. Three AI models from other vendors reviewed both, and both were changed after that. No team has tried either. A bottleneck is counted from links, not from how much passes through.
 - A number is one value on one date. There is no segment, no period and no history of a definition that changed.
 - A calculation is plain arithmetic. A median, a percentile or a cohort cannot be worked out again here.
 - A number, a figure and a data source have one owner each. Shared ownership and suppliers have no place yet.
@@ -507,6 +569,8 @@ Stop when fewer than half the open questions get answered, when most findings ar
 - Code refuses a property about one person and any address. It cannot tell a person's name inside a sentence from any other word.
 - One page holds every walk and every brief. That works for 72 notes and will not for thousands.
 - The `Canvases` folder belongs to the build. A canvas there that no number is named after is removed.
+
+</details>
 
 ## Licence
 

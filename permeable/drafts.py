@@ -659,7 +659,7 @@ def source(d: Draft) -> str:
 
 def author(d: Draft) -> str:
     if d.provider == EXAMPLE:
-        return "Written out for this example. No drafter exists yet."
+        return "Written out by hand for this example. No model wrote it."
     if d.provider == HAND:
         return "The file says it was written out by hand with the `draft` command."
     return f"The file says it was drafted by {d.model or 'a model'} through {d.provider}. Code cannot check that."

@@ -82,3 +82,30 @@ def test_the_readme_claims_no_link_to_another_repository_that_the_code_does_not_
     code = "\n".join(path.read_text(encoding="utf-8") for path in (model.ROOT / "permeable").glob("*.py"))
     for other in ("contact-deflection-pilot", "overruled", "ferdinandozcc/Agents"):
         assert other not in code, f"the code now names {other}, so the README sentence is out of date"
+
+
+def _seen(text: str) -> str:
+    """The README as a visitor sees it on GitHub before opening anything: what stands outside every folded part."""
+    out, depth = [], 0
+    for part in re.split(r"(<details|</details>)", text):
+        if part == "<details":
+            depth += 1
+        elif part == "</details>":
+            depth -= 1
+        elif depth == 0:
+            out.append(part)
+    assert depth == 0, "a folded part is opened and not closed"
+    return "".join(out)
+
+
+def test_the_readme_a_visitor_sees_stays_short_and_the_rest_is_folded_not_gone():
+    """A visitor gives this page under a minute. What they see without a click has a ceiling in words, so that it cannot
+    grow back. The detail is folded and still there: every part a link points at keeps its heading."""
+    readme = (model.ROOT / "README.md").read_text(encoding="utf-8")
+    seen = _seen(readme)
+    assert len(seen.split()) <= 1700, f"{len(seen.split())} words show before anything is opened. Fold the new part under The detail"
+    for heading in ("## Who it is for", "## What it finds in the example", "## Start here", "## A fourth example, on what an agent may do and who approves it"):
+        assert heading in seen, heading
+    for heading in ("## Run it", "## Use it on your own company", "## Limits", "## Rules it is built by", "## A second example, on contacts for every order"):
+        assert heading in readme and heading not in seen, heading
+    assert "Three AI models from other vendors reviewed both" in readme and "No drafter exists" not in readme
